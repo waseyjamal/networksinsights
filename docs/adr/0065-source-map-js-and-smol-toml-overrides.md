@@ -1,6 +1,6 @@
 # 0065. Override source-map-js and smol-toml to their patched versions
 
-Status: Accepted
+Status: Accepted; the override was removed on 2026-12-07 by [0075](0075-security-updates-and-no-audit-exceptions.md)
 Date: 2026-10-06
 
 ## Context
@@ -26,3 +26,5 @@ magicast 0.5.5 also bundles its own copy of `source-map-js` 1.2.1 inside its bui
 ## Remove when
 
 Each override can go when its dependants resolve the patched version on their own. For `source-map-js`, that means postcss through Vite and Vitest, and magicast through Astro, resolve 1.2.2 or later. For `smol-toml`, it means `@astrojs/internal-helpers` through Astro resolves 1.9.0 or later. Then delete the override and its comment, run `pnpm install` and `pnpm audit --audit-level moderate`, and note the removal here.
+
+Removed on 2026-12-07 by [0075](0075-security-updates-and-no-audit-exceptions.md): every dependant now resolves the patched version on its own, and `pnpm audit --audit-level low` passes without the override.
