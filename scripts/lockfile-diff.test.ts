@@ -48,9 +48,13 @@ describe("parseLockfile", () => {
 
   it("reads the real lockfile", () => {
     const parsed = parseLockfile(readFileSync(join(repoRoot, "pnpm-lock.yaml"), "utf8"));
+    // The pinned version comes from the manifest, so an astro update does not break this test.
+    const web = JSON.parse(readFileSync(join(repoRoot, "apps", "web", "package.json"), "utf8"));
+    const astro: string = web.dependencies.astro;
+    expect(astro).toMatch(/^\d+\.\d+\.\d+$/);
     expect(parsed.packages.size).toBeGreaterThan(100);
-    expect(parsed.packages.get("astro@7.3.2")).toMatch(/^sha512-/);
-    expect(parsed.direct.get("apps/web › astro")).toBe("7.3.2");
+    expect(parsed.packages.get(`astro@${astro}`)).toMatch(/^sha512-/);
+    expect(parsed.direct.get("apps/web › astro")).toBe(astro);
   });
 
   it("splits scoped names at the version", () => {

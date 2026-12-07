@@ -1,6 +1,6 @@
 # 0067. Override sharp to its patched version
 
-Status: Accepted
+Status: Accepted; the override was removed on 2026-12-07 by [0075](0075-security-updates-and-no-audit-exceptions.md)
 Date: 2026-10-07
 
 ## Context
@@ -37,3 +37,5 @@ GHSA-ch52-4w7c-c8xp (ADR 0059), which this decision does not change.
 Remove when miniflare (through wrangler) pins `sharp` 0.35.5 or later and astro resolves 0.35.5 or
 later on its own. Then delete the override and its comment, run `pnpm install` and
 `pnpm audit --audit-level moderate`, and note the removal here.
+
+Removed on 2026-12-07 by [0075](0075-security-updates-and-no-audit-exceptions.md): every dependant now resolves the patched version on its own, and `pnpm audit --audit-level low` passes without the override.

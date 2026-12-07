@@ -1,6 +1,6 @@
 # 0071. Keep the GHSA-ch52-4w7c-c8xp ignore until 2026-11-16
 
-Status: Accepted
+Status: Superseded by [0075](0075-security-updates-and-no-audit-exceptions.md): GitHub withdrew the advisory on 2026-10-28 and the ignore was removed
 Date: 2026-10-10
 Supersedes: the re-check date of [ADR 0059](0059-http-cache-semantics-audit-ignore.md)
 

@@ -98,8 +98,8 @@ export const pageUpdated = {
   about: "2026-10-11",
   contact: "2026-10-10",
   credits: "2026-10-11",
-  privacy: "2026-10-10",
-  terms: "2026-10-10",
+  privacy: "2026-10-11",
+  terms: "2026-10-11",
 } as const;
 
 /** The site-level pages linked from the header menu and the footer. Paths end in a slash. */

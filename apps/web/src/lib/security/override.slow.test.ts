@@ -75,15 +75,30 @@ afterAll(async () => {
     server?.once("exit", resolve);
     setTimeout(resolve, 10_000);
   });
-  // On Windows the shell's child (workerd) outlives a plain kill; end the whole tree.
+  // On Windows the shell's child (workerd) outlives a plain kill; end the whole tree, and wait for
+  // taskkill to return: the shell can exit before workerd lets go of `.wrangler/state` in `root`.
   if (process.platform === "win32" && server?.pid) {
-    spawn("taskkill", ["/pid", String(server.pid), "/t", "/f"]);
+    const killer = spawn("taskkill", ["/pid", String(server.pid), "/t", "/f"]);
+    await new Promise((resolve) => {
+      killer.once("exit", resolve);
+      killer.once("error", resolve);
+    });
   } else {
     server?.kill();
   }
   await exited;
-  // Windows releases the files a moment after the process ends.
-  rmSync(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
+  // Windows releases the files a moment after the process ends, and a workerd stopped while it
+  // starts can still add files to `.wrangler/state`. rmSync's own retries repeat only the last
+  // rmdir, never the walk, so retry the whole removal: 20 tries, 250 ms apart, as before.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      rmSync(root, { recursive: true, force: true });
+      break;
+    } catch (error) {
+      if (attempt === 20) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+  }
 }, 30_000);
 
 describe("a per-tool security override behind Cloudflare's engine", { tags: ["slow"] }, () => {

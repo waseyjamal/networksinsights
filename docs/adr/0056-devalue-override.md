@@ -1,6 +1,6 @@
 # 0056. Override devalue to 5.9.4 until Astro ships the fix
 
-Status: Accepted
+Status: Accepted; the override was removed on 2026-12-07 by [0075](0075-security-updates-and-no-audit-exceptions.md)
 Date: 2026-10-01
 
 ## Context
@@ -14,3 +14,5 @@ Add the pnpm override `"devalue@5.9.2": "5.9.4"` in `pnpm-workspace.yaml`, the s
 ## Remove when
 
 Astro ships a release whose `devalue` dependency resolves to 5.9.3 or later. Then delete the override and run `pnpm audit --audit-level moderate`.
+
+Removed on 2026-12-07 by [0075](0075-security-updates-and-no-audit-exceptions.md): every dependant now resolves the patched version on its own, and `pnpm audit --audit-level low` passes without the override.
