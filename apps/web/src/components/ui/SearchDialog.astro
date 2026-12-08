@@ -82,15 +82,15 @@ const toolsHref = sitePages.tools.href;
         <p class="ni-search__heading">Categories</p>
         <ul class="ni-search__category-list">
           {categories.map((category) => (
-  <li>
-    <a class="ni-search__category" href={categoryHref(category)} data-cat={category.id}>
-      <span class="ni-icon-tint">
-        <Icon name={category.icon} />
-      </span>
-      <span class="ni-search__category-name">{category.name}</span>
-    </a>
-  </li>
-))}
+            <li>
+              <a class="ni-search__category" href={categoryHref(category)} data-cat={category.id}>
+                <span class="ni-icon-tint">
+                  <Icon name={category.icon} />
+                </span>
+                <span class="ni-search__category-name">{category.name}</span>
+              </a>
+            </li>
+          ))}
         </ul>
       </nav>
     </div>

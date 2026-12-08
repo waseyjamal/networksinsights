@@ -46,16 +46,16 @@ const reasons: Array<{ icon: IconName; title: string; text: string }> = [
     </div>
     <BentoGrid>
       {categories.map((category) => (
-  <CategoryTile
-    category={category.id}
-    icon={category.icon}
-    title={category.name}
-    description={category.description}
-    href={categoryHref(category)}
-    count={toolCount(category.id)}
-    span={wideTiles.has(category.id) ? 2 : 1}
-  />
-))}
+        <CategoryTile
+          category={category.id}
+          icon={category.icon}
+          title={category.name}
+          description={category.description}
+          href={categoryHref(category)}
+          count={toolCount(category.id)}
+          span={wideTiles.has(category.id) ? 2 : 1}
+        />
+      ))}
     </BentoGrid>
   </section>
 
@@ -63,16 +63,16 @@ const reasons: Array<{ icon: IconName; title: string; text: string }> = [
     <h2 id="why-heading" class="text-3xl">Why NetworksInsights</h2>
     <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {reasons.map((reason) => (
-  <li class="contents">
-    <Card padding="lg" class="space-y-3">
-      <span class="ni-icon-tint">
-        <Icon name={reason.icon} />
-      </span>
-      <h3 class="text-xl">{reason.title}</h3>
-      <p class="text-fg-muted">{reason.text}</p>
-    </Card>
-  </li>
-))}
+        <li class="contents">
+          <Card padding="lg" class="space-y-3">
+            <span class="ni-icon-tint">
+              <Icon name={reason.icon} />
+            </span>
+            <h3 class="text-xl">{reason.title}</h3>
+            <p class="text-fg-muted">{reason.text}</p>
+          </Card>
+        </li>
+      ))}
     </ul>
   </section>
 

@@ -12,9 +12,9 @@ const { items } = Astro.props;
 
 <dl class="ni-stats">
   {items.map((item) => (
-  <div class="ni-stats__item" data-stat={item.id}>
-    <dt>{item.label}</dt>
-    <dd>{item.value}</dd>
-  </div>
-))}
+    <div class="ni-stats__item" data-stat={item.id}>
+      <dt>{item.label}</dt>
+      <dd>{item.value}</dd>
+    </div>
+  ))}
 </dl>

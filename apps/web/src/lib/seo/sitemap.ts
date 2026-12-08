@@ -38,6 +38,7 @@ export const sitemapPath = (slug: string) => `/sitemap-${slug}.xml`;
 export function newest(dates: readonly string[]): string {
   const [first, ...rest] = dates;
   if (first === undefined) throw new Error("newest() needs at least one date");
+  // biome-ignore lint/complexity/useMathMinMax: the dates are strings; Math.max would make them NaN
   return rest.reduce((latest, date) => (date > latest ? date : latest), first);
 }
 

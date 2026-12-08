@@ -71,19 +71,19 @@ const durations = [...tokens.staticTokens]
     </p>
     <ul class="divide-y divide-border rounded-2xl border border-border bg-surface">
       {sizes.map((size) => (
-  <li class="grid gap-2 p-4 md:grid-cols-[8rem_1fr] md:items-baseline">
-    <div>
-      <code class="text-sm">text-{size.name}</code>
-      {size.tracking && (
-        <span class="block font-mono text-xs text-fg-muted">tracking {size.tracking}</span>
-      )}
-    </div>
-    <div class="min-w-0">
-      <p class={`${size.css} truncate`}>Networks meet insight</p>
-      <p class="mt-1 break-words font-mono text-xs text-fg-muted">{size.value}</p>
-    </div>
-  </li>
-))}
+        <li class="grid gap-2 p-4 md:grid-cols-[8rem_1fr] md:items-baseline">
+          <div>
+            <code class="text-sm">text-{size.name}</code>
+            {size.tracking && (
+              <span class="block font-mono text-xs text-fg-muted">tracking {size.tracking}</span>
+            )}
+          </div>
+          <div class="min-w-0">
+            <p class={`${size.css} truncate`}>Networks meet insight</p>
+            <p class="mt-1 break-words font-mono text-xs text-fg-muted">{size.value}</p>
+          </div>
+        </li>
+      ))}
     </ul>
   </div>
 
@@ -91,15 +91,15 @@ const durations = [...tokens.staticTokens]
     <h3 class="text-xl">Radius</h3>
     <ul class="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-8">
       {radii.map((radius) => (
-  <li class="space-y-2">
-    <div
-      class="h-16 border border-border-strong bg-surface-sunken"
-      style={`border-radius: var(${radius.name})`}
-    ></div>
-    <code class="block text-xs">{radius.name.replace("--radius-", "")}</code>
-    <span class="block font-mono text-xs text-fg-muted">{radius.value}</span>
-  </li>
-))}
+        <li class="space-y-2">
+          <div
+            class="h-16 border border-border-strong bg-surface-sunken"
+            style={`border-radius: var(${radius.name})`}
+          ></div>
+          <code class="block text-xs">{radius.name.replace("--radius-", "")}</code>
+          <span class="block font-mono text-xs text-fg-muted">{radius.value}</span>
+        </li>
+      ))}
     </ul>
   </div>
 
@@ -111,10 +111,10 @@ const durations = [...tokens.staticTokens]
     </p>
     <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {shadows.map((name) => (
-  <li class="rounded-2xl bg-surface p-6" style={`box-shadow: var(${name})`}>
-    <code class="text-sm">{name.replace("--", "")}</code>
-  </li>
-))}
+        <li class="rounded-2xl bg-surface p-6" style={`box-shadow: var(${name})`}>
+          <code class="text-sm">{name.replace("--", "")}</code>
+        </li>
+      ))}
     </ul>
   </div>
 
@@ -126,14 +126,16 @@ const durations = [...tokens.staticTokens]
     </p>
     <ul class="grid gap-4 sm:grid-cols-3">
       {durations.map((duration) => (
-  <li
-    class="rounded-2xl border border-border bg-surface p-6 transition-transform hover:-translate-y-1"
-    style={`transition-duration: var(${duration.name})`}
-  >
-    <code class="text-sm">{duration.name.replace("--", "")}</code>
-    <span class="mt-1 block font-mono text-sm text-fg-muted tabular-nums">{duration.value}</span>
-  </li>
-))}
+        <li
+          class="rounded-2xl border border-border bg-surface p-6 transition-transform hover:-translate-y-1"
+          style={`transition-duration: var(${duration.name})`}
+        >
+          <code class="text-sm">{duration.name.replace("--", "")}</code>
+          <span class="mt-1 block font-mono text-sm text-fg-muted tabular-nums">
+            {duration.value}
+          </span>
+        </li>
+      ))}
     </ul>
   </div>
 </div>

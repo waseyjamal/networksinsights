@@ -54,15 +54,15 @@ const failing = rows.filter((row) => !row.pass).length;
         </thead>
         <tbody>
           {rows.map((row) => (
-  <tr class="border-b border-border">
-    <td class="py-1.5 pr-4 font-mono text-xs">{row.fg}</td>
-    <td class="py-1.5 pr-4 font-mono text-xs">{row.bg}</td>
-    <td class="py-1.5 pr-4 text-fg-muted">{row.note}</td>
-    <td class="py-1.5 pr-4 text-right font-mono tabular-nums">{row.min}</td>
-    <td class="py-1.5 pr-4 text-right font-mono tabular-nums">{row.light.toFixed(2)}</td>
-    <td class="py-1.5 text-right font-mono tabular-nums">{row.dark.toFixed(2)}</td>
-  </tr>
-))}
+            <tr class="border-b border-border">
+              <td class="py-1.5 pr-4 font-mono text-xs">{row.fg}</td>
+              <td class="py-1.5 pr-4 font-mono text-xs">{row.bg}</td>
+              <td class="py-1.5 pr-4 text-fg-muted">{row.note}</td>
+              <td class="py-1.5 pr-4 text-right font-mono tabular-nums">{row.min}</td>
+              <td class="py-1.5 pr-4 text-right font-mono tabular-nums">{row.light.toFixed(2)}</td>
+              <td class="py-1.5 text-right font-mono tabular-nums">{row.dark.toFixed(2)}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>

@@ -25,10 +25,10 @@ const { name, meta, state, previewSrc, previewAlt = "", icon = "image" } = Astro
 <li class="ni-fileresult" {...fileResultAttrs({ state })}>
   <div class="ni-fileresult__preview">
     {previewSrc ? (
-  <img src={previewSrc} alt={previewAlt} loading="lazy" decoding="async" />
-) : (
-  <Icon name={icon} />
-)}
+      <img src={previewSrc} alt={previewAlt} loading="lazy" decoding="async" />
+    ) : (
+      <Icon name={icon} />
+    )}
   </div>
   <div class="ni-fileresult__body">
     <span class="ni-fileresult__name">{name}</span>
@@ -36,8 +36,8 @@ const { name, meta, state, previewSrc, previewAlt = "", icon = "image" } = Astro
     <slot />
   </div>
   {Astro.slots.has("actions") && (
-  <div class="ni-fileresult__actions">
-    <slot name="actions" />
-  </div>
-)}
+    <div class="ni-fileresult__actions">
+      <slot name="actions" />
+    </div>
+  )}
 </li>

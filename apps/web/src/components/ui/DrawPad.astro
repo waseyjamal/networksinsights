@@ -27,8 +27,8 @@ const { id, label, hint, height = 160, class: className } = Astro.props;
     style={`height: ${height}px`}
   ></canvas>
   {hint && (
-  <p class="ni-field__hint" id={`${id}-hint`}>
-    {hint}
-  </p>
-)}
+    <p class="ni-field__hint" id={`${id}-hint`}>
+      {hint}
+    </p>
+  )}
 </div>

@@ -95,10 +95,10 @@ const facts = quickFacts(manifest).map((fact) => ({
     tool={manifest.id}
   >
     {status && (
-  <Badge slot="badge" tone={status.tone}>
-    {status.label}
-  </Badge>
-)}
+      <Badge slot="badge" tone={status.tone}>
+        {status.label}
+      </Badge>
+    )}
     <Island />
   </ToolWorkspace>
 
@@ -112,19 +112,19 @@ const facts = quickFacts(manifest).map((fact) => ({
   </div>
 
   {related.length > 0 && (
-  <section class="space-y-3" aria-labelledby="related-tools">
-    <h2 id="related-tools" class="text-xl">
-      Related tools
-    </h2>
-    <ToolCardList items={related.map(toolCardItem)} />
-  </section>
-)}
+    <section class="space-y-3" aria-labelledby="related-tools">
+      <h2 id="related-tools" class="text-xl">
+        Related tools
+      </h2>
+      <ToolCardList items={related.map(toolCardItem)} />
+    </section>
+  )}
 
   <LinkList
     label="More"
     items={[
-  { label: `All ${category.name.toLowerCase()}`, href: categoryHref(category) },
-  { label: sitePages.tools.label, href: sitePages.tools.href },
-]}
+      { label: `All ${category.name.toLowerCase()}`, href: categoryHref(category) },
+      { label: sitePages.tools.label, href: sitePages.tools.href },
+    ]}
   />
 </Page>

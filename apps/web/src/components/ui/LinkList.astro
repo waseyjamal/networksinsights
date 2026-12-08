@@ -16,8 +16,8 @@ const { items, label } = Astro.props;
 
 <ul class="ni-linklist" aria-label={label}>
   {items.map((item) => (
-  <li>
-    <a href={item.href}>{item.label}</a>
-  </li>
-))}
+    <li>
+      <a href={item.href}>{item.label}</a>
+    </li>
+  ))}
 </ul>

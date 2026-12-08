@@ -151,10 +151,29 @@ describe("the maintained page dates are not stale", () => {
     terms: "src/pages/terms.astro",
   } as const;
 
+  // The date of the last commit that changed more than whitespace in a file. A formatter run moves
+  // only line breaks and indentation, which HTML collapses: what the page says is the same, so its
+  // `lastmod` must not move (ADR 0076). Any other change, in words or markup, still counts.
+  const squeeze = (text: string) => text.replace(/\s+/g, "");
+  const lastChange = (file: string): string => {
+    for (const line of git("log", "--format=%H %cs", "--", file).split("\n")) {
+      const [commit, date = ""] = line.split(" ");
+      if (!commit) continue;
+      let before: string;
+      try {
+        before = git("show", `${commit}^:./${file}`);
+      } catch {
+        return date; // the commit added the file, or is the first commit
+      }
+      if (squeeze(before) !== squeeze(git("show", `${commit}:./${file}`))) return date;
+    }
+    return "";
+  };
+
   it.skipIf(shallow)("has each static page's date on or after its last change in git", () => {
     for (const [page, file] of Object.entries(files)) {
       expect(existsSync(join(web, file)), file).toBe(true);
-      const changed = git("log", "-1", "--format=%cs", "--", file);
+      const changed = lastChange(file);
       if (changed === "") continue; // not committed yet
       expect(
         pageUpdated[page as keyof typeof files] >= changed,

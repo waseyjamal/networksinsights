@@ -154,16 +154,16 @@
     }
   }
 
-  /* The press scale is with the other controls in the press section at the end of this file. */
-  .ni-btn:active:not(:disabled, [aria-disabled="true"]) {
-    background: var(--btn-bg-active);
-  }
-
   .ni-btn:disabled,
   .ni-btn[aria-disabled="true"] {
     opacity: 0.55;
     cursor: not-allowed;
     box-shadow: none;
+  }
+
+  /* The press scale is with the other controls in the press section at the end of this file. */
+  .ni-btn:active:not(:disabled, [aria-disabled="true"]) {
+    background: var(--btn-bg-active);
   }
 
   .ni-btn[data-loading="true"] {
@@ -236,6 +236,12 @@
     resize: vertical;
   }
 
+  .ni-select {
+    appearance: none;
+    padding-right: 2.5rem;
+    cursor: pointer;
+  }
+
   /* DrawPad: a sunken sheet; the ink takes the theme's text colour, so it shows in both themes. */
   .ni-drawpad__canvas {
     display: block;
@@ -292,10 +298,6 @@
     touch-action: none;
   }
 
-  .ni-pagecanvas__page[data-mode="draw"] .ni-pagecanvas__item {
-    pointer-events: none;
-  }
-
   .ni-pagecanvas__item:hover,
   .ni-pagecanvas__item[aria-pressed="true"] {
     border-color: var(--brand-ui);
@@ -304,6 +306,10 @@
   .ni-pagecanvas__item:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
+  }
+
+  .ni-pagecanvas__page[data-mode="draw"] .ni-pagecanvas__item {
+    pointer-events: none;
   }
 
   .ni-pagecanvas__stroke {
@@ -347,12 +353,6 @@
 
   .ni-select-wrap {
     position: relative;
-  }
-
-  .ni-select {
-    appearance: none;
-    padding-right: 2.5rem;
-    cursor: pointer;
   }
 
   .ni-select-wrap::after {
@@ -400,6 +400,13 @@
     border-radius: var(--radius-sm);
   }
 
+  .ni-switch {
+    position: relative;
+    width: 2.75rem;
+    height: 1.5rem;
+    border-radius: var(--radius-full);
+  }
+
   .ni-checkbox::before {
     content: "";
     width: 0.75rem;
@@ -424,13 +431,6 @@
   .ni-switch:checked {
     border-color: var(--brand-ui);
     background: var(--brand-ui);
-  }
-
-  .ni-switch {
-    position: relative;
-    width: 2.75rem;
-    height: 1.5rem;
-    border-radius: var(--radius-full);
   }
 
   .ni-switch::before {
@@ -966,6 +966,7 @@
     transition-timing-function: var(--ease-standard);
   }
 
+  /* biome-ignore lint/style/noDescendingSpecificity: the earlier `.ni-dropzone input:focus-visible` is another component; no input is in both */
   .ni-theme-toggle__opt input {
     position: absolute;
     inset: 0;
@@ -1883,12 +1884,12 @@
     font-weight: 600;
   }
 
-  .ni-table th:first-child {
-    text-align: left;
-  }
-
   .ni-table tbody th {
     font-weight: 600;
+  }
+
+  .ni-table th:first-child {
+    text-align: left;
   }
 
   .ni-table tbody tr:last-child > * {
@@ -2704,6 +2705,7 @@
 
   /* Install: the control reads as one more link in the footer and the menu. */
 
+  /* biome-ignore lint/style/noDescendingSpecificity: `.ni-install:active` stays with every press colour in the press section above, and wins over this rule by specificity */
   .ni-install {
     display: inline-flex;
     align-items: center;

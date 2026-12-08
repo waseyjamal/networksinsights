@@ -90,12 +90,12 @@ const themes = ["light", "dark"] as const;
       <CommandBar />
       <ul class="flex flex-wrap gap-2">
         {nav.map((item) => (
-  <li>
-    <Button href={item.href} variant="secondary" size="sm">
-      {item.label}
-    </Button>
-  </li>
-))}
+          <li>
+            <Button href={item.href} variant="secondary" size="sm">
+              {item.label}
+            </Button>
+          </li>
+        ))}
       </ul>
     </Hero>
 
@@ -284,10 +284,10 @@ const themes = ["light", "dark"] as const;
             id="ds-tabs"
             label="Tabs example"
             tabs={[
-  { id: "one", label: "Overview" },
-  { id: "two", label: "Keyboard" },
-  { id: "three", label: "Accessibility" },
-]}
+              { id: "one", label: "Overview" },
+              { id: "two", label: "Keyboard" },
+              { id: "three", label: "Accessibility" },
+            ]}
           >
             <TabPanel tabs="ds-tabs" id="one" selected>
               <p>Left and Right move between tabs. Home and End jump to the first and last.</p>
@@ -412,15 +412,15 @@ const themes = ["light", "dark"] as const;
           </p>
           <BentoGrid>
             {categories.map((category) => (
-  <CategoryTile
-    category={category.id}
-    icon={category.icon}
-    title={category.name}
-    description={category.description}
-    href={categoryHref(category)}
-    span={wideTiles.has(category.id) ? 2 : 1}
-  />
-))}
+              <CategoryTile
+                category={category.id}
+                icon={category.icon}
+                title={category.name}
+                description={category.description}
+                href={categoryHref(category)}
+                span={wideTiles.has(category.id) ? 2 : 1}
+              />
+            ))}
           </BentoGrid>
         </div>
 
@@ -502,9 +502,9 @@ const themes = ["light", "dark"] as const;
           <LinkList
             label="Example links"
             items={categories.slice(0, 4).map((category) => ({
-  label: category.name,
-  href: categoryHref(category),
-}))}
+              label: category.name,
+              href: categoryHref(category),
+            }))}
           />
         </div>
 
@@ -515,10 +515,10 @@ const themes = ["light", "dark"] as const;
           </p>
           <FactList
             items={[
-  { label: "Price", value: "Free" },
-  { label: "Where it runs", value: "On your device" },
-  { label: "Updated", value: "September 21, 2026", datetime: "2026-09-21" },
-]}
+              { label: "Price", value: "Free" },
+              { label: "Where it runs", value: "On your device" },
+              { label: "Updated", value: "September 21, 2026", datetime: "2026-09-21" },
+            ]}
           />
         </div>
 
@@ -540,10 +540,10 @@ const themes = ["light", "dark"] as const;
           </p>
           <StatGrid
             items={[
-  { id: "words", label: "Words", value: "1,234" },
-  { id: "characters", label: "Characters", value: "7,020" },
-  { id: "reading", label: "Reading time", value: "5 min 11 sec" },
-]}
+              { id: "words", label: "Words", value: "1,234" },
+              { id: "characters", label: "Characters", value: "7,020" },
+              { id: "reading", label: "Reading time", value: "5 min 11 sec" },
+            ]}
           />
         </div>
 
@@ -559,10 +559,10 @@ const themes = ["light", "dark"] as const;
             label="Sample schedule"
             columns={["Month", "Payment", "Balance"]}
             rows={[
-  ["1", "100.00", "900.00"],
-  ["2", "100.00", "800.00"],
-  ["3", "100.00", "700.00"],
-]}
+              ["1", "100.00", "900.00"],
+              ["2", "100.00", "800.00"],
+              ["3", "100.00", "700.00"],
+            ]}
           />
         </div>
 
@@ -577,14 +577,14 @@ const themes = ["light", "dark"] as const;
             id="sample-match-text"
             label="Text with matches (sample)"
             segments={[
-  { text: "Order " },
-  { text: "A-104", match: 0 },
-  { text: " and " },
-  { text: "B-227", match: 1 },
-  { text: " shipped; " },
-  { text: "C-9", match: 2 },
-  { text: " is late." },
-]}
+              { text: "Order " },
+              { text: "A-104", match: 0 },
+              { text: " and " },
+              { text: "B-227", match: 1 },
+              { text: " shipped; " },
+              { text: "C-9", match: 2 },
+              { text: " is late." },
+            ]}
           />
         </div>
 
@@ -599,11 +599,11 @@ const themes = ["light", "dark"] as const;
             id="sample-diff-view"
             label="Differences (sample)"
             rows={[
-  { kind: "same", text: "The river rose overnight.", oldLine: 1, newLine: 1 },
-  { kind: "removed", text: "By morning, the old bridge was gone.", oldLine: 2 },
-  { kind: "added", text: "By morning, the old bridge was closed.", newLine: 2 },
-  { kind: "same", text: "Nobody was hurt.", oldLine: 3, newLine: 3 },
-]}
+              { kind: "same", text: "The river rose overnight.", oldLine: 1, newLine: 1 },
+              { kind: "removed", text: "By morning, the old bridge was gone.", oldLine: 2 },
+              { kind: "added", text: "By morning, the old bridge was closed.", newLine: 2 },
+              { kind: "same", text: "Nobody was hurt.", oldLine: 3, newLine: 3 },
+            ]}
           />
         </div>
 
@@ -618,9 +618,9 @@ const themes = ["light", "dark"] as const;
               <LinkList
                 label="Categories"
                 items={categories.slice(0, 3).map((category) => ({
-  label: category.name,
-  href: categoryHref(category),
-}))}
+                  label: category.name,
+                  href: categoryHref(category),
+                }))}
               />
             </Fragment>
           </EmptyState>
@@ -645,47 +645,55 @@ const themes = ["light", "dark"] as const;
     >
       <div class="grid gap-6 lg:grid-cols-2">
         {themes.map((theme) => (
-  <div data-theme={theme} class="space-y-5 rounded-3xl border border-border bg-bg p-6 text-fg">
-    <p class="font-mono text-sm text-fg-muted">data-theme="{theme}"</p>
-    <div class="flex flex-wrap items-center gap-3">
-      <Button variant="primary">Primary</Button>
-      <Button variant="secondary">Secondary</Button>
-      <Button variant="ghost">Ghost</Button>
-      <Button variant="danger">Danger</Button>
-    </div>
-    <Input id={`themes-${theme}-input`} label="Input" hint="Helper text" placeholder="Type here" />
-    <div class="flex flex-wrap items-center gap-6">
-      <Checkbox label="Checkbox" checked />
-      <Switch label="Switch" checked />
-    </div>
-    <div class="flex flex-wrap gap-2">
-      <Badge tone="brand">Brand</Badge>
-      <Badge tone="success">Success</Badge>
-      <Badge tone="warning">Warning</Badge>
-      <Badge tone="danger">Danger</Badge>
-      <Badge tone="info">Info</Badge>
-    </div>
-    <Alert tone="info" title="Alert">
-      Readable in {theme} mode.
-    </Alert>
-    <Card>
-      <p class="font-semibold">Card</p>
-      <p class="mt-1 text-fg-muted">Depth follows the theme.</p>
-    </Card>
-    <ToolWorkspace
-      id={`themes-${theme}-workspace`}
-      title="Workspace"
-      description="The glow border in each theme."
-    >
-      <Fragment slot="actions">
-        <Button variant="primary">Run</Button>
-      </Fragment>
-      <p slot="result" class="text-fg-muted">
-        Result
-      </p>
-    </ToolWorkspace>
-  </div>
-))}
+          <div
+            data-theme={theme}
+            class="space-y-5 rounded-3xl border border-border bg-bg p-6 text-fg"
+          >
+            <p class="font-mono text-sm text-fg-muted">data-theme="{theme}"</p>
+            <div class="flex flex-wrap items-center gap-3">
+              <Button variant="primary">Primary</Button>
+              <Button variant="secondary">Secondary</Button>
+              <Button variant="ghost">Ghost</Button>
+              <Button variant="danger">Danger</Button>
+            </div>
+            <Input
+              id={`themes-${theme}-input`}
+              label="Input"
+              hint="Helper text"
+              placeholder="Type here"
+            />
+            <div class="flex flex-wrap items-center gap-6">
+              <Checkbox label="Checkbox" checked />
+              <Switch label="Switch" checked />
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <Badge tone="brand">Brand</Badge>
+              <Badge tone="success">Success</Badge>
+              <Badge tone="warning">Warning</Badge>
+              <Badge tone="danger">Danger</Badge>
+              <Badge tone="info">Info</Badge>
+            </div>
+            <Alert tone="info" title="Alert">
+              Readable in {theme} mode.
+            </Alert>
+            <Card>
+              <p class="font-semibold">Card</p>
+              <p class="mt-1 text-fg-muted">Depth follows the theme.</p>
+            </Card>
+            <ToolWorkspace
+              id={`themes-${theme}-workspace`}
+              title="Workspace"
+              description="The glow border in each theme."
+            >
+              <Fragment slot="actions">
+                <Button variant="primary">Run</Button>
+              </Fragment>
+              <p slot="result" class="text-fg-muted">
+                Result
+              </p>
+            </ToolWorkspace>
+          </div>
+        ))}
       </div>
     </Section>
   </main>
