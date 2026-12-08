@@ -40,7 +40,7 @@ The full list is [launch-checklist.md](launch-checklist.md). Open items:
 - **Every Monday: the Supply chain run**. On GitHub, Actions, "Supply chain": the latest run must be green. When it is red, a package has a new security warning, and nothing deploys until it is fixed. Ask an AI session to "fix the pnpm audit failure as ADR 0075 did". No warning is ignored and no package version is forced today ([ADR 0075](adr/0075-security-updates-and-no-audit-exceptions.md)); the old http-cache-semantics duty is closed because GitHub withdrew that warning.
 - **US federal tax figures**: when the IRS publishes the next tax year's figures (usually October), update the US Federal Income Tax tool's data file, tax year and read date.
 - **UK and Canada rules, once a year**: re-read the gov.uk Stamp Duty pages and the CMHC and Canadian law pages listed in each tool's `data.ts`, and update figures and read dates. Do the same for the India income tax tool after each Budget. Figures always come from the official source, never from memory.
-- **Every Monday: Dependabot**. Dependabot opens grouped update pull requests each Monday. Look at them. Merge only the green ones. Some are known red; leave those open or close them.
+- **Every Monday: Dependabot**. Dependabot opens grouped update pull requests each Monday. Look at them. Merge only the green ones. When one is red, ask an AI session to look at it before closing it. The tool libraries pinned by an ADR (PDF, image, media, OCR and AI libraries) never arrive here; they are upgraded on purpose ([ADR 0076](adr/0076-biome-2-6-and-dependabot-skips-pinned-tool-libraries.md)).
 
 ## 4. How to start a new AI session
 

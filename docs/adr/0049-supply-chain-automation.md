@@ -1,6 +1,6 @@
 # 0049. Supply chain: updates, audits, licences and lockfile review
 
-Status: Accepted
+Status: Accepted; what Dependabot updates is amended by [0076](0076-biome-2-6-and-dependabot-skips-pinned-tool-libraries.md)
 Date: 2026-09-24
 
 Extends [ADR 0019](0019-supply-chain-policy.md) (exact versions, three-day minimum release age, build scripts denied) and [ADR 0017](0017-license-policy.md) (licence policy).
