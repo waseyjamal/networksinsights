@@ -18,9 +18,9 @@ const { items } = Astro.props;
 
 <dl class="ni-facts">
   {items.map((item) => (
-  <div class="ni-facts__row">
-    <dt>{item.label}</dt>
-    <dd>{item.datetime ? <time datetime={item.datetime}>{item.value}</time> : item.value}</dd>
-  </div>
-))}
+    <div class="ni-facts__row">
+      <dt>{item.label}</dt>
+      <dd>{item.datetime ? <time datetime={item.datetime}>{item.value}</time> : item.value}</dd>
+    </div>
+  ))}
 </dl>

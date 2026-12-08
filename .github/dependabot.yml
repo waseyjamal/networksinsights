@@ -25,6 +25,31 @@ updates:
       npm-minor-and-patch:
         update-types: [minor, patch]
     # Majors are left out of the group, so each arrives on its own and is read on its own.
+    # Tool libraries pinned by an ADR are upgraded on purpose, never by Dependabot: their version is
+    # also written in AGENTS.md, an ADR, apps/web/src/config/credits.ts and, for some, a
+    # /vendor/<name>/<version>/ folder (ADR 0076). scripts/dependabot.test.ts keeps this list equal
+    # to the libraries in tools/package.json. Security alerts still appear, and pnpm audit in CI
+    # still fails on any advisory in them.
+    ignore:
+      - dependency-name: "@embedpdf/pdfium"
+      - dependency-name: "@mediabunny/flac-encoder"
+      - dependency-name: "@tesseract.js-data/eng"
+      - dependency-name: "@tesseract.js-data/hin"
+      - dependency-name: "exifr"
+      - dependency-name: "fflate"
+      - dependency-name: "gifenc"
+      - dependency-name: "imagetracerjs"
+      - dependency-name: "libheif-js"
+      - dependency-name: "mediabunny"
+      - dependency-name: "onnxruntime-web"
+      - dependency-name: "pdf-lib"
+      - dependency-name: "pdfjs-dist"
+      - dependency-name: "sql-formatter"
+      - dependency-name: "tesseract.js"
+      - dependency-name: "tesseract.js-core"
+      - dependency-name: "wasm-media-encoders"
+      - dependency-name: "xml-formatter"
+      - dependency-name: "yaml"
     commit-message:
       prefix: deps
 

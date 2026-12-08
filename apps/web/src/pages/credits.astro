@@ -29,38 +29,38 @@ const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
   <div class="ni-prose">
     {credits.map((credit) => (
-  <section aria-labelledby={`credit-${slug(credit.name)}`}>
-    <h2 id={`credit-${slug(credit.name)}`}>
-      {credit.name} {credit.version}
-    </h2>
-    <p>
-      {credit.usedFor}. Licence: {credit.license}. Source: <a href={credit.url}>{credit.url}</a>
-    </p>
-    <p class="text-sm" data-credit-notice={credit.name}>
-      {credit.notice}
-    </p>
-    {credit.licenseFiles && (
-      <ul>
-        {credit.licenseFiles.map((file) => (
-          <li>
-            <a href={file}>{file.split("/").slice(-2).join("/")}</a>
-          </li>
-        ))}
-      </ul>
-    )}
-    {credit.sourceUrls && (
-      <>
-        <p>Complete source code:</p>
-        <ul data-credit-source={credit.name}>
-          {credit.sourceUrls.map((url) => (
-            <li>
-              <a href={url}>{url}</a>
-            </li>
-          ))}
-        </ul>
-      </>
-    )}
-  </section>
-))}
+      <section aria-labelledby={`credit-${slug(credit.name)}`}>
+        <h2 id={`credit-${slug(credit.name)}`}>
+          {credit.name} {credit.version}
+        </h2>
+        <p>
+          {credit.usedFor}. Licence: {credit.license}. Source: <a href={credit.url}>{credit.url}</a>
+        </p>
+        <p class="text-sm" data-credit-notice={credit.name}>
+          {credit.notice}
+        </p>
+        {credit.licenseFiles && (
+          <ul>
+            {credit.licenseFiles.map((file) => (
+              <li>
+                <a href={file}>{file.split("/").slice(-2).join("/")}</a>
+              </li>
+            ))}
+          </ul>
+        )}
+        {credit.sourceUrls && (
+          <>
+            <p>Complete source code:</p>
+            <ul data-credit-source={credit.name}>
+              {credit.sourceUrls.map((url) => (
+                <li>
+                  <a href={url}>{url}</a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+    ))}
   </div>
 </Page>

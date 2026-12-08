@@ -30,12 +30,12 @@ const hasTools = typeof count === "number" && count > 0;
     <span class="ni-tile__text">{description}</span>
   </span>
   {hasTools ? (
-  <span class="ni-tile__meta">
-    {count} {count === 1 ? "tool" : "tools"}
-  </span>
-) : (
-  <span class="ni-tile__meta" data-state="soon">
-    Coming soon
-  </span>
-)}
+    <span class="ni-tile__meta">
+      {count} {count === 1 ? "tool" : "tools"}
+    </span>
+  ) : (
+    <span class="ni-tile__meta" data-state="soon">
+      Coming soon
+    </span>
+  )}
 </a>

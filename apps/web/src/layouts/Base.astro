@@ -102,8 +102,9 @@ const appleTouchIcon = appIcons.find((icon) => icon.name === "apple-touch-icon")
     {head.twitter.map((tag) => <meta name={tag.name} content={tag.content} />)}
     <title>{title}</title>
     {jsonLd && !noindex && (
-  <script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />
-)}
+      /* biome-ignore lint/nursery/noAstroSetHtmlDirective: JSON-LD from lib/seo, never visitor input; serializeJsonLd escapes "<", so it cannot close the script (ADR 0039) */
+      <script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />
+    )}
     {/* biome-ignore lint/nursery/noAstroSetHtmlDirective: a constant (lib/theme-script.ts), never user input, allowed by its CSP hash (ADR 0047) */}
     <script is:inline set:html={themeScript} />
     <Font cssVariable="--font-geist" preload />

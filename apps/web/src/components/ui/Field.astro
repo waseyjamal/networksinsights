@@ -14,20 +14,20 @@ const { id, label, hint, error } = Astro.props;
 
 <div class="ni-field">
   {label && (
-  <label class="ni-field__label" for={id}>
-    {label}
-  </label>
-)}
+    <label class="ni-field__label" for={id}>
+      {label}
+    </label>
+  )}
   <slot />
   {hint && (
-  <p class="ni-field__hint" id={`${id}-hint`}>
-    {hint}
-  </p>
-)}
+    <p class="ni-field__hint" id={`${id}-hint`}>
+      {hint}
+    </p>
+  )}
   {error && (
-  <p class="ni-field__error" id={`${id}-error`}>
-    <Icon name="alert" size="sm" />
-    {error}
-  </p>
-)}
+    <p class="ni-field__error" id={`${id}-error`}>
+      <Icon name="alert" size="sm" />
+      {error}
+    </p>
+  )}
 </div>

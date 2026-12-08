@@ -25,8 +25,10 @@ const { id, label, columns, rows } = Astro.props;
     </thead>
     <tbody>
       {rows.map((row) => (
-  <tr>{row.map((cell, index) => (index === 0 ? <th scope="row">{cell}</th> : <td>{cell}</td>))}</tr>
-))}
+        <tr>
+          {row.map((cell, index) => (index === 0 ? <th scope="row">{cell}</th> : <td>{cell}</td>))}
+        </tr>
+      ))}
     </tbody>
   </table>
 </section>

@@ -21,13 +21,13 @@ const { id, label, tabs, selected = tabs[0]?.id, class: className, ...rest } = A
 <div class:list={["ni-tabs", className]} data-ni-tabs {...rest}>
   <div class="ni-tabs__list" role="tablist" aria-label={label}>
     {tabs.map((tab) => {
-  const { tabIndex, ...attrs } = tabAttrs(id, tab.id, tab.id === selected);
-  return (
-    <button type="button" class="ni-tab" tabindex={tabIndex} {...attrs}>
-      {tab.label}
-    </button>
-  );
-})}
+      const { tabIndex, ...attrs } = tabAttrs(id, tab.id, tab.id === selected);
+      return (
+        <button type="button" class="ni-tab" tabindex={tabIndex} {...attrs}>
+          {tab.label}
+        </button>
+      );
+    })}
   </div>
   <slot />
 </div>

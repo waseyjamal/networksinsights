@@ -61,17 +61,17 @@ for (let index = 0; index < nodes.length; index++) {
 >
   <g class="ni-constellation__layer">
     {links.map((link) => (
-  <line class="ni-constellation__link" x1={link.x1} y1={link.y1} x2={link.x2} y2={link.y2} />
-))}
+      <line class="ni-constellation__link" x1={link.x1} y1={link.y1} x2={link.x2} y2={link.y2} />
+    ))}
     {nodes.map((node) => (
-  <circle
-    class="ni-constellation__node"
-    data-tone={node.tone === "indigo" ? undefined : node.tone}
-    cx={node.x}
-    cy={node.y}
-    r={node.r}
-    style={`--delay: ${node.delay}s; --dur: ${node.duration}s`}
-  />
-))}
+      <circle
+        class="ni-constellation__node"
+        data-tone={node.tone === "indigo" ? undefined : node.tone}
+        cx={node.x}
+        cy={node.y}
+        r={node.r}
+        style={`--delay: ${node.delay}s; --dur: ${node.duration}s`}
+      />
+    ))}
   </g>
 </svg>

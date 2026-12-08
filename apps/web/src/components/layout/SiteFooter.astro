@@ -27,20 +27,20 @@ const pages = [
         <h2 class="ni-footer__heading">Categories</h2>
         <ul class="ni-footer__list">
           {categories.map((category) => (
-  <li>
-    <a href={categoryHref(category)}>{category.name}</a>
-  </li>
-))}
+            <li>
+              <a href={categoryHref(category)}>{category.name}</a>
+            </li>
+          ))}
         </ul>
       </div>
       <div>
         <h2 class="ni-footer__heading">{site.name}</h2>
         <ul class="ni-footer__list">
           {pages.map((page) => (
-  <li>
-    <a href={page.href}>{page.label}</a>
-  </li>
-))}
+            <li>
+              <a href={page.href}>{page.label}</a>
+            </li>
+          ))}
           <li><InstallButton /></li>
         </ul>
       </div>

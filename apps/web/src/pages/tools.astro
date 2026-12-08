@@ -33,52 +33,52 @@ const categoryLine = groups.length === 1 ? "1 category" : `${groups.length} cate
 <Page
   breadcrumbs={breadcrumbs}
   nodes={[
-  collectionNode({
-    path: sitePages.tools.href,
-    name: "All tools",
-    description: intro,
-    // In the order the page lists them: by category, then by name.
-    items: groups.flatMap((group) =>
-      group.tools.map((tool) => ({ name: tool.manifest.name, href: tool.href })),
-    ),
-  }),
-]}
+    collectionNode({
+      path: sitePages.tools.href,
+      name: "All tools",
+      description: intro,
+      // In the order the page lists them: by category, then by name.
+      items: groups.flatMap((group) =>
+        group.tools.map((tool) => ({ name: tool.manifest.name, href: tool.href })),
+      ),
+    }),
+  ]}
   title={pageTitle("All tools")}
   description={tools.length > 0
-  ? "Every tool on NetworksInsights, in one list, grouped by category. Filter by name, task or file type to find the one you need."
-  : "Every tool on NetworksInsights, in one list. No tools are live yet; new tools appear here as they are added."}
+    ? "Every tool on NetworksInsights, in one list, grouped by category. Filter by name, task or file type to find the one you need."
+    : "Every tool on NetworksInsights, in one list. No tools are live yet; new tools appear here as they are added."}
 >
   <div class="grid gap-4">
     <Breadcrumbs items={breadcrumbs} />
     <PageHeader title="All tools" intro={intro} />
   </div>
   {tools.length > 0 ? (
-  <div class="grid gap-8" data-ni-tools>
-    <p class="text-fg-muted" data-ni-tool-count>
-      {countLine} in {categoryLine}.
-    </p>
-    <ToolFilter />
-    <div class="grid gap-8" data-ni-filter-list>
-      {groups.map((group) => (
-        <section
-          class="space-y-4"
-          aria-labelledby={`category-${group.category.id}`}
-          data-ni-filter-group
-        >
-          <h2 id={`category-${group.category.id}`} class="text-2xl">
-            <a href={categoryHref(group.category)}>{group.category.name}</a>
-          </h2>
-          <ToolCardList items={group.tools.map(toolCardItem)} />
-        </section>
-      ))}
+    <div class="grid gap-8" data-ni-tools>
+      <p class="text-fg-muted" data-ni-tool-count>
+        {countLine} in {categoryLine}.
+      </p>
+      <ToolFilter />
+      <div class="grid gap-8" data-ni-filter-list>
+        {groups.map((group) => (
+          <section
+            class="space-y-4"
+            aria-labelledby={`category-${group.category.id}`}
+            data-ni-filter-group
+          >
+            <h2 id={`category-${group.category.id}`} class="text-2xl">
+              <a href={categoryHref(group.category)}>{group.category.name}</a>
+            </h2>
+            <ToolCardList items={group.tools.map(toolCardItem)} />
+          </section>
+        ))}
+      </div>
     </div>
-  </div>
-) : (
-  <EmptyState title="No tools are live yet">
-    <p>Tools appear here as they are added. Browse the categories to see what each one is for.</p>
-    <Fragment slot="actions">
-      <LinkList label="Categories" items={categoryLinks} />
-    </Fragment>
-  </EmptyState>
-)}
+  ) : (
+    <EmptyState title="No tools are live yet">
+      <p>Tools appear here as they are added. Browse the categories to see what each one is for.</p>
+      <Fragment slot="actions">
+        <LinkList label="Categories" items={categoryLinks} />
+      </Fragment>
+    </EmptyState>
+  )}
 </Page>

@@ -17,10 +17,10 @@ const { id = "theme" } = Astro.props;
 <fieldset class="ni-theme-toggle">
   <legend class="sr-only">Theme</legend>
   {themeOptions.map((option) => (
-  <label class="ni-theme-toggle__opt" data-value={option.value}>
-    <input type="radio" name={`${id}-choice`} value={option.value} data-ni-theme />
-    <Icon name={option.icon} />
-    <span class="sr-only">{option.label}</span>
-  </label>
-))}
+    <label class="ni-theme-toggle__opt" data-value={option.value}>
+      <input type="radio" name={`${id}-choice`} value={option.value} data-ni-theme />
+      <Icon name={option.icon} />
+      <span class="sr-only">{option.label}</span>
+    </label>
+  ))}
 </fieldset>
