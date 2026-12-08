@@ -287,7 +287,7 @@ export default function ToolUi() {
                       size="sm"
                       variant="secondary"
                       disabled={index === 0}
-                      aria-label={`Swap ${photo.file.name} with the photo before it`}
+                      aria-label={`Move ${photo.file.name} up`}
                       onClick={() => move(index, -1)}
                     >
                       Up
@@ -296,7 +296,7 @@ export default function ToolUi() {
                       size="sm"
                       variant="secondary"
                       disabled={index === photos.length - 1}
-                      aria-label={`Swap ${photo.file.name} with the photo after it`}
+                      aria-label={`Move ${photo.file.name} down`}
                       onClick={() => move(index, 1)}
                     >
                       Down

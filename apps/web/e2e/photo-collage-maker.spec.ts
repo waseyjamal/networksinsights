@@ -103,7 +103,7 @@ test("puts two photos side by side on the background, and swaps them", async ({ 
   near(first.colors[2], [0, 0, 255]);
   near(first.colors[3], [0, 255, 0]);
 
-  await page.getByRole("button", { name: "Swap red.png with the photo after it" }).click();
+  await page.getByRole("button", { name: "Move red.png down" }).click();
   await expect(rows(page).first()).toContainText("1. blue.png");
   await page.locator("#photo-collage-maker-border").fill("10");
   await page.locator("#photo-collage-maker-border-color").fill("#000000");

@@ -71,12 +71,13 @@ export const platformDependentFeatures: readonly string[] = ["bluetooth"];
  * web-share is not written out: its default allowlist is already our own origin ("self"), and
  * Chromium builds without the Web Share API reject the name. attribution-reporting is left out
  * for the same reason; browsers that know it still get no ad attribution from a site with no ads.
+ * browsing-topics was removed when Chromium dropped the Topics API and began warning about the
+ * name (ADR 0077): the site runs no third-party script, so there was nothing for it to deny.
  */
 export const permissions: Readonly<Record<string, "none" | "self">> = {
   accelerometer: "none",
   autoplay: "self",
   bluetooth: "none",
-  "browsing-topics": "none",
   camera: "none",
   "clipboard-read": "none",
   "compute-pressure": "none",

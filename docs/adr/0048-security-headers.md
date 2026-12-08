@@ -1,6 +1,6 @@
 # 0048. Security headers
 
-Status: Accepted
+Status: Accepted; the Permissions-Policy list is amended by [0077](0077-playwright-1-64-axe-4-14-and-no-browsing-topics.md)
 Date: 2026-09-24
 
 ## Context
