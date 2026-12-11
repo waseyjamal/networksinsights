@@ -3,9 +3,13 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 // Every advisory that pnpm audit ignores, with the last day the ignore may stay.
-// None is ignored now: GHSA-ch52-4w7c-c8xp was withdrawn and its ignore removed (ADR 0075).
 // A new ignore needs an owner-approved ADR and a date here.
-const recheckBy: Record<string, string> = {};
+const recheckBy: Record<string, string> = {
+  // css-what 7.0.0 through astro > svgo 4.1.0; the fix is only in css-what 8.1.0 (ADR 0078).
+  "GHSA-2xp8-p559-r942": "2027-01-08",
+  "GHSA-4x64-245j-54h4": "2027-01-08",
+  "GHSA-9j36-46c5-8qff": "2027-01-08",
+};
 
 const workspace = readFileSync(join(import.meta.dirname, "..", "pnpm-workspace.yaml"), "utf8");
 const ignored = [...workspace.matchAll(/^\s+-\s+(GHSA-[\w-]+)\s*$/gm)].map(
