@@ -12,3 +12,13 @@ allowBuilds:
   protobufjs: false
   tesseract.js: false
   workerd: false
+# Advisories pnpm audit ignores. Each needs an owner-approved ADR and a re-check date in
+# scripts/audit-ignores.test.ts, which fails once that date has passed.
+auditConfig:
+  ignoreGhsas:
+    # css-what 7.0.0, through astro > svgo 4.1.0, which asks for ^7.0.0; the fix is only in
+    # 8.1.0. svgo is never run here (no SVG optimizer is configured) and none of it is in the
+    # build (ADR 0078).
+    - GHSA-2xp8-p559-r942
+    - GHSA-4x64-245j-54h4
+    - GHSA-9j36-46c5-8qff

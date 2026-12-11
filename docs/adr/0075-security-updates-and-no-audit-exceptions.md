@@ -1,6 +1,6 @@
 # 0075. Security updates of 2026-12, and no audit overrides or ignores left
 
-Status: Accepted
+Status: Accepted; three css-what advisories are ignored until 2027-01-08 by [0078](0078-css-what-audit-ignore.md)
 Date: 2026-12-07
 Supersedes: [ADR 0059](0059-http-cache-semantics-audit-ignore.md) and [ADR 0071](0071-http-cache-semantics-recheck.md) (the ignore), and closes the overrides of [ADR 0056](0056-devalue-override.md), [ADR 0065](0065-source-map-js-and-smol-toml-overrides.md) and [ADR 0067](0067-sharp-override.md)
 
