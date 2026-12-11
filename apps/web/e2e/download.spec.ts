@@ -9,15 +9,23 @@ import { edgeURL } from "./edge";
 
 test.use({ baseURL: edgeURL });
 
-test("saveFile downloads a file with a safe name, under the site's CSP", async ({ page }) => {
+test("saveFile downloads a file with a safe name, under the site's CSP", async ({
+  page,
+  browserName,
+}) => {
   const violations: string[] = [];
   page.on("console", (message) => {
     if (/content.security.policy|refused to/i.test(message.text())) violations.push(message.text());
   });
-  // Record every object URL the page creates and revokes.
+  // Record every object URL the page creates and revokes, and the name each link downloads as.
   await page.addInitScript(() => {
-    const log = { created: [] as string[], revoked: [] as string[] };
+    const log = { created: [] as string[], revoked: [] as string[], names: [] as string[] };
     (window as unknown as { __objectUrls: typeof log }).__objectUrls = log;
+    const click = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function (this: HTMLAnchorElement) {
+      log.names.push(this.download);
+      click.call(this);
+    };
     const create = URL.createObjectURL.bind(URL);
     const revoke = URL.revokeObjectURL.bind(URL);
     URL.createObjectURL = (object: Blob | MediaSource) => {
@@ -41,7 +49,16 @@ test("saveFile downloads a file with a safe name, under the site's CSP", async (
   await expect(page.locator("astro-island").first()).not.toHaveAttribute("ssr");
 
   const [download] = await Promise.all([page.waitForEvent("download"), button.click()]);
-  expect(download.suggestedFilename()).toBe("-design system sample.txt");
+  // The name saveFile gives the link, exactly, in every engine.
+  const name = "-design system sample.txt";
+  const named = await page.evaluate(
+    () => (window as unknown as { __objectUrls: { names: string[] } }).__objectUrls.names,
+  );
+  expect(named).toEqual([name]);
+  // The name the browser saves under is that one. WebKit on Linux (CI) writes its spaces as
+  // underscores; that is the browser's choice, not ours, and the only change accepted.
+  const saved = browserName === "webkit" ? [name, name.replaceAll(" ", "_")] : [name];
+  expect(saved).toContain(download.suggestedFilename());
   const path = await download.path();
   expect(await readFile(path, "utf8")).toBe("A file made on this device.");
 

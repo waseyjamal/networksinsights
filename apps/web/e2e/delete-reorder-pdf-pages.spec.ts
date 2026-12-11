@@ -57,10 +57,10 @@ test("deletes page 2 and moves page 5 to the front, as the page example says", a
   await opened(page, "report.pdf: 5 pages");
   await expect(pages(page)).toHaveCount(5);
   await page.getByRole("button", { name: "Delete page 2" }).click();
-  await expect(page.getByRole("button", { name: "Delete page 2" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  // A marked page's button says Keep, and is named Keep, so what is heard is what is seen
+  // (WCAG 2.5.3).
+  await expect(page.getByRole("button", { name: "Keep page 2", exact: true })).toHaveText("Keep");
+  await expect(page.getByRole("button", { name: "Delete page 2", exact: true })).toHaveCount(0);
   await expect(pages(page).nth(1)).toContainText("(deleted)");
   for (let step = 0; step < 4; step++) {
     await page.getByRole("button", { name: "Move page 5 earlier" }).click();
@@ -141,7 +141,10 @@ test("keeps at least one page", async ({ page }) => {
     "Every page is marked for deletion. Keep at least one page.",
   );
   await expect(result(page)).toHaveCount(0);
-  await page.getByRole("button", { name: "Delete page 2" }).click();
+  await page.getByRole("button", { name: "Keep page 2" }).click();
+  await expect(page.getByRole("button", { name: "Delete page 2", exact: true })).toHaveText(
+    "Delete",
+  );
   await page.getByRole("button", { name: "Save new PDF" }).click();
   await expect(result(page)).toContainText("1 page, 1 deleted", { timeout: 30_000 });
   expect(await labels(await download(page, "two-edited.pdf"))).toEqual(["Page 2"]);

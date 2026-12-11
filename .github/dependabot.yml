@@ -50,6 +50,11 @@ updates:
       - dependency-name: "wasm-media-encoders"
       - dependency-name: "xml-formatter"
       - dependency-name: "yaml"
+      # Any other entry ignores named versions only, never the package. Playwright 1.65 ships
+      # Firefox 159, which crashes while axe checks a page that changed after it loaded; 1.64.1 is
+      # used until a release fixes it, and 1.66 is still offered so that CI can say (ADR 0077).
+      - dependency-name: "@playwright/test"
+        versions: ["1.65.x"]
     commit-message:
       prefix: deps
 

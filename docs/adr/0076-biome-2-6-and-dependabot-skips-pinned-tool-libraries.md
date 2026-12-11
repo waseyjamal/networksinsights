@@ -1,6 +1,6 @@
 # 0076. Biome 2.6 settings, and Dependabot leaves the ADR-pinned tool libraries alone
 
-Status: Accepted
+Status: Accepted; what Dependabot may ignore is amended by [0077](0077-playwright-1-64-axe-4-14-and-no-browsing-topics.md)
 Date: 2026-12-08
 Amends: [ADR 0049](0049-supply-chain-automation.md) (what Dependabot updates)
 

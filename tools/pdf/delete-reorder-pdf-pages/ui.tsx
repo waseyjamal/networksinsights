@@ -296,8 +296,7 @@ export default function ToolUi() {
                       variant={item.deleted ? "secondary" : "ghost"}
                       data-page={item.page}
                       data-action="delete"
-                      aria-label={`Delete page ${item.page}`}
-                      aria-pressed={item.deleted}
+                      aria-label={`${item.deleted ? "Keep" : "Delete"} page ${item.page}`}
                       onClick={() => toggle(index)}
                     >
                       {item.deleted ? "Keep" : "Delete"}

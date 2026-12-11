@@ -360,7 +360,7 @@ function ResultRow({ item, onRemove }: { item: Item; onRemove: () => void }) {
             <Button
               size="sm"
               variant={change?.larger ? "secondary" : "primary"}
-              aria-label={`Download ${name}`}
+              aria-label={change?.larger ? `Download anyway: ${name}` : `Download ${name}`}
               onClick={() =>
                 saveFile(result.blob, name, { type: OUTPUT_FORMATS[result.format].mime })
               }

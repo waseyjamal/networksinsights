@@ -223,6 +223,27 @@ for (const theme of ["light", "dark"] as const) {
   });
 }
 
+for (const theme of ["light", "dark"] as const) {
+  test(`axe finds no violations with a result larger than the original, ${theme} theme`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: theme });
+    await open(page);
+    // A 4 by 4 PNG is about a hundred bytes, fewer than a JPG's headers alone: as a JPG it can
+    // only grow. (A browser's WebP of it can be smaller.)
+    await page.locator("#compress-image-format").selectOption("jpg");
+    await files(page).setInputFiles(await makeTestPng(page, "tiny.png", { width: 4, height: 4 }));
+    await expect(rows(page).first()).toHaveAttribute("data-state", "done", { timeout: 30_000 });
+    await expect(rows(page).first()).toContainText("Larger than the original: keep the original");
+    // The button's name begins with the words it shows (WCAG 2.5.3).
+    await expect(
+      page.getByRole("button", { name: "Download anyway: tiny-compressed.jpg", exact: true }),
+    ).toHaveText("Download anyway");
+    const results = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
+    expect(results.violations.map((violation) => violation.id)).toEqual([]);
+  });
+}
+
 test("Quick facts are the manifest's, limits included", async ({ page }) => {
   await open(page);
   const section = page.getByRole("region", { name: "Quick facts" });
