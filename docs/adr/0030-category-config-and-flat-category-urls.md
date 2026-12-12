@@ -1,6 +1,6 @@
 # 0030. Category config and flat category URLs
 
-Status: Accepted
+Status: Accepted; a twelfth category is added by [0080](0080-device-tests-category.md)
 Date: 2026-09-20
 
 ## Context

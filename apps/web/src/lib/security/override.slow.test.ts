@@ -4,13 +4,16 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { permissionsPolicy } from "../../config/headers";
 import { cspHash } from "./hash";
 import { headerPolicy, headerRules, readPage, renderHeadersFile } from "./headers-file";
 
 // The per-tool override (ADR 0047) behind Cloudflare's own static-asset engine: `wrangler dev`
 // over a tiny site with one approved override. It proves what the unit tests can only assume:
 // that `! Content-Security-Policy` then a new value replaces the site-wide policy on that page
-// alone, instead of adding a second policy that could only narrow it. Slow tier: it starts a
+// alone, instead of adding a second policy that could only narrow it, and that
+// `! Permissions-Policy` does the same for a page allowed the camera (ADR 0079): two such headers
+// would both apply, and the site-wide one would keep the camera off. Slow tier: it starts a
 // process (ADR 0043).
 
 const web = join(dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -27,10 +30,17 @@ beforeAll(async () => {
   root = mkdtempSync(join(tmpdir(), "ni-override-"));
   const dist = join(root, "dist");
   mkdirSync(join(dist, "big-tool"), { recursive: true });
+  mkdirSync(join(dist, "camera-tool"), { recursive: true });
   writeFileSync(join(dist, "index.html"), html(SITE));
   const marker = '<meta name="ni-security-override" content="adr=0051; cross-origin-isolated">';
   writeFileSync(join(dist, "big-tool", "index.html"), html(WIDER, marker));
-  const pages = [readPage("/", html(SITE)), readPage("/big-tool/", html(WIDER, marker))];
+  const camera = '<meta name="ni-security-override" content="adr=0079; permissions=camera">';
+  writeFileSync(join(dist, "camera-tool", "index.html"), html(SITE, camera));
+  const pages = [
+    readPage("/", html(SITE)),
+    readPage("/big-tool/", html(WIDER, marker)),
+    readPage("/camera-tool/", html(SITE, camera)),
+  ];
   writeFileSync(join(dist, "_headers"), renderHeadersFile(headerRules(pages)));
   writeFileSync(
     join(root, "wrangler.jsonc"),
@@ -106,6 +116,14 @@ describe("a per-tool security override behind Cloudflare's engine", { tags: ["sl
     const response = await fetch(`http://127.0.0.1:${PORT}/`);
     expect(response.headers.get("content-security-policy")).toBe(headerPolicy(SITE));
     expect(response.headers.get("cross-origin-embedder-policy")).toBe(null);
+    expect(response.headers.get("permissions-policy")).toBe(permissionsPolicy());
+  });
+
+  it("allows the camera on the page that asked for it, with one Permissions-Policy", async () => {
+    const response = await fetch(`http://127.0.0.1:${PORT}/camera-tool/`);
+    expect(response.headers.get("permissions-policy")).toBe(permissionsPolicy(["camera"]));
+    expect(response.headers.get("permissions-policy")).toContain("camera=(self), ");
+    expect(response.headers.get("content-security-policy")).toBe(headerPolicy(SITE));
   });
 
   it("replaces the policy on the override page, with one policy, and isolates it", async () => {

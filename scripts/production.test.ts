@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
-import { HTML_CACHE_CONTROL, IMMUTABLE, securityHeaders } from "../apps/web/src/config/headers";
+import {
+  HTML_CACHE_CONTROL,
+  IMMUTABLE,
+  permissionsPolicy,
+  securityHeaders,
+} from "../apps/web/src/config/headers";
 import { formatChecks, runProductionChecks, runWithRetries } from "./lib/production";
+import { permissionPages } from "./lib/production-headers";
 
 // `pnpm check:production` against a pretend site. The important case is the redirect: a 307 (what
 // Cloudflare sends by itself) must fail, and a 301 or 308 must pass.
@@ -42,6 +48,8 @@ interface Fake {
   vendorCache?: string;
   /** Answer as a preview deployment does: with X-Robots-Tag: noindex. */
   preview?: boolean;
+  /** More pages, by path: their HTML. */
+  pages?: Record<string, string>;
   /** Changes the headers of one path after the site's own are set. */
   headers?: (path: string, headers: Record<string, string>) => void;
 }
@@ -89,6 +97,8 @@ function fakeFetch(fake: Fake = {}): typeof fetch {
     if (path.startsWith("/vendor/tesseract/")) return respond(200, "x");
     if (path === "/sitemap-index.xml" || path === "/llms.txt") return respond(200, "x");
     if (path === SCRIPT || path === "/og/home.png") return respond(200, "x");
+    const page = fake.pages?.[path];
+    if (page !== undefined) return respond(200, page);
     return respond(fake.missing ?? 404, "not found");
   }) as typeof fetch;
 }
@@ -431,6 +441,52 @@ describe("security and cache headers", () => {
     });
     expect(failing(assets).map((check) => check.name)).toEqual([
       "/_astro/SearchDialog.abc123.js is cached for good",
+    ]);
+  });
+});
+
+describe("pages allowed the camera, the microphone or screen capture (ADR 0079)", () => {
+  const camera = home.replace(
+    "</head>",
+    '<meta name="ni-security-override" content="adr=0079; permissions=camera"></head>',
+  );
+  const check = (checks: Awaited<ReturnType<typeof runProductionChecks>>) =>
+    checks.find((one) => one.name.startsWith("/webcam-test/ may ask for camera"));
+  const run = (headers?: Fake["headers"], html = camera) =>
+    runProductionChecks({
+      fetchFn: fakeFetch({ pages: { "/webcam-test/": html }, ...(headers ? { headers } : {}) }),
+      launched: false,
+      permissionPages: [{ path: "/webcam-test/", permissions: ["camera"] }],
+    });
+  const granted: Fake["headers"] = (path, headers) => {
+    if (path === "/webcam-test/") headers["Permissions-Policy"] = permissionsPolicy(["camera"]);
+  };
+
+  it("passes when the page grants exactly its manifest's permissions", async () => {
+    const checks = await run(granted);
+    expect(check(checks)?.ok).toBe(true);
+    expect(checks.every((one) => one.ok)).toBe(true);
+  });
+
+  it("fails when the page sends the site-wide policy, or grants too much", async () => {
+    expect(check(await run())?.detail).toContain(`Permissions-Policy: ${permissionsPolicy()}`);
+    const tooMuch: Fake["headers"] = (path, headers) => {
+      if (path === "/webcam-test/") {
+        headers["Permissions-Policy"] = permissionsPolicy(["camera", "microphone"]);
+      }
+    };
+    expect(check(await run(tooMuch))?.ok).toBe(false);
+  });
+
+  it("fails when the page's marker disagrees with the manifest", async () => {
+    const result = check(await run(granted, home))?.detail;
+    expect(result).toContain('marker grants ""');
+  });
+
+  it("reads the pages from the manifests: Webcam Test and Screen Recorder", async () => {
+    expect(await permissionPages()).toEqual([
+      { path: "/webcam-test/", permissions: ["camera"] },
+      { path: "/screen-recorder/", permissions: ["display-capture", "microphone"] },
     ]);
   });
 });

@@ -173,7 +173,7 @@ export const credits: readonly Credit[] = [
     license: "MPL-2.0",
     url: "https://github.com/Vanilagy/mediabunny",
     usedFor:
-      "Reading and writing MP4, WebM, WAV, FLAC and OGG files in Video compressor, Video to audio, Audio converter and Video to GIF, with the browser's own WebCodecs encoders and decoders",
+      "Reading and writing MP4, WebM, WAV, FLAC and OGG files in Video compressor, Video to audio, Audio converter, Video to GIF, Screen Recorder and the other video and audio tools, with the browser's own WebCodecs encoders and decoders",
     sourceUrls: ["https://github.com/Vanilagy/mediabunny/tree/v1.61.0"],
     notice:
       "Copyright (c) 2026-present, Vanilagy and contributors. This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. This site uses the published package unmodified; its source code is available at the link here.",

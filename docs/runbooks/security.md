@@ -41,6 +41,16 @@ Almost no tool needs one. Before you start, check the tool cannot do its work wi
 4. **Build and check.** `pnpm build` prints `_headers written: N rules` with one more rule than before; `dist/_headers` has a block for `/<tool-id>/` that starts with `! Content-Security-Policy`. Run `pnpm check:tools --tool <tool-id>` and `pnpm test:e2e`.
 5. **Verify on the preview.** In the pull request's preview, open the tool page and check, in the browser's developer tools, the response headers of the page: one `Content-Security-Policy` with the new source, and `Cross-Origin-Embedder-Policy: require-corp` if asked; `self.crossOriginIsolated` is `true` in the console for an isolated page. Other pages are unchanged.
 
+## Allow the camera, the microphone or the screen for a tool
+
+Every page denies all three (ADR 0048). A tool that needs one gets it on its own page only (ADR 0079).
+
+1. **Check ADR 0079's table.** If the tool is listed there with the feature, name ADR 0079. Otherwise write an ADR (as above) that adds its row: which tool, which feature, why, and that nothing captured leaves the device.
+2. **Declare it in the manifest:** `security: { adr: "0079", permissions: ["camera"] }`. Only `camera`, `microphone` and `display-capture` can be named.
+3. **Build and check.** `dist/_headers` gets a block for `/<tool-id>/` with `! Permissions-Policy`, then the policy with that feature `(self)`. The privacy page lists the tool by itself, from the manifest.
+4. **Test it in the tool's E2E spec** with the fake devices of `e2e/device-capture.ts`, and check that the page's `Permissions-Policy` header grants exactly what the manifest names (see `webcam-test.spec.ts`).
+5. **Verify on the preview, and after the deploy.** `pnpm check:production` (and its `--preview` run on the pull request) reads every manifest that grants a permission and checks that page's live header and marker.
+
 To change the site-wide policy instead (every page), edit `csp` in `apps/web/src/config/headers.ts` with a new ADR that amends ADR 0047. Never add `'unsafe-inline'` or `'unsafe-eval'` to scripts.
 
 **A new inline script** (rare: prefer a file). Put its source in a constant string, render it with `set:html` from that constant, and add `cspHash(source)` to `scriptDirective.hashes` in `astro.config.mjs`, as the theme script does. The build fails with the script's first words if you forget.

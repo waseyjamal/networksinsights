@@ -60,6 +60,8 @@ export * from "./quality";
 export {
   EXTENDABLE_DIRECTIVES,
   type ExtendableDirective,
+  GRANTABLE_PERMISSIONS,
+  type GrantablePermission,
   HTTPS_ORIGIN,
   overrideDirectives,
   overrideMarker,

@@ -1,7 +1,8 @@
 // The per-tool security override (ADR 0047). Every page gets the same strict headers. A tool that
-// genuinely needs more (cross-origin isolation for multi-threaded WebAssembly, or one more
-// origin to fetch from) says so in its manifest, names the ADR that approved it, and gets it on
-// its own page only. `pnpm check:tools` fails if that ADR is missing or not accepted.
+// genuinely needs more (cross-origin isolation for multi-threaded WebAssembly, one more origin to
+// fetch from, or the camera, the microphone or screen capture, ADR 0079) says so in its manifest,
+// names the ADR that approved it, and gets it on its own page only. `pnpm check:tools` fails if
+// that ADR is missing or not accepted.
 
 import { z } from "zod";
 
@@ -20,6 +21,14 @@ export const EXTENDABLE_DIRECTIVES = [
 export type ExtendableDirective = (typeof EXTENDABLE_DIRECTIVES)[number];
 
 /**
+ * The only Permissions-Policy features an override may allow, and only for our own origin on the
+ * tool's own page (ADR 0079). The browser still asks the visitor before it starts any of them.
+ */
+export const GRANTABLE_PERMISSIONS = ["camera", "display-capture", "microphone"] as const;
+
+export type GrantablePermission = (typeof GRANTABLE_PERMISSIONS)[number];
+
+/**
  * An HTTPS origin, optionally with a leading wildcard label: `https://api.example.com`,
  * `https://*.example.com`. No path, no keyword, no scheme-only source: nothing that widens a
  * policy further than one named service.
@@ -33,6 +42,14 @@ export const toolSecuritySchema = z
       .string()
       .regex(/^\d{4}$/, "security.adr must be the four-digit number of the ADR that approved it"),
     crossOriginIsolated: z.literal(true).optional(),
+    permissions: z
+      .array(z.enum(GRANTABLE_PERMISSIONS))
+      .min(1)
+      .refine(
+        (names) => new Set(names).size === names.length,
+        "security.permissions must name each feature once",
+      )
+      .optional(),
     sources: z
       .partialRecord(
         z.enum(EXTENDABLE_DIRECTIVES),
@@ -51,8 +68,11 @@ export const toolSecuritySchema = z
       .optional(),
   })
   .refine(
-    (security) => security.crossOriginIsolated === true || security.sources !== undefined,
-    "security must ask for crossOriginIsolated or sources; remove it if the defaults are enough",
+    (security) =>
+      security.crossOriginIsolated === true ||
+      security.sources !== undefined ||
+      security.permissions !== undefined,
+    "security must ask for crossOriginIsolated, sources or permissions; remove it if the defaults are enough",
   );
 
 /** The directives an override adds to its page's policy: `["connect-src https://api.example.com"]`. */
@@ -65,10 +85,19 @@ export function overrideDirectives(security: {
   });
 }
 
-/** The marker the tool page carries, which the security-headers integration reads. */
+/**
+ * The marker the tool page carries, which the security-headers integration reads:
+ * `adr=0079; permissions=camera,microphone`. Permissions are sorted, so the marker is stable.
+ */
 export function overrideMarker(security: {
   adr: string;
   crossOriginIsolated?: true | undefined;
+  permissions?: readonly GrantablePermission[] | undefined;
 }): string {
-  return `adr=${security.adr}${security.crossOriginIsolated ? "; cross-origin-isolated" : ""}`;
+  const parts = [`adr=${security.adr}`];
+  if (security.crossOriginIsolated) parts.push("cross-origin-isolated");
+  if (security.permissions && security.permissions.length > 0) {
+    parts.push(`permissions=${[...security.permissions].sort().join(",")}`);
+  }
+  return parts.join("; ");
 }

@@ -2,6 +2,7 @@
 // each page (ADR 0047, ADR 0048). Pure: the integration in src/integrations/ reads the files and
 // writes the result; everything that can be wrong is decided here, where a test can reach it.
 
+import { GRANTABLE_PERMISSIONS } from "@networksinsights/tool-sdk";
 import {
   csp,
   embeddablePaths,
@@ -10,6 +11,7 @@ import {
   IMMUTABLE,
   immutablePaths,
   OVERRIDE_META,
+  permissionsPolicy,
   previewHeaders,
   previewPattern,
   securityHeaders,
@@ -23,7 +25,7 @@ export interface BuiltPage {
   /** The content of its `<meta http-equiv="content-security-policy">`, or undefined. */
   policy: string | undefined;
   /** Its override marker, when the page has one. */
-  override: { adr: string; crossOriginIsolated: boolean } | undefined;
+  override: { adr: string; crossOriginIsolated: boolean; permissions: string[] } | undefined;
 }
 
 export interface HeaderRule {
@@ -104,7 +106,19 @@ export function readPage(path: string, html: string): BuiltPage {
   if (marker !== undefined) {
     const adr = /\badr=(\d{4})\b/.exec(marker)?.[1];
     if (!adr) throw new Error(`${path}: ${OVERRIDE_META} must name an ADR as adr=NNNN`);
-    override = { adr, crossOriginIsolated: /\bcross-origin-isolated\b/.test(marker) };
+    const granted = /\bpermissions=([a-z,-]+)/.exec(marker)?.[1];
+    override = {
+      adr,
+      crossOriginIsolated: /\bcross-origin-isolated\b/.test(marker),
+      permissions: granted ? granted.split(",") : [],
+    };
+    for (const feature of override.permissions) {
+      if (!(GRANTABLE_PERMISSIONS as readonly string[]).includes(feature)) {
+        throw new Error(
+          `${path}: ${OVERRIDE_META} may grant only ${GRANTABLE_PERMISSIONS.join(", ")}, not "${feature}" (ADR 0079)`,
+        );
+      }
+    }
   }
   if (policy) {
     const problems = unhashedInline(html, policy);
@@ -129,7 +143,12 @@ export function sitePolicy(pages: readonly BuiltPage[]): string {
   for (const page of pages) {
     if (!page.policy) throw new Error(`${page.path} has no Content-Security-Policy <meta>`);
     const own = directivesOf(page.policy).join("; ");
-    if (page.override && own === base && !page.override.crossOriginIsolated) {
+    if (
+      page.override &&
+      own === base &&
+      !page.override.crossOriginIsolated &&
+      page.override.permissions.length === 0
+    ) {
       throw new Error(`${page.path} declares a security override but its policy is the site's`);
     }
     if (!page.override && own !== base) {
@@ -166,6 +185,13 @@ export function headerRules(pages: readonly BuiltPage[]): HeaderRule[] {
       `Content-Security-Policy: ${headerPolicy(page.policy)}`,
     ];
     if (page.override.crossOriginIsolated) lines.push("Cross-Origin-Embedder-Policy: require-corp");
+    // Camera, microphone or screen capture for our origin on this page only (ADR 0079).
+    if (page.override.permissions.length > 0) {
+      lines.push(
+        "! Permissions-Policy",
+        `Permissions-Policy: ${permissionsPolicy(page.override.permissions)}`,
+      );
+    }
     rules.push({ pattern: page.path, lines });
   }
   return rules;

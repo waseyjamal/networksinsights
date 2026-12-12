@@ -18,7 +18,7 @@ Now:
 ```
 apps/
   web/            Astro site (Astro, React islands, Tailwind)
-    src/config/   site.ts (name, domain, tagline, launch flag), categories.ts (the 11 categories), headers.ts (every response header)
+    src/config/   site.ts (name, domain, tagline, launch flag), categories.ts (the 12 categories, ADR 0080), headers.ts (every response header)
     src/styles/   design tokens and the one component stylesheet (Signal design system)
     src/components/ui/   Astro components; react/ holds the React versions
     src/components/layout/   site header and footer
