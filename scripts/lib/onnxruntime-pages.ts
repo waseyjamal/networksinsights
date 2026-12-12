@@ -18,6 +18,7 @@ export const ONNXRUNTIME_PAGES = [
   "image-upscaler/index.html",
   "background-remover/index.html",
   "speech-to-text/index.html",
+  "subtitle-generator/index.html",
 ];
 
 /** "a", "a and b", "a, b and c". */

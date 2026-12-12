@@ -79,10 +79,11 @@ Tools:
   `models/<id>/model.onnx` with its licence, listed in `apps/web/src/config/models.ts` with its SHA-256, served
   at `/models/<id>/<hash prefix>/` and checked by hash in the worker. Never transformers.js; a model over
   25 MiB, R2 or a CSP change needs its own ADR.
-- Speech to Text runs Whisper tiny (Xenova/whisper-tiny 5332fcc3, Apache-2.0), English only, at most 3 minutes
+- Speech to Text and Auto Subtitle Generator run Whisper tiny (Xenova/whisper-tiny 5332fcc3, Apache-2.0), English only, at most 3 minutes
   (ADR 0068). Its decoder is over 25 MiB, so it is served as two byte-exact parts, each at the start of its own
   hash; the worker checks every part and the joined decoder before use, and keeps nothing on a mismatch. No file
   in the build may pass 25 MiB: `pnpm check:budgets` fails on one. No R2, no Hindi, no BiRefNet (ADR 0068).
+  Both share one copy of the model code, `@networksinsights/tool-sdk/whisper`, and the same model files.
 - EXIF Viewer & Remover reads tags with `exifr` 7.1.3 (MIT, lite build) and Image to SVG traces with
   `imagetracerjs` 1.2.6 (Unlicense), each only by a dynamic `import()` in its `worker.ts` (ADR 0069). A JPEG is
   cleaned without re-encoding and keeps only its orientation tag; an SVG is written by `toSvg` and must pass

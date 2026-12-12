@@ -1,7 +1,7 @@
 # E2E fixtures
 
 Small binary files the browser under test cannot make itself. Every one was made for this
-repository by the project, from drawings and text we wrote, except the four AI image fixtures and the two speech recordings: those are made from a
+repository by the project, from drawings and text we wrote, except the four AI image fixtures and the three speech files: those are made from a
 public-domain photo and a public-domain recording, named below, because a portrait model needs a
 real person and a speech model needs a real voice. They are dedicated to the public domain under CC0-1.0, like the code that made them.
 
@@ -22,8 +22,9 @@ real person and a speech model needs a real voice. They are dedicated to the pub
 | `upscale-face-4x.png` | 896 × 384, the original PyTorch Real-ESRGAN model run on `upscale-face.png` in one piece | `image-upscaler.spec.ts` |
 | `portrait.png` | The whole portrait scaled to 512 × 640, the size the MODNet model sees | `background-remover.spec.ts` |
 | `portrait-matte.png` | 512 × 640 greyscale, MODNet's matte for `portrait.png` from onnxruntime 1.23.0 | `background-remover.spec.ts` |
-| `speech-13s.wav` | 13 s of English speech, the opening sentence of the Gettysburg Address, 24 kHz mono 16-bit PCM | `speech-to-text.spec.ts` |
-| `speech-70s.wav` | 70 s of the same reading from the same point, 16 kHz mono 16-bit PCM: three 30-second windows | `speech-to-text.spec.ts` |
+| `speech-13s.wav` | 13 s of English speech, the opening sentence of the Gettysburg Address, 24 kHz mono 16-bit PCM | `speech-to-text.spec.ts`, `subtitle-generator.spec.ts` |
+| `speech-70s.wav` | 70 s of the same reading from the same point, 16 kHz mono 16-bit PCM: three 30-second windows | `speech-to-text.spec.ts`, `subtitle-generator.spec.ts` |
+| `speech-13s-vp9-opus.webm` | `speech-13s.wav` as the sound of a 13 s, 64 × 48, 4 fps test pattern: VP9 and mono Opus at 48 kHz in WebM, 63 KB | `subtitle-generator.spec.ts` |
 
 ## How they were made (2026-10-04)
 
@@ -104,6 +105,13 @@ reader. Cut with FFmpeg N-124300 (not a dependency of this project):
 ```bash
 ffmpeg -ss 21.0 -t 13.0 -i lincoln_gettysburg_address_64kb.mp3 -ac 1 -ar 24000 -c:a pcm_s16le -map_metadata -1 -fflags +bitexact speech-13s.wav
 ffmpeg -ss 21.0 -t 70.0 -i lincoln_gettysburg_address_64kb.mp3 -ac 1 -ar 16000 -c:a pcm_s16le -map_metadata -1 -fflags +bitexact speech-70s.wav
+```
+
+The video clip (2026-12-12) puts the short clip under FFmpeg's `testsrc2` pattern, with the same
+permissive encoders as the other videos, libvpx (BSD-3-Clause) and libopus (BSD-3-Clause):
+
+```bash
+ffmpeg -f lavfi -i "testsrc2=size=64x48:rate=4:duration=13" -i speech-13s.wav -map 0:v -map 1:a -c:v libvpx-vp9 -b:v 20k -pix_fmt yuv420p -c:a libopus -b:a 32k -ac 1 -ar 48000 -shortest -map_metadata -1 -fflags +bitexact speech-13s-vp9-opus.webm
 ```
 
 The short clip is 24 kHz so the browser test also runs the tool's resampler. The words the spec

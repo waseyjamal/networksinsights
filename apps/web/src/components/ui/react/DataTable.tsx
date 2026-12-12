@@ -5,10 +5,17 @@ export interface DataTableProps {
   label: string;
   columns: readonly string[];
   rows: readonly (readonly string[])[];
+  /**
+   * How each column lines up, by column: "start" for text, "end" for figures. Without it the first
+   * column is left-aligned and the others are right-aligned figures.
+   */
+  align?: readonly ("start" | "end")[];
 }
 
 /** A table of figures: the first column is the row header, the others are right-aligned figures. */
-export function DataTable({ id, label, columns, rows }: DataTableProps) {
+export function DataTable({ id, label, columns, rows, align }: DataTableProps) {
+  const start = (index: number) =>
+    align?.[index] === "start" && index > 0 ? "ni-table__start" : undefined;
   return (
     // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must be focusable to be reached by keyboard
     <section className="ni-table" aria-label={label} tabIndex={0}>
@@ -16,8 +23,8 @@ export function DataTable({ id, label, columns, rows }: DataTableProps) {
         <caption className="sr-only">{label}</caption>
         <thead>
           <tr>
-            {columns.map((column) => (
-              <th scope="col" key={column}>
+            {columns.map((column, index) => (
+              <th scope="col" key={column} className={start(index)}>
                 {column}
               </th>
             ))}
@@ -33,7 +40,9 @@ export function DataTable({ id, label, columns, rows }: DataTableProps) {
                     {cell}
                   </th>
                 ) : (
-                  <td key={columns[index]}>{cell}</td>
+                  <td key={columns[index]} className={start(index)}>
+                    {cell}
+                  </td>
                 ),
               )}
             </tr>

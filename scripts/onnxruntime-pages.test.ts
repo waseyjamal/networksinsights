@@ -38,19 +38,22 @@ const good = {
   "_astro/ui-up.js": ui("/_astro/worker-up.js"),
   "_astro/ui-bg.js": ui("/_astro/worker-bg.js"),
   "_astro/ui-st.js": ui("/_astro/worker-st.js"),
+  "_astro/ui-sg.js": ui("/_astro/worker-sg.js"),
   "_astro/worker-up.js": engine,
   "_astro/worker-bg.js": engine,
   "_astro/worker-st.js": engine,
+  "_astro/worker-sg.js": engine,
   "image-upscaler/index.html": island("/_astro/ui-up.js"),
   "background-remover/index.html": island("/_astro/ui-bg.js"),
   "speech-to-text/index.html": island("/_astro/ui-st.js"),
+  "subtitle-generator/index.html": island("/_astro/ui-sg.js"),
   "word-counter/index.html": island("/_astro/client.js"),
   "index.html": '<script type="module" src="/_astro/client.js"></script>',
   [ONNXRUNTIME_WASM_PATH]: wasm,
 };
 
 describe("checkOnnxruntimePages", () => {
-  it("passes when only the three tool pages reach the engine and its wasm is vendored once", () => {
+  it("passes when only the four tool pages reach the engine and its wasm is vendored once", () => {
     const report = checkOnnxruntimePages(dist(good));
     expect(report).toEqual({
       strayPages: [],
@@ -59,7 +62,7 @@ describe("checkOnnxruntimePages", () => {
       ok: true,
     });
     expect(formatOnnxruntimeReport(report)).toContain(
-      "only /image-upscaler/, /background-remover/ and /speech-to-text/",
+      "only /image-upscaler/, /background-remover/, /speech-to-text/ and /subtitle-generator/",
     );
   });
 

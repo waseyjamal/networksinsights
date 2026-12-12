@@ -48,7 +48,7 @@ export interface ModelFile {
 }
 
 /**
- * Whisper tiny for Speech to Text (ADR 0068): Xenova's 8-bit ONNX export of openai/whisper-tiny,
+ * Whisper tiny for Speech to Text and Auto Subtitle Generator (ADR 0068): Xenova's 8-bit ONNX export of openai/whisper-tiny,
  * unmodified, at a pinned revision. The decoder is 30,727,765 bytes, over Cloudflare's 25 MiB limit
  * for one file, so it is served as two byte-exact parts that the worker joins and checks against
  * `decoder`. The parts are in the repository; the joined decoder is not.

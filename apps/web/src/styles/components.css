@@ -1888,7 +1888,8 @@
     font-weight: 600;
   }
 
-  .ni-table th:first-child {
+  .ni-table th:first-child,
+  .ni-table .ni-table__start {
     text-align: left;
   }
 

@@ -1,0 +1,48 @@
+Auto Subtitle Generator makes SRT and VTT subtitle files from the speech in an English video or recording of up to three minutes, using Whisper tiny in your browser. It is built for short clips that need captions before they are posted: a social video, a product demo, a lesson excerpt or a podcast teaser. Every line arrives with its start and end time, and you can correct the words on the page before saving. The model is released under the Apache License 2.0.
+
+## How to use
+
+1. Drop one video or recording on the box, or click it to choose a file: MP4, MOV, WebM, MKV, MP3, WAV or M4A. The page measures its length first and turns away anything over three minutes.
+2. Press the button that names the model's size. Nothing downloads until you press it, and if you have already used Speech to Text on this site, your browser may have the files cached.
+3. Follow the progress while the sound is decoded and then heard half a minute at a time. Cancel stops the work at any step, and Retry begins again.
+4. Read each numbered line and fix any word the model got wrong in its box. Emptying a box removes that line from the file.
+5. Choose Download SRT for YouTube and most video editors, Download VTT for players on the web, or Download TXT when you only want the words.
+
+## Examples
+
+Two subtitle lines saved as SRT look like this. Each block holds its number, the start and end to the millisecond, and no more than two lines of text:
+
+```text
+1
+00:00:00,000 --> 00:00:02,500
+Four score and seven years ago
+
+2
+00:00:02,500 --> 00:00:05,100
+our fathers brought forth
+on this continent
+```
+
+The VTT file starts with a WEBVTT header and writes the same times with a full stop, as 00:00:02.500. A sentence of about 130 characters spoken over six seconds becomes two or more subtitles, cut after a comma when one sits near the middle, and the six seconds are shared out by the length of each part. A video named talk.mp4 is saved as talk.srt, talk.vtt or talk-transcript.txt.
+
+## Limits
+
+Only English speech is recognised, in files of up to three minutes and 1 GB. The model is the tiny edition of Whisper, picked so that it runs inside a browser tab, and it can mishear unusual names, heavy accents, songs and people talking over each other. Times come in steps of 0.02 seconds; when a long sentence is shared between subtitles, the split point is estimated from the length of the text, so it may land slightly early or late. Captions are not burned into the picture: you get a separate file for your player or editor. On a phone with little memory the work may stop with a memory message, and the formats that open depend on what your browser can decode.
+
+## FAQ
+
+### Is my video uploaded?
+
+No. The model files come from this website once, and from then on the sound track is decoded and recognised inside this tab. Nothing from your file is sent to a server, and closing the tab discards everything.
+
+### Will YouTube accept the SRT file?
+
+Yes. In YouTube Studio, add subtitles, choose to upload a file with timing, and pick the .srt file. Most desktop video editors import SubRip files as captions too.
+
+### Can it translate the subtitles into another language?
+
+No. It writes English speech down in English. Speech in other languages is not translated and usually comes out as wrong English words, so use it only for English audio.
+
+### Why does a sentence sometimes continue in the next subtitle?
+
+Each subtitle holds at most two lines of 42 characters and stays on screen for at most seven seconds, so viewers can read it. A longer sentence is therefore spread over several subtitles.

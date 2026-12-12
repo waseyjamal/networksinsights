@@ -367,6 +367,13 @@ describe("Astro and React components emit the same markup", () => {
       ],
     };
     expect(await astro(DataTable, props)).toBe(react(createElement(ReactDataTable, props)));
+    const aligned = {
+      ...props,
+      columns: ["Row", "Name", "Amount"],
+      align: ["start", "start", "end"] as const,
+      rows: [["1", "Rent", "100.00"]],
+    };
+    expect(await astro(DataTable, aligned)).toBe(react(createElement(ReactDataTable, aligned)));
   });
 
   it("DiffView", async () => {
