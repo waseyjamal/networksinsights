@@ -135,7 +135,8 @@ export const credits: readonly Credit[] = [
     version: "0.8.3",
     license: "MIT",
     url: "https://github.com/101arrowz/fflate",
-    usedFor: "Reading and writing ZIP files in ZIP create and extract",
+    usedFor:
+      "Reading and writing ZIP files in ZIP create and extract, and packing the Excel files of PDF Table to Excel",
     notice: `Copyright (c) 2026 Arjun Barrett. ${MIT_TERMS}`,
   },
   {
@@ -283,7 +284,7 @@ export const credits: readonly Credit[] = [
     version: ONNXRUNTIME_VERSION,
     license: "MIT",
     url: "https://github.com/microsoft/onnxruntime",
-    usedFor: `Running the AI models of Image Upscaler, Background Remover and Speech to Text in the browser: the plain WebAssembly backend, on one thread, served unmodified from ${ONNXRUNTIME_BASE}`,
+    usedFor: `Running the AI models of Image Upscaler, Background Remover, Speech to Text and Auto Subtitle Generator in the browser: the plain WebAssembly backend, on one thread, served unmodified from ${ONNXRUNTIME_BASE}`,
     sourceUrls: [
       `https://github.com/microsoft/onnxruntime/tree/v${ONNXRUNTIME_VERSION}`,
       `https://github.com/microsoft/onnxruntime/blob/v${ONNXRUNTIME_VERSION}/ThirdPartyNotices.txt`,
@@ -320,7 +321,7 @@ export const credits: readonly Credit[] = [
     license: WHISPER.license,
     url: "https://huggingface.co/openai/whisper-tiny",
     usedFor:
-      "The model of Speech to Text: OpenAI's Whisper tiny, in the 8-bit ONNX export published by Xenova on Hugging Face, unmodified; the decoder is served in two parts that the browser joins back byte for byte (ADR 0068)",
+      "The model of Speech to Text and Auto Subtitle Generator: OpenAI's Whisper tiny, in the 8-bit ONNX export published by Xenova on Hugging Face, unmodified; the decoder is served in two parts that the browser joins back byte for byte (ADR 0068)",
     licenseFiles: [
       modelFilePath(
         WHISPER.id,

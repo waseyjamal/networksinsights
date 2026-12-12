@@ -1,0 +1,35 @@
+PDF Table to Excel turns the tables in a PDF, such as a bank statement or an invoice, into an Excel workbook or a CSV file, inside your browser. Accountants, freelancers and anyone checking their own spending can sort, total and filter the rows in a spreadsheet instead of copying them by hand. A bank statement holds private details, so the file is read on this device and never sent to a server.
+
+## How to use
+
+1. Drop one PDF on the box, or click it to choose one. The page shows its name, its number of pages and its size.
+2. Keep All pages, or pick Only the pages I choose and type a list such as 2-4.
+3. Leave the two options ticked for a statement: every page goes into one table with a header repeated at the top of each page kept once, and a description that runs onto a second line stays in its row. Untick the first to get one sheet per page.
+4. Press Find tables and check the preview. Changing an option redraws it straight away.
+5. Press Download Excel (.xlsx) for a workbook, or Download CSV for a plain file that any spreadsheet or accounting program can import.
+
+## Examples
+
+A two-page statement whose columns are Date, Description, Debit, Credit and Balance gives one sheet. The line "02/02/2026, Card payment to Corner, 45.50, 954.50" followed by "Shop London" on the line below becomes a single row whose description reads "Card payment to Corner Shop London". The header printed again at the top of page 2 appears once. In the workbook, 1,000.00 is a real number shown with two decimals, (1,200.00) becomes minus 1200, and the dates stay exactly as printed. The CSV writes the same rows, with numbers as -1200.00 and no thousands separators.
+
+## Limits
+
+It reads PDFs that contain real text, up to 50 MB. A scanned page is a picture of text, so it gives nothing here. Columns are found from the gaps between words, which works for statements and invoices laid out in clear columns; merged cells, tables without gaps, text in two columns of prose and rotated labels may come out split or joined wrongly, which is why the preview comes first. Dates and codes are never converted, and comma decimals such as 1.234,56 stay as text. Password-protected files cannot be opened until the password is removed.
+
+## FAQ
+
+### Is my bank statement uploaded anywhere?
+
+No. A background worker in this tab reads the PDF with PDF.js, and the workbook is assembled in the same tab. No part of the document reaches a server, which matters for account numbers and transactions.
+
+### Why are some numbers left as text in Excel?
+
+On purpose: only values that are clearly amounts become numbers. A figure with Cr or Dr after it, a percentage, a code with a leading zero, a long account number or a date could mean different things, so it is kept exactly as printed for you to decide.
+
+### Can it read a scanned statement?
+
+No. A scan has no text layer, only pixels. Run the pages through the OCR tool on this site first if you need the words, or ask your bank for a statement downloaded from online banking, which usually has real text.
+
+### What if the columns come out wrong?
+
+Read only the pages that hold the table, untick the joining options to compare, and check the preview again. Some layouts simply have no clear gaps between columns; then the CSV is often the easiest file to tidy by hand.

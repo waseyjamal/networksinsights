@@ -7,6 +7,7 @@ import { readHeifInfo } from "../../../../tools/image/heic-to-jpg/logic";
 import * as upscaler from "../../../../tools/image/image-upscaler/logic";
 import { ENGINE_BYTES, LANGUAGES } from "../../../../tools/image/ocr/logic";
 import * as speech from "../../../../tools/video-audio/speech-to-text/logic";
+import * as subtitles from "../../../../tools/video-audio/subtitle-generator/logic";
 import { IMMUTABLE, immutablePaths, versionedVendorPaths } from "./headers";
 import { LAME_BASE, LAME_FILES } from "./lame";
 import { LIBHEIF_BASE, LIBHEIF_FILES } from "./libheif";
@@ -44,7 +45,7 @@ describe("vendored files", () => {
       expect(size, from).toBeLessThan(25 * MiB);
       bytes += size;
     }
-    for (const tool of [upscaler, remover, speech]) {
+    for (const tool of [upscaler, remover, speech, subtitles]) {
       expect(tool.ENGINE.base).toBe(ONNXRUNTIME_BASE);
       expect(Object.values(ONNXRUNTIME_FILES) as string[]).toContain(tool.ENGINE.mjs);
       expect(Object.values(ONNXRUNTIME_FILES) as string[]).toContain(tool.ENGINE.wasm);
@@ -195,6 +196,12 @@ describe("the AI models (ADR 0066)", () => {
     });
     for (const f of WHISPER.files)
       expect(modelFilePath(WHISPER.id, f).startsWith("/models/")).toBe(true);
+  });
+
+  it("gives Auto Subtitle Generator the very same Whisper files as Speech to Text", () => {
+    expect(subtitles.MODEL).toBe(speech.MODEL);
+    expect(subtitles.modelFiles()).toEqual(speech.modelFiles());
+    expect(subtitles.modelBytes()).toBe(speech.modelBytes());
   });
 });
 
