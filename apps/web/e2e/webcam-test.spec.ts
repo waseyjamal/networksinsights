@@ -3,7 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { MESSAGES } from "../../../tools/device-tests/webcam-test/logic";
 import manifest from "../../../tools/device-tests/webcam-test/tool.config";
 import { permissionsPolicy } from "../src/config/headers";
-import { fakeCaptureLaunch, grantedPolicy } from "./device-capture";
+import { failDevice, fakeCaptureLaunch, grantedPolicy } from "./device-capture";
 import { edgeURL } from "./edge";
 import { collectErrors } from "./helpers";
 import {
@@ -35,16 +35,9 @@ const PATH = "/webcam-test/";
 const workspace = (page: Page) => page.locator("#webcam-test-workspace");
 const stat = (page: Page, id: string) => page.locator(`[data-stat="${id}"] dd`);
 
-/**
- * Makes getUserMedia fail as a browser does, with the DOMException name given. A browser without
- * mediaDevices (Playwright's WebKit on Windows) gets one, so the message is tested everywhere.
- */
+/** Makes getUserMedia fail as a browser does, with the DOMException name given. */
 async function failCamera(page: Page, name: string) {
-  await page.addInitScript((error) => {
-    const reject = () => Promise.reject(new DOMException("", error));
-    if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = reject;
-    else Object.defineProperty(navigator, "mediaDevices", { value: { getUserMedia: reject } });
-  }, name);
+  await page.addInitScript(failDevice, { method: "getUserMedia", error: name });
 }
 
 test("is the only page allowed the camera, and only for this site", async ({ page }) => {

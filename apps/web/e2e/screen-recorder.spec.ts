@@ -8,7 +8,7 @@ import {
 import { type Container, MESSAGES } from "../../../tools/video-audio/screen-recorder/logic";
 import manifest from "../../../tools/video-audio/screen-recorder/tool.config";
 import { permissionsPolicy } from "../src/config/headers";
-import { fakeCaptureLaunch, grantedPolicy } from "./device-capture";
+import { canvasScreen, failDevice, fakeCaptureLaunch, grantedPolicy } from "./device-capture";
 import { edgeURL } from "./edge";
 import { collectErrors } from "./helpers";
 import {
@@ -35,6 +35,11 @@ test.use({
     },
     { scope: "worker" },
   ],
+});
+
+// Firefox's screen is a moving canvas (device-capture.ts): CI's headless Firefox has none to share.
+test.beforeEach(async ({ page, browserName }) => {
+  if (browserName === "firefox") await page.addInitScript(canvasScreen);
 });
 
 const PATH = "/screen-recorder/";
@@ -225,10 +230,7 @@ test("records without narration when the microphone is refused, and says so", as
   browserName,
 }) => {
   test.skip(browserName === "webkit", "WebKit has no fake screen");
-  await page.addInitScript(() => {
-    navigator.mediaDevices.getUserMedia = () =>
-      Promise.reject(new DOMException("", "NotAllowedError"));
-  });
+  await page.addInitScript(failDevice, { method: "getUserMedia", error: "NotAllowedError" });
   await open(page);
   await page.getByRole("switch", { name: "Add my microphone, to talk over the recording" }).check();
   await page.locator("#screen-recorder-start").click();
@@ -239,11 +241,7 @@ test("records without narration when the microphone is refused, and says so", as
 });
 
 test("a closed picker records nothing and says so", async ({ page }) => {
-  await page.addInitScript(() => {
-    const reject = () => Promise.reject(new DOMException("", "NotAllowedError"));
-    if (navigator.mediaDevices) navigator.mediaDevices.getDisplayMedia = reject;
-    else Object.defineProperty(navigator, "mediaDevices", { value: { getDisplayMedia: reject } });
-  });
+  await page.addInitScript(failDevice, { method: "getDisplayMedia", error: "NotAllowedError" });
   await open(page);
   test.skip(
     (await workspace(page).getAttribute("data-state")) === "unsupported",

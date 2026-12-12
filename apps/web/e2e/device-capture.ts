@@ -27,3 +27,50 @@ export const fakeCaptureLaunch: Record<string, LaunchOptions> = {
 
 /** The Permissions-Policy a page granted these features must be served with. */
 export const grantedPolicy = (...features: string[]) => permissionsPolicy(features);
+
+/**
+ * Stands in for the screen with a moving canvas: getDisplayMedia answers with the canvas's own
+ * MediaStream, a real video track MediaRecorder records like any other. Firefox has a fake camera
+ * and microphone but no fake screen, and headless Firefox on Linux has no screen to capture: there
+ * this replaces only the browser's picker, and everything after it runs for real.
+ */
+export function canvasScreen() {
+  Object.defineProperty(MediaDevices.prototype, "getDisplayMedia", {
+    configurable: true,
+    writable: true,
+    value: async () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 320;
+      canvas.height = 240;
+      const context = canvas.getContext("2d");
+      let frame = 0;
+      const draw = () => {
+        if (!context) return;
+        frame += 1;
+        context.fillStyle = `hsl(${(frame * 7) % 360} 60% 45%)`;
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.fillStyle = "#fff";
+        context.fillText(`frame ${frame}`, 12, 24);
+      };
+      draw();
+      window.setInterval(draw, 33);
+      return canvas.captureStream(30);
+    },
+  });
+}
+
+/** Makes one MediaDevices method fail as a browser does, with the DOMException name given. */
+export function failDevice({ method, error }: { method: string; error: string }) {
+  const reject = () => Promise.reject(new DOMException("", error));
+  if (typeof MediaDevices !== "undefined") {
+    Object.defineProperty(MediaDevices.prototype, method, {
+      configurable: true,
+      writable: true,
+      value: reject,
+    });
+  }
+  // A browser without mediaDevices (Playwright's WebKit on Windows) gets one.
+  if (!navigator.mediaDevices) {
+    Object.defineProperty(navigator, "mediaDevices", { value: { [method]: reject } });
+  }
+}
