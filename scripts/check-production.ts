@@ -12,6 +12,7 @@
 import { parseArgs } from "node:util";
 import { site } from "../apps/web/src/config/site";
 import { formatChecks, runWithRetries } from "./lib/production";
+import { permissionPages } from "./lib/production-headers";
 
 const HELP = `Usage: pnpm check:production [--url <site>] [--attempts <n>] [--preview]
 
@@ -61,6 +62,7 @@ async function main(): Promise<number> {
     attempts,
     launched: site.launched,
     preview: values.preview ?? false,
+    permissionPages: await permissionPages(),
   });
   console.log(formatChecks(checks, base));
   return checks.every((check) => check.ok) ? 0 : 1;

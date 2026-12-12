@@ -21,6 +21,7 @@ export const categories = [
   "web-seo",
   "color-design",
   "date-time",
+  "device-tests",
 ] as const;
 
 export const tones = ["success", "warning", "danger", "info"] as const;

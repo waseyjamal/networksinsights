@@ -18,7 +18,7 @@ import { ONNXRUNTIME_BASE } from "../../apps/web/src/config/onnxruntime";
 import { PDFJS_BASE } from "../../apps/web/src/config/pdfjs";
 import { site } from "../../apps/web/src/config/site";
 import { TESSERACT_BASE } from "../../apps/web/src/config/tesseract";
-import { headerChecks } from "./production-headers";
+import { headerChecks, type PermissionPage } from "./production-headers";
 
 export interface ProductionOptions {
   /** The site to check. Defaults to the production domain. */
@@ -28,6 +28,8 @@ export interface ProductionOptions {
   /** A preview deployment on workers.dev rather than production (ADR 0048). */
   preview?: boolean;
   fetchFn?: typeof fetch;
+  /** Tool pages that grant a permission (ADR 0079); the CLI reads them from the manifests. */
+  permissionPages?: readonly PermissionPage[];
 }
 
 export interface Check {
@@ -164,7 +166,15 @@ export async function runProductionChecks(options: ProductionOptions = {}): Prom
   }
 
   // 8. Every security header, the preview-only noindex and the cache headers (ADR 0047, ADR 0048).
-  checks.push(...(await headerChecks({ base, preview, home, get: (url) => get(fetchFn, url) })));
+  checks.push(
+    ...(await headerChecks({
+      base,
+      preview,
+      home,
+      permissionPages: options.permissionPages,
+      get: (url) => get(fetchFn, url),
+    })),
+  );
 
   // 9. After launch the sitemap index and llms.txt exist.
   if (launched) {

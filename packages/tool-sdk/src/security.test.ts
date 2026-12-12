@@ -84,4 +84,23 @@ describe("overrideDirectives and overrideMarker", () => {
       "adr=0051; cross-origin-isolated",
     );
   });
+
+  it("names the permissions, sorted, so the marker never depends on the manifest's order", () => {
+    expect(overrideMarker({ adr: "0079", permissions: ["microphone", "display-capture"] })).toBe(
+      "adr=0079; permissions=display-capture,microphone",
+    );
+    expect(overrideMarker({ adr: "0079", permissions: [] })).toBe("adr=0079");
+  });
+});
+
+describe("permissions (ADR 0079)", () => {
+  it("allows only the camera, the microphone and screen capture, each once", () => {
+    const parse = (permissions: unknown) =>
+      toolSecuritySchema.safeParse({ adr: "0079", permissions }).success;
+    expect(parse(["camera"])).toBe(true);
+    expect(parse(["display-capture", "microphone"])).toBe(true);
+    for (const wrong of [[], ["geolocation"], ["usb"], ["camera", "camera"], "camera"]) {
+      expect(parse(wrong), JSON.stringify(wrong)).toBe(false);
+    }
+  });
 });
