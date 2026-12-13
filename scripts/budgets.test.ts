@@ -21,6 +21,7 @@ import {
 } from "./lib/budgets";
 import { LAME_WASM_PATH } from "./lib/lame-copies";
 import { ONNXRUNTIME_PAGES, ONNXRUNTIME_WASM_PATH } from "./lib/onnxruntime-pages";
+import { RNNOISE_PAGES, RNNOISE_SIGNATURE } from "./lib/rnnoise-pages";
 import { scratchRoot } from "./lib/test-support";
 import { repoRoot } from "./lib/tools";
 
@@ -358,6 +359,17 @@ describe("the command", () => {
     const ortPage = page.replace(/component-url="[^"]+"/, 'component-url="/_astro/ui-ort.js"');
     expect(ortPage).not.toBe(page);
     for (const path of ONNXRUNTIME_PAGES) put(path, ortPage);
+    // And RNNoise once, reached only from Audio Noise Remover's page (ADR 0083).
+    put("_astro/worker-rnnoise.js", `export const name = "${RNNOISE_SIGNATURE}";`);
+    put(
+      "_astro/ui-rnnoise.js",
+      'new Worker(new URL("/_astro/worker-rnnoise.js", "" + import.meta.url), { type: "module" });',
+    );
+    const rnnoisePage = page.replace(
+      /component-url="[^"]+"/,
+      'component-url="/_astro/ui-rnnoise.js"',
+    );
+    for (const path of RNNOISE_PAGES) put(path, rnnoisePage);
     const result = spawnSync(
       process.execPath,
       ["--import", "tsx", "scripts/check-budgets.ts", "--dist", dist],

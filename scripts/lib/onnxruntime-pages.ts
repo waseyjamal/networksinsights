@@ -22,10 +22,10 @@ export const ONNXRUNTIME_PAGES = [
 ];
 
 /** "a", "a and b", "a, b and c". */
-const list = (items: readonly string[]) =>
+export const list = (items: readonly string[]) =>
   items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 
-function* walk(dir: string, pattern: RegExp): Generator<string> {
+export function* walk(dir: string, pattern: RegExp): Generator<string> {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) yield* walk(path, pattern);
@@ -33,7 +33,7 @@ function* walk(dir: string, pattern: RegExp): Generator<string> {
   }
 }
 
-const rel = (distDir: string, path: string) => relative(distDir, path).replaceAll("\\", "/");
+export const rel = (distDir: string, path: string) => relative(distDir, path).replaceAll("\\", "/");
 
 export interface OnnxruntimeReport {
   /** Pages, other than the allowed ones, that can load the engine, with the file that holds it. */
