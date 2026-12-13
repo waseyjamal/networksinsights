@@ -48,6 +48,28 @@ const grantedOn = (path: string): string[] => {
   }
 };
 
+/**
+ * The policy a built page's header must carry: its own when it has an override (ADR 0047), which
+ * for the DNS tools reaches their two services (ADR 0082); the site's everywhere else.
+ */
+const policyOf = (path: string): string => {
+  if (!path.endsWith("/")) return expectedPolicy;
+  try {
+    const page = readPage(path, html(`${path.slice(1)}index.html`));
+    return page.override && page.policy ? headerPolicy(page.policy) : expectedPolicy;
+  } catch {
+    return expectedPolicy;
+  }
+};
+
+/** The connect-src sources of a policy. */
+const connectOf = (policy: string) =>
+  policy
+    .split(";")
+    .map((part) => part.trim().split(/\s+/))
+    .find(([name]) => name === "connect-src")
+    ?.slice(1) ?? [];
+
 /** A file path of each kind the build makes, read from the build so the hashes are current. */
 const assetPaths = (() => {
   const home = html("index.html");
@@ -82,6 +104,16 @@ test.describe("security headers on every response", () => {
     expect(granting.sort()).toEqual(["/screen-recorder/", "/webcam-test/"]);
   });
 
+  test("exactly the two DNS tools may reach anything more, and only their two services", () => {
+    const own = everyPath.filter((path) => policyOf(path) !== expectedPolicy);
+    expect(own.sort()).toEqual(["/dns-lookup/", "/spf-dkim-dmarc-checker/"]);
+    const site = connectOf(expectedPolicy);
+    for (const path of own) {
+      const extra = connectOf(policyOf(path)).filter((source) => !site.includes(source));
+      expect(extra, path).toEqual(["https://cloudflare-dns.com", "https://dns.google"]);
+    }
+  });
+
   for (const path of everyPath) {
     test(path, async ({ request }) => {
       const response = await request.get(path, { maxRedirects: 0 });
@@ -96,7 +128,7 @@ test.describe("security headers on every response", () => {
           expected = permissionsPolicy(granted);
         expect(headers[name.toLowerCase()], name).toBe(expected);
       }
-      expect(headers["content-security-policy"], "Content-Security-Policy").toBe(expectedPolicy);
+      expect(headers["content-security-policy"], "Content-Security-Policy").toBe(policyOf(path));
       expect(headers["cross-origin-embedder-policy"], "no page is cross-origin isolated").toBe(
         undefined,
       );

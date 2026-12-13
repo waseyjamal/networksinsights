@@ -12,9 +12,9 @@ import Page from "../layouts/Page.astro";
 import { toolCount } from "../lib/registry";
 import { homeNodes } from "../lib/seo/jsonld";
 
-// The wide tiles make the four-column bento grid come out even: 4 wide + 8 narrow = 16 cells
-// (ADR 0080).
-const wideTiles = new Set(["pdf", "converters", "developer", "color-design"]);
+// The wide tiles make the four-column bento grid come out even: 3 wide + 10 narrow = 16 cells
+// (ADR 0081).
+const wideTiles = new Set(["pdf", "converters", "developer"]);
 
 // Every point here must stay true of the live site (AGENTS.md: never invent content).
 const reasons: Array<{ icon: IconName; title: string; text: string }> = [

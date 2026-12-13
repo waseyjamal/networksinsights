@@ -33,13 +33,23 @@ Almost no tool needs one. Before you start, check the tool cannot do its work wi
    security: {
      adr: "0051",
      crossOriginIsolated: true, // only if the tool needs SharedArrayBuffer
-     sources: { "connect-src": ["https://api.example.com"] }, // only if it needs an origin
+     sources: { "img-src": ["https://images.example.com"] }, // only if it needs an origin
    },
    ```
 
-   Only `connect-src`, `img-src`, `media-src`, `font-src` and `worker-src` can be widened, only with https origins. Scripts and styles cannot.
+   Only `connect-src`, `img-src`, `media-src`, `font-src` and `worker-src` can be widened, only with https origins. Scripts and styles cannot. `connect-src` takes only a listed outside service: see the next section.
 4. **Build and check.** `pnpm build` prints `_headers written: N rules` with one more rule than before; `dist/_headers` has a block for `/<tool-id>/` that starts with `! Content-Security-Policy`. Run `pnpm check:tools --tool <tool-id>` and `pnpm test:e2e`.
 5. **Verify on the preview.** In the pull request's preview, open the tool page and check, in the browser's developer tools, the response headers of the page: one `Content-Security-Policy` with the new source, and `Cross-Origin-Embedder-Policy: require-corp` if asked; `self.crossOriginIsolated` is `true` in the console for an isolated page. Other pages are unchanged.
+
+## Let a tool send to an outside service
+
+A browser tool that sends what the visitor gives it to another site must say so, and only to a service the SDK names (ADR 0082). Today: Cloudflare DNS and Google Public DNS, for DNS Lookup and SPF DKIM DMARC Checker.
+
+1. **Check `CONNECT_SERVICES`** in `packages/tool-sdk/src/services.ts`. If the service is not there, write an ADR that adds it: what is sent, why, and whether the service answers with `Access-Control-Allow-Origin`. Then add its entry, with its name and what it receives.
+2. **Declare it in the manifest:** `security: { adr: "0082", sources: { "connect-src": ["https://cloudflare-dns.com"] } }`. Any other origin fails the schema.
+3. **Build and check.** The page's privacy line, its badge (a globe), its Quick facts ("Sent elsewhere") and the privacy page now name the service; nobody writes those. `dist/_headers` has a block for `/<tool-id>/` with the wider `connect-src`.
+4. **Test it in the tool's E2E spec** without the live service: answer the requests with `page.route`, and check the page's `Content-Security-Policy` (see `dns-lookup.spec.ts`).
+5. **Verify on the preview, and after the deploy.** `pnpm check:production` reads every override from the manifests and checks that each page's live `connect-src` reaches exactly its services.
 
 ## Allow the camera, the microphone or the screen for a tool
 

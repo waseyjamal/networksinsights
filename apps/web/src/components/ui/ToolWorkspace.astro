@@ -20,6 +20,8 @@ interface Props {
   privacy?: string;
   /** False when the input leaves the device, which changes the badge from a lock to an upload. */
   privacyOnDevice?: boolean;
+  /** True when a browser tool sends it to an outside service (ADR 0082): a globe, not an upload. */
+  privacySent?: boolean;
   /**
    * The tool's id, on a tool page only. It marks the workspace for the one "tool used" analytics
    * event (ADR 0051); nothing else reads it.
@@ -33,6 +35,7 @@ const {
   description,
   privacy = PRIVACY_TEXT,
   privacyOnDevice = true,
+  privacySent = false,
   tool,
 } = Astro.props;
 ---
@@ -59,7 +62,10 @@ const {
   )}
   <div class="ni-workspace__footer">
     <Badge tone={privacyOnDevice ? "success" : "info"}>
-      <Icon name={privacyOnDevice ? "lock" : "upload"} size="sm" />{privacy}
+      <Icon
+        name={privacyOnDevice ? "lock" : privacySent ? "network" : "upload"}
+        size="sm"
+      />{privacy}
     </Badge>
   </div>
 </section>

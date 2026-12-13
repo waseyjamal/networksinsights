@@ -7,7 +7,8 @@
     ".": "./src/index.ts",
     "./download": "./src/download.ts",
     "./worker": "./src/worker.ts",
-    "./whisper": "./src/whisper.ts"
+    "./whisper": "./src/whisper.ts",
+    "./dns": "./src/dns.ts"
   },
   "scripts": {
     "check": "tsc --noEmit"

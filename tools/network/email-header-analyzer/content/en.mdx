@@ -1,0 +1,39 @@
+Email Header Analyzer reads an email's headers and shows every server it passed through, the delay at each step, and its SPF, DKIM and DMARC results. Use it to find out why a message arrived late, where it really came from, or why it went to spam. The headers are read in your browser and sent nowhere.
+
+## How to use
+
+1. Open the message in your mail program and copy its full original. In Gmail choose **Show original**; in Outlook, open the message and choose **View message source**; in Apple Mail choose **View**, **Message**, **All Headers**.
+2. Paste it into the box. The message body can stay: the tool reads only the headers before it.
+3. Press **Analyze headers**.
+4. Read the notes first: a failed check, a slow hop or a wrong clock is listed at the top. Below are the message details, the path oldest first, the checks by the receiving server, and the DKIM signatures.
+
+## Examples
+
+- **A message arrived two hours late.** The path shows the delay at each hop, so you can see whether the sender queued it, a filter held it, or the receiving server retried after an error.
+- **A suspicious invoice.** The checks show whether SPF, DKIM and DMARC passed, and the domain table shows whether the signing domain matches the From address. A Reply-To on another domain is pointed out.
+- **Your own mail goes to spam.** Paste a copy that a recipient received. A failing DKIM signature or a Return-Path on an unrelated domain shows what to fix; check the records themselves with SPF DKIM DMARC Checker.
+
+## Limits
+
+- Paste the headers of the copy that was received: only the receiving server adds the Authentication-Results header.
+- Each server writes its own clock into its Received header, so a wrong clock makes a delay look negative or too long. The page points this out.
+- The parent domain of an address is worked out from its name alone, so the domain match is approximate; the receiving server's DMARC result is the one that counts.
+- Up to 256 KB can be pasted at once.
+
+## FAQ
+
+### Are my headers uploaded?
+
+No. They are read by this page in your browser, and nothing is sent anywhere, not even a DNS question. Headers carry names, addresses and server names, so the tool keeps everything on your device.
+
+### Why is the oldest hop at the top?
+
+Each server adds its Received line above the ones before it, so the raw headers read newest first. The tool turns them round so that the path reads from the sender to you, with the time between each step.
+
+### What does it mean when SPF passes but DMARC fails?
+
+SPF passed for the Return-Path domain, but that domain does not match the From address, and no matching DKIM signature passed either. DMARC needs one of the two to pass for the domain the reader sees.
+
+### Where do I find the DKIM selector?
+
+In the DKIM-Signature header, as the s= value; the tool lists it with the signing domain. Type both into SPF DKIM DMARC Checker to see the key that the signature should match.

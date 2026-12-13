@@ -11,9 +11,17 @@ describe("toolSecuritySchema", () => {
   it("accepts named https origins on fetch directives", () => {
     const parsed = toolSecuritySchema.safeParse({
       adr: "0052",
-      sources: { "connect-src": ["https://api.example.com", "https://*.example.org:8443"] },
+      sources: { "img-src": ["https://api.example.com", "https://*.example.org:8443"] },
     });
     expect(parsed.success).toBe(true);
+  });
+
+  it("lets connect-src name only a listed outside service (ADR 0082)", () => {
+    const connect = (...origins: string[]) =>
+      toolSecuritySchema.safeParse({ adr: "0082", sources: { "connect-src": origins } }).success;
+    expect(connect("https://cloudflare-dns.com", "https://dns.google")).toBe(true);
+    expect(connect("https://api.example.com")).toBe(false);
+    expect(connect("https://dns.google", "https://*.example.org")).toBe(false);
   });
 
   it("requires a four-digit ADR", () => {
@@ -55,7 +63,7 @@ describe("toolSecuritySchema", () => {
     ]) {
       const parsed = toolSecuritySchema.safeParse({
         adr: "0051",
-        sources: { "connect-src": [source] },
+        sources: { "img-src": [source] },
       });
       expect(parsed.success, source).toBe(false);
     }

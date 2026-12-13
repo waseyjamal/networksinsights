@@ -35,6 +35,23 @@ describe("quick facts", () => {
     expect(privacyStatement("server").onDevice).toBe(false);
   });
 
+  it("says what a browser tool sends to an outside service, and to whom (ADR 0082)", () => {
+    const security = {
+      adr: "0082",
+      sources: { "connect-src": ["https://cloudflare-dns.com", "https://dns.google"] },
+    };
+    const ids = quickFacts({ ...base, security }).map((fact) => fact.id);
+    expect(ids.slice(2, 6)).toEqual(["runs", "uploaded", "sent", "limits"]);
+    expect(facts({ security })).toMatchObject({
+      runs: "On your device",
+      uploaded: "No",
+      sent: "The names you look up, to Cloudflare DNS or Google Public DNS",
+    });
+    expect(
+      Object.keys(facts({ security: { adr: "0079", permissions: ["camera"] } })),
+    ).not.toContain("sent");
+  });
+
   it("says there is no fixed limit unless the manifest sets one", () => {
     expect(facts().limits).toBe(NO_FIXED_LIMIT);
     expect(facts({ limits: {} }).limits).toBe("No fixed limit");

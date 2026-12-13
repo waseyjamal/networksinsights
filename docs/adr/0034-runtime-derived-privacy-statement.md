@@ -1,6 +1,6 @@
 # 0034. Runtime-derived privacy statement
 
-Status: Accepted
+Status: Accepted; amended by [0082](0082-dns-over-https-to-named-services.md) (outside services also decide the sentence)
 Date: 2026-09-20
 
 ## Context
