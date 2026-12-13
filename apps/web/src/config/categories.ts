@@ -1,4 +1,4 @@
-// The single source for the twelve tool categories (ADR 0030, ADR 0080). The design system, the home
+// The single source for the thirteen tool categories (ADR 0030, ADR 0080, ADR 0081). The design system, the home
 // page, the footer, the /tools page and the category pages are all generated from this list.
 // The tool registry (Mission 8) builds on it.
 //
@@ -215,6 +215,19 @@ export const categories = [
       "Check that a device works before a call or a recording depends on it: see what your camera shows, and the resolution and frame rate it really delivers. The test runs in your browser, and nothing it sees leaves your device.",
     metaDescription:
       "Free device tests that check your webcam in your browser, with nothing recorded or uploaded.",
+  },
+  {
+    id: "network",
+    name: "Network and email tools",
+    slug: "network-tools",
+    description: "Look up DNS records and check how email is sent.",
+    accent: "cat-network",
+    icon: "network",
+    applicationCategory: "UtilitiesApplication",
+    intro:
+      "Look up a domain's DNS records, check its SPF, DKIM and DMARC email settings, and read the path an email took from its headers. The DNS tools send only the names you look up to a public DNS service; the header analyzer sends nothing.",
+    metaDescription:
+      "Free network and email tools: DNS lookup, SPF, DKIM and DMARC checks, and an email header analyzer.",
   },
 ] as const satisfies readonly Category[];
 

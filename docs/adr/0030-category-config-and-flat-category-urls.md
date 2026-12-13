@@ -1,6 +1,6 @@
 # 0030. Category config and flat category URLs
 
-Status: Accepted; a twelfth category is added by [0080](0080-device-tests-category.md)
+Status: Accepted; a twelfth category is added by [0080](0080-device-tests-category.md), a thirteenth by [0081](0081-network-and-email-category.md)
 Date: 2026-09-20
 
 ## Context

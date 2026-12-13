@@ -49,7 +49,13 @@ export {
   toolLimitsSchema,
   toolManifestSchema,
 } from "./manifest";
-export { type PrivacyStatement, privacyStatement, privacyStatements } from "./privacy";
+export {
+  outsideServices,
+  type PrivacySecurity,
+  type PrivacyStatement,
+  privacyStatement,
+  privacyStatements,
+} from "./privacy";
 export {
   ALLOWED_GLOBALS,
   ALLOWED_IMPORTS,
@@ -67,6 +73,12 @@ export {
   overrideMarker,
   toolSecuritySchema,
 } from "./security";
+export {
+  CONNECT_SERVICES,
+  type ConnectOrigin,
+  type ConnectService,
+  isConnectOrigin,
+} from "./services";
 export type {
   IsoDate,
   ToolBudget,

@@ -5,6 +5,7 @@
 // that ADR is missing or not accepted.
 
 import { z } from "zod";
+import { isConnectOrigin } from "./services";
 
 /**
  * The only directives an override may widen. Scripts and styles are never among them: a tool can
@@ -73,6 +74,10 @@ export const toolSecuritySchema = z
       security.sources !== undefined ||
       security.permissions !== undefined,
     "security must ask for crossOriginIsolated, sources or permissions; remove it if the defaults are enough",
+  )
+  .refine(
+    (security) => (security.sources?.["connect-src"] ?? []).every(isConnectOrigin),
+    "security.sources connect-src may name only a listed outside service (CONNECT_SERVICES, ADR 0082): the page must say where the visitor's input goes",
   );
 
 /** The directives an override adds to its page's policy: `["connect-src https://api.example.com"]`. */

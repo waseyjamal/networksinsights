@@ -1,0 +1,40 @@
+DNS Lookup shows a domain's DNS records, or the name behind an IP address, as Cloudflare DNS or Google Public DNS sees them. Use it to check where a website points, which servers receive a domain's email, what a TXT record says, or whether a change you made has reached the public resolvers. Only the name you look up and the record types are sent, to the service you choose; nothing is stored.
+
+## How to use
+
+1. Type a domain, such as example.com, or an IP address, such as 192.0.2.1. A pasted web address or email address works too: the tool keeps only the domain.
+2. Choose a **Record type**. **All common types** asks for A, AAAA, CNAME, MX, NS, TXT, SOA and CAA in turn; an IP address always gets its PTR name.
+3. Choose a **DNS service**: Cloudflare DNS, Google Public DNS, or **Compare both** to see where the two disagree.
+4. Press **Look up**. Each record shows its type, name, value and time to live. **Copy records** copies them as a table you can paste into a spreadsheet or a support ticket.
+
+## Examples
+
+- **A website moved to a new host.** Look up the A and AAAA records and compare the addresses with the ones the host gave you. The time to live says how long resolvers may keep showing the old address.
+- **Email stopped arriving.** Ask for MX records: they name the servers that receive mail for the domain, in order of preference. No MX record, or one that points at the old provider, explains it.
+- **A verification code from a service.** Choose TXT to see whether the record you added is there yet, spelled exactly as the service asked.
+- **A change that only some people see.** Choose **Compare both**: a record that one service returns and the other does not is usually an old copy still in a cache.
+
+## Limits
+
+- The tool asks public resolvers, so it shows what the internet sees, not records that exist only inside a company network.
+- A resolver keeps an answer until its time to live runs out, so a record you changed minutes ago may still show its old value.
+- SRV records need a full service name, such as _sip._tcp.example.com; they are not part of the common types.
+- If a network or a browser extension blocks DNS services, the page says it could not reach them and suggests the other service.
+
+## FAQ
+
+### Where is the name I look up sent?
+
+Only to the DNS service you choose, Cloudflare DNS or Google Public DNS, or to both when you compare them. The page sends nothing else and keeps nothing. Both services describe their logging in their own privacy policies.
+
+### What does NXDOMAIN mean?
+
+The name does not exist in DNS: no records of any type. Check the spelling, and that the domain is registered and has not expired. A brand new domain can take a short while to appear.
+
+### Why do Cloudflare and Google show different results?
+
+Each keeps its own cached copies. After a change, one may still hold the old record until its time to live runs out. Some domains also answer differently depending on where the question comes from.
+
+### What does the DNSSEC line mean?
+
+DNSSEC signs DNS records so that a resolver can prove they were not altered. When the line says the signatures were checked, the service validated them. When it says they were not, the domain is most likely not signed.

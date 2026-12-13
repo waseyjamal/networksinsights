@@ -23,6 +23,8 @@ export interface ToolWorkspaceProps {
   privacy?: string;
   /** False when the input leaves the device, which changes the badge from a lock to an upload. */
   privacyOnDevice?: boolean;
+  /** True when a browser tool sends it to an outside service (ADR 0082): a globe, not an upload. */
+  privacySent?: boolean;
 }
 
 /** The main tool workspace card and the only glow border on the site. */
@@ -36,6 +38,7 @@ export function ToolWorkspace({
   result,
   privacy = PRIVACY_TEXT,
   privacyOnDevice = true,
+  privacySent = false,
 }: ToolWorkspaceProps) {
   return (
     <section className="ni-workspace" aria-labelledby={`${id}-title`}>
@@ -58,7 +61,7 @@ export function ToolWorkspace({
       )}
       <div className="ni-workspace__footer">
         <Badge tone={privacyOnDevice ? "success" : "info"}>
-          <Icon name={privacyOnDevice ? "lock" : "upload"} size="sm" />
+          <Icon name={privacyOnDevice ? "lock" : privacySent ? "network" : "upload"} size="sm" />
           {privacy}
         </Badge>
       </div>

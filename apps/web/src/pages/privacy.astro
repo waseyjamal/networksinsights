@@ -1,4 +1,5 @@
 ---
+import { outsideServices } from "@networksinsights/tool-sdk";
 import Breadcrumbs from "../components/ui/Breadcrumbs.astro";
 import PageHeader from "../components/ui/PageHeader.astro";
 import { analyticsSettings, EVENTS, MAX_ERRORS_PER_PAGE } from "../config/analytics";
@@ -30,6 +31,15 @@ const deviceTools = tools
     href: tool.href,
     devices: listed((tool.manifest.security?.permissions ?? []).map((name) => deviceNames[name])),
   }));
+
+// The tools that send something to an outside service, what they send and to whom, from the same
+// manifests that decide their pages' connect-src and privacy line (ADR 0082).
+const serviceTools = tools.flatMap((tool) => {
+  const sent = outsideServices(tool.manifest.security);
+  return sent
+    ? [{ name: tool.manifest.name, href: tool.href, what: sent.what, to: listed(sent.to) }]
+    : [];
+});
 
 // The one list of crumbs, drawn on the page and written into its structured data (ADR 0039).
 const breadcrumbs = [{ label: "Home", href: "/" }, { label: "Privacy" }];
@@ -132,9 +142,10 @@ const breadcrumbs = [{ label: "Home", href: "/" }, { label: "Privacy" }];
 
     <h2>Tools and your files</h2>
     <p>
-      Every tool page says where that tool does its work. The site has no tool that sends your files
-      or text to a server: they are processed in your browser, on your device, and are never sent to
-      us or to the analytics service.
+      Every tool page says where that tool does its work. No tool sends your files or text to us:
+      they are processed in your browser, on your device, and are never sent to us or to the
+      analytics service.{serviceTools.length > 0 &&
+        " The few tools listed below look something up on the internet, and send only what they look up."}
     </p>
     <p>
       Some tools need a larger file to do their job: a PDF engine, an image decoder, an audio
@@ -162,6 +173,27 @@ const breadcrumbs = [{ label: "Home", href: "/" }, { label: "Privacy" }];
           Your browser asks you first, and shows while one is in use. What they see and hear stays
           on your device: nothing is sent to us, and a snapshot or a recording exists only when you
           save it.
+        </p>
+      </>
+    )}
+
+    {serviceTools.length > 0 && (
+      <>
+        <h2>Tools that look something up</h2>
+        <p>
+          These tools ask a public service a question from your browser. Only what they look up is
+          sent, to the services named, and nothing is stored by this site:
+        </p>
+        <ul>
+          {serviceTools.map((tool) => (
+            <li>
+              <a href={tool.href}>{tool.name}</a>: {tool.what}, to {tool.to}
+            </li>
+          ))}
+        </ul>
+        <p>
+          Each service handles what it receives under its own privacy policy. The tool page names
+          the service before you press anything. No other page may contact these services.
         </p>
       </>
     )}

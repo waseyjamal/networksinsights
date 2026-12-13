@@ -40,8 +40,9 @@ interface Props {
 const { tool, category, related, Island, Content } = Astro.props;
 const { manifest } = tool;
 
-// Never written by hand: the runtime decides what the page may claim (ADR 0034).
-const privacy = privacyStatement(manifest.runtime);
+// Never written by hand: the runtime and the outside services decide what the page may claim
+// (ADR 0034, ADR 0082).
+const privacy = privacyStatement(manifest.runtime, manifest.security);
 
 // "stable" says nothing a visitor needs; the other two do.
 const status =
@@ -92,6 +93,7 @@ const facts = quickFacts(manifest).map((fact) => ({
     title={manifest.name}
     privacy={privacy.text}
     privacyOnDevice={privacy.onDevice}
+    privacySent={privacy.sent !== undefined}
     tool={manifest.id}
   >
     {status && (

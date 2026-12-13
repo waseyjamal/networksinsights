@@ -7,6 +7,8 @@ Amended by [ADR 0051](0051-analytics-and-error-reporting.md): `connect-src` also
 
 Amended by [ADR 0079](0079-camera-microphone-and-screen-for-named-tool-pages.md): a tool's `security` override may also list `permissions` (camera, microphone, screen capture), which give its page alone its own `Permissions-Policy`.
 
+Amended by [ADR 0082](0082-dns-over-https-to-named-services.md): an override's `connect-src` may name only a listed outside service (`CONNECT_SERVICES`), and the page's privacy sentence names it.
+
 ## Context
 
 The site runs other people's words through its pages: tool names, files a visitor opens, text they type. A Content-Security-Policy is the browser's last line of defence if one of those words ever becomes markup. It has to be strict from the start, because every tool added later inherits it, and loosening a policy later is easy while tightening one is not. It also has to leave room for what tools will need: Web Workers, WebAssembly, previews and downloads of the visitor's own files, and a server endpoint on our own origin (Mission 15).

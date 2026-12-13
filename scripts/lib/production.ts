@@ -18,7 +18,7 @@ import { ONNXRUNTIME_BASE } from "../../apps/web/src/config/onnxruntime";
 import { PDFJS_BASE } from "../../apps/web/src/config/pdfjs";
 import { site } from "../../apps/web/src/config/site";
 import { TESSERACT_BASE } from "../../apps/web/src/config/tesseract";
-import { headerChecks, type PermissionPage } from "./production-headers";
+import { headerChecks, type OverridePage } from "./production-headers";
 
 export interface ProductionOptions {
   /** The site to check. Defaults to the production domain. */
@@ -28,8 +28,8 @@ export interface ProductionOptions {
   /** A preview deployment on workers.dev rather than production (ADR 0048). */
   preview?: boolean;
   fetchFn?: typeof fetch;
-  /** Tool pages that grant a permission (ADR 0079); the CLI reads them from the manifests. */
-  permissionPages?: readonly PermissionPage[];
+  /** Tool pages with a security override; the CLI reads them from the manifests. */
+  overridePages?: readonly OverridePage[];
 }
 
 export interface Check {
@@ -171,7 +171,7 @@ export async function runProductionChecks(options: ProductionOptions = {}): Prom
       base,
       preview,
       home,
-      permissionPages: options.permissionPages,
+      overridePages: options.overridePages,
       get: (url) => get(fetchFn, url),
     })),
   );

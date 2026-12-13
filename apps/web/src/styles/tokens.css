@@ -183,6 +183,7 @@
   --color-cat-color-design: var(--cat-color-design);
   --color-cat-date-time: var(--cat-date-time);
   --color-cat-device-tests: var(--cat-device-tests);
+  --color-cat-network: var(--cat-network);
 }
 
 /* 3. Light values ------------------------------------------------------------------------- */
@@ -238,6 +239,7 @@
   --glass-border: oklch(0.25 0.04 268 / 0.12);
 
   /* Category accents: small icon tints only. One hue per category, roughly 30 degrees apart. */
+  --cat-network: oklch(0.52 0.19 5);
   --cat-pdf: oklch(0.52 0.19 25);
   --cat-converters: oklch(0.52 0.128 55);
   --cat-date-time: oklch(0.5 0.1 90);
@@ -315,6 +317,7 @@
   --glass: oklch(0.19 0.036 268 / 0.62);
   --glass-border: oklch(1 0 0 / 0.12);
 
+  --cat-network: oklch(0.76 0.15 5);
   --cat-pdf: oklch(0.75 0.15 25);
   --cat-converters: oklch(0.78 0.14 55);
   --cat-date-time: oklch(0.8 0.12 90);

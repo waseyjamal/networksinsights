@@ -15,6 +15,7 @@ export type QuickFactId =
   | "signup"
   | "runs"
   | "uploaded"
+  | "sent"
   | "limits"
   | "accepts"
   | "produces"
@@ -31,7 +32,7 @@ export interface QuickFact {
 /** The part of a manifest the facts are read from. */
 export type QuickFactsSource = Pick<
   ToolManifest,
-  "runtime" | "limits" | "accepts" | "produces" | "updated"
+  "runtime" | "limits" | "accepts" | "produces" | "updated" | "security"
 >;
 
 /** What the limits line says when the manifest sets none. Every tool ships this way today. */
@@ -96,18 +97,28 @@ export function describeLimits(limits: ToolLimits | undefined): string {
  * only when the manifest lists formats; everything else is always there.
  */
 export function quickFacts(manifest: QuickFactsSource): QuickFact[] {
-  const onDevice = privacyStatement(manifest.runtime).onDevice;
+  const privacy = privacyStatement(manifest.runtime, manifest.security);
+  const onServer = manifest.runtime === "server";
   const facts: QuickFact[] = [
     { id: "price", label: "Price", value: "Free" },
     { id: "signup", label: "Sign-up", value: "Not required" },
     {
       id: "runs",
       label: "Where it runs",
-      value: onDevice ? "On your device" : "On our server",
+      value: onServer ? "On our server" : "On your device",
     },
-    { id: "uploaded", label: "Files uploaded", value: onDevice ? "No" : "Yes" },
-    { id: "limits", label: "Limits", value: describeLimits(manifest.limits) },
+    { id: "uploaded", label: "Files uploaded", value: onServer ? "Yes" : "No" },
   ];
+  // A browser tool that asks an outside service says what it sends there, and to whom (ADR 0082).
+  if (privacy.sent) {
+    const sentence = privacy.sent.what.charAt(0).toUpperCase() + privacy.sent.what.slice(1);
+    facts.push({
+      id: "sent",
+      label: "Sent elsewhere",
+      value: `${sentence}, to ${privacy.sent.to.join(" or ")}`,
+    });
+  }
+  facts.push({ id: "limits", label: "Limits", value: describeLimits(manifest.limits) });
   if (manifest.accepts && manifest.accepts.length > 0) {
     facts.push({ id: "accepts", label: "Accepts", value: manifest.accepts.join(", ") });
   }

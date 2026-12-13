@@ -101,6 +101,11 @@ Tools:
   through `security.permissions`, which gives that page alone its own `Permissions-Policy` with the
   feature allowed for our origin (ADR 0079: Webcam Test has `camera`, Screen Recorder has
   `display-capture` and `microphone`). `check:production` checks each such page's live header.
+  An override's `connect-src` may name only a listed outside service (`CONNECT_SERVICES` in
+  `packages/tool-sdk/src/services.ts`, ADR 0082: Cloudflare DNS and Google Public DNS, for DNS Lookup
+  and SPF DKIM DMARC Checker). The privacy line, the badge, the Quick facts and the privacy page then
+  say what is sent and to whom, derived, never typed. DNS tools share `@networksinsights/tool-sdk/dns`
+  (pure, for `logic.ts`) and `/dns-fetch` (the one fetch, for `ui.tsx`). Adding a service takes an ADR.
 - A `server` runtime tool follows the server contract of ADR 0050: validate with the manifest
   schema, size limits, per-IP rate limit, daily spending cap, no body logging, no stored user data.
 - Test limits, tolerances and timeouts are never loosened to make a test pass. The only exception is a

@@ -104,6 +104,7 @@ const CATEGORIES = [
   "color-design",
   "date-time",
   "device-tests",
+  "network",
 ] as const;
 
 const kebab = (words: string) => words.toLowerCase().replace(/[^a-z0-9]+/g, "-");

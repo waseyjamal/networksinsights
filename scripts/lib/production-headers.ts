@@ -18,25 +18,35 @@ import { headerPolicy, readPage } from "../../apps/web/src/lib/security/headers-
 import type { Check } from "./production";
 import { defaultToolsRoot, listToolFolders } from "./tools";
 
-/** A tool page whose manifest allows the camera, the microphone or screen capture (ADR 0079). */
-export interface PermissionPage {
+/**
+ * A tool page with a security override (ADR 0047): the camera, the microphone or screen capture it
+ * may ask for (ADR 0079), and the outside services it may send to (ADR 0082).
+ */
+export interface OverridePage {
   path: string;
   permissions: readonly string[];
+  connect: readonly string[];
 }
 
-/** Every tool page that grants a permission, read from the manifests: the same source as the build. */
-export async function permissionPages(root = defaultToolsRoot): Promise<PermissionPage[]> {
-  const pages: PermissionPage[] = [];
+interface ManifestSecurity {
+  security?: { permissions?: string[]; sources?: { "connect-src"?: string[] } };
+}
+
+/** Every tool page with a security override, read from the manifests: the same source as the build. */
+export async function overridePages(root = defaultToolsRoot): Promise<OverridePage[]> {
+  const pages: OverridePage[] = [];
   for (const [category, id] of listToolFolders(root)) {
     const config = join(root, category, id, "tool.config.ts");
-    // Import only the manifests that can grant something: importing all of them takes seconds.
-    if (!existsSync(config) || !readFileSync(config, "utf8").includes("permissions")) continue;
+    // Import only the manifests that have an override: importing all of them takes seconds.
+    if (!existsSync(config) || !readFileSync(config, "utf8").includes("security:")) continue;
     const file = pathToFileURL(config).href;
-    const manifest = (
-      (await import(file)) as { default?: { security?: { permissions?: string[] } } }
-    ).default;
-    const permissions = manifest?.security?.permissions;
-    if (permissions && permissions.length > 0) pages.push({ path: `/${id}/`, permissions });
+    const security = ((await import(file)) as { default?: ManifestSecurity }).default?.security;
+    if (!security) continue;
+    pages.push({
+      path: `/${id}/`,
+      permissions: security.permissions ?? [],
+      connect: security.sources?.["connect-src"] ?? [],
+    });
   }
   return pages;
 }
@@ -47,8 +57,8 @@ export interface HeaderCheckOptions {
   preview: boolean;
   /** The home page's HTML, already fetched. */
   home: string;
-  /** Tool pages that grant a permission (ADR 0079); each must send its own Permissions-Policy. */
-  permissionPages?: readonly PermissionPage[] | undefined;
+  /** Tool pages with an override; each must send its own policy (ADR 0047, 0079, 0082). */
+  overridePages?: readonly OverridePage[] | undefined;
   get: (url: string) => Promise<Response>;
 }
 
@@ -56,6 +66,15 @@ const isEmbeddable = (path: string) =>
   embeddablePaths.some((pattern) =>
     pattern.endsWith("*") ? path.startsWith(pattern.slice(0, -1)) : path === pattern,
   );
+
+/** The https origins a policy's connect-src names. */
+export function connectSources(policy: string | null | undefined): string[] {
+  const directive = (policy ?? "")
+    .split(";")
+    .map((part) => part.trim().split(/\s+/))
+    .find(([name]) => name === "connect-src");
+  return (directive?.slice(1) ?? []).filter((source) => source.startsWith("https://"));
+}
 
 /** The policy the header must carry: the home page's own <meta> policy plus frame-ancestors. */
 function expectedPolicy(home: string): string | undefined {
@@ -122,10 +141,13 @@ export async function headerChecks(options: HeaderCheckOptions): Promise<Check[]
     );
   }
 
-  // A page allowed the camera, the microphone or screen capture (ADR 0079): its own
-  // Permissions-Policy grants exactly what its manifest names, its marker agrees, and every other
-  // security header is the site's.
-  for (const { path, permissions } of options.permissionPages ?? []) {
+  // What every page may already reach (analytics), so only a page's own services are compared.
+  const siteConnect = connectSources(policy);
+
+  // A page with an override: its own Permissions-Policy grants exactly the camera, microphone or
+  // screen capture its manifest names (ADR 0079), its marker agrees, its CSP is its own and lets it
+  // reach exactly its outside services (ADR 0082), and every other security header is the site's.
+  for (const { path, permissions, connect } of options.overridePages ?? []) {
     const response = await get(`${base}${path}`);
     const html = await response.text();
     const wrong: string[] = [];
@@ -151,13 +173,23 @@ export async function headerChecks(options: HeaderCheckOptions): Promise<Check[]
           `Content-Security-Policy: ${csp ?? "(missing)"}, expected the page's own policy`,
         );
       }
+      const outside = connectSources(csp).filter((source) => !siteConnect.includes(source));
+      if ([...outside].sort().join(" ") !== [...connect].sort().join(" ")) {
+        wrong.push(
+          `connect-src reaches "${outside.join(" ")}", the manifest names "${connect.join(" ")}"`,
+        );
+      }
     } catch (error) {
       wrong.push(error instanceof Error ? error.message : String(error));
     }
+    const grants = [
+      ...(permissions.length > 0 ? [`may ask for ${permissions.join(" and ")}`] : []),
+      ...(connect.length > 0 ? [`may reach ${connect.join(" and ")}`] : []),
+    ];
     add(
-      `${path} may ask for ${permissions.join(" and ")}, and only for this site`,
+      `${path} ${grants.join(", ") || "has its own policy"}, and nothing more`,
       response.status === 200 && wrong.length === 0,
-      `answered ${response.status}. ${wrong.join("; ")}. The rule comes from the tool's security.permissions (ADR 0079).`,
+      `answered ${response.status}. ${wrong.join("; ")}. The rule comes from the tool's security override (ADR 0047, ADR 0079, ADR 0082).`,
     );
   }
 

@@ -6,7 +6,7 @@ import {
   securityHeaders,
 } from "../apps/web/src/config/headers";
 import { formatChecks, runProductionChecks, runWithRetries } from "./lib/production";
-import { permissionPages } from "./lib/production-headers";
+import { connectSources, overridePages } from "./lib/production-headers";
 
 // `pnpm check:production` against a pretend site. The important case is the redirect: a 307 (what
 // Cloudflare sends by itself) must fail, and a 301 or 308 must pass.
@@ -456,7 +456,7 @@ describe("pages allowed the camera, the microphone or screen capture (ADR 0079)"
     runProductionChecks({
       fetchFn: fakeFetch({ pages: { "/webcam-test/": html }, ...(headers ? { headers } : {}) }),
       launched: false,
-      permissionPages: [{ path: "/webcam-test/", permissions: ["camera"] }],
+      overridePages: [{ path: "/webcam-test/", permissions: ["camera"], connect: [] }],
     });
   const granted: Fake["headers"] = (path, headers) => {
     if (path === "/webcam-test/") headers["Permissions-Policy"] = permissionsPolicy(["camera"]);
@@ -482,11 +482,62 @@ describe("pages allowed the camera, the microphone or screen capture (ADR 0079)"
     const result = check(await run(granted, home))?.detail;
     expect(result).toContain('marker grants ""');
   });
+});
 
-  it("reads the pages from the manifests: Webcam Test and Screen Recorder", async () => {
-    expect(await permissionPages()).toEqual([
-      { path: "/webcam-test/", permissions: ["camera"] },
-      { path: "/screen-recorder/", permissions: ["display-capture", "microphone"] },
+describe("pages that may reach an outside service (ADR 0082)", () => {
+  const DNS = "https://cloudflare-dns.com https://dns.google";
+  const ownPolicy = `${META_POLICY}; connect-src 'self' ${DNS}`;
+  const lookup = home
+    .replace(META_POLICY, ownPolicy)
+    .replace("</head>", '<meta name="ni-security-override" content="adr=0082"></head>');
+  const check = (checks: Awaited<ReturnType<typeof runProductionChecks>>) =>
+    checks.find((one) => one.name.startsWith("/dns-lookup/ may reach"));
+  const run = (csp: string) =>
+    runProductionChecks({
+      fetchFn: fakeFetch({
+        pages: { "/dns-lookup/": lookup },
+        headers: (path, headers) => {
+          if (path === "/dns-lookup/") headers["content-security-policy"] = csp;
+        },
+      }),
+      launched: false,
+      overridePages: [
+        {
+          path: "/dns-lookup/",
+          permissions: [],
+          connect: ["https://cloudflare-dns.com", "https://dns.google"],
+        },
+      ],
+    });
+
+  it("passes when the page's own policy reaches exactly its manifest's services", async () => {
+    const checks = await run(`${ownPolicy}; frame-ancestors 'none'`);
+    expect(check(checks)?.ok).toBe(true);
+    expect(checks.every((one) => one.ok)).toBe(true);
+  });
+
+  it("fails when the page sends the site's policy, or reaches one service too many", async () => {
+    expect(check(await run(HEADER_POLICY))?.detail).toContain('connect-src reaches ""');
+    const extra = `${META_POLICY}; connect-src 'self' ${DNS} https://evil.example; frame-ancestors 'none'`;
+    expect(check(await run(extra))?.ok).toBe(false);
+  });
+
+  it("reads connect-src origins, and nothing else, out of a policy", () => {
+    expect(
+      connectSources(`default-src 'none'; connect-src 'self' ${DNS}; img-src https://x.dev`),
+    ).toEqual(["https://cloudflare-dns.com", "https://dns.google"]);
+    expect(connectSources(undefined)).toEqual([]);
+  });
+});
+
+describe("the override pages, from the manifests", () => {
+  it("are Webcam Test, Screen Recorder and the two DNS tools", async () => {
+    const dns = { permissions: [], connect: ["https://cloudflare-dns.com", "https://dns.google"] };
+    expect(await overridePages()).toEqual([
+      { path: "/webcam-test/", permissions: ["camera"], connect: [] },
+      { path: "/dns-lookup/", ...dns },
+      { path: "/spf-dkim-dmarc-checker/", ...dns },
+      { path: "/screen-recorder/", permissions: ["display-capture", "microphone"], connect: [] },
     ]);
   });
 });

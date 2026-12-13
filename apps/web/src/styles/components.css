@@ -82,6 +82,9 @@
   [data-cat="device-tests"] {
     --tint: var(--cat-device-tests);
   }
+  [data-cat="network"] {
+    --tint: var(--cat-network);
+  }
 
   /* Button ------------------------------------------------------------------------------ */
 

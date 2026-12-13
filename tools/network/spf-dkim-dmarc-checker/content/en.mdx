@@ -1,0 +1,40 @@
+SPF DKIM DMARC Checker reads a domain's three email authentication records and says, in plain words, what each allows and what is broken. It follows every include in the SPF record and counts the DNS lookups receivers allow, reads the DMARC policy and its reporting addresses, and measures the size of each DKIM key it finds. Only DNS names are sent, to the DNS service you choose.
+
+## How to use
+
+1. Type the domain that sends the mail: the part of the address after the @, such as example.com.
+2. Leave **DKIM selectors** empty to try common ones, or type the selector from a message you received. It is the s= value in the DKIM-Signature header; Email Header Analyzer shows it.
+3. Choose Cloudflare DNS or Google Public DNS, then press **Check**.
+4. Read the three sections. Each line is marked Pass, Check, Problem or Note, and every problem says what to change. The SPF section also lists each include and how many lookups it costs.
+
+## Examples
+
+- **Mail lands in spam after adding a newsletter service.** The SPF section shows whether the new include pushed the record past ten DNS lookups, which makes SPF fail for every message.
+- **Moving from p=none to a stricter DMARC policy.** Check that reports go somewhere and that SPF and DKIM pass first, then raise the policy to quarantine.
+- **An old 1024-bit DKIM key.** Type the selector to see the key size, and plan a move to a 2048-bit key.
+- **A domain that sends no mail at all.** The checker shows whether it has an SPF record ending in -all and a DMARC policy of reject, which stop others from sending as it.
+
+## Limits
+
+- DNS cannot list a domain's DKIM selectors. If none of the common ones has a key, DKIM may still work: type the selector from a real message.
+- The SPF lookups are counted from the records, as receivers count them. The checker does not test whether a particular server's address passes.
+- A subdomain without a DMARC record may follow its parent domain's policy; the checker reads the record of the name you type.
+- One check sends at most 24 DNS questions, so a very long chain of includes is cut short, and the page says so.
+
+## FAQ
+
+### What do SPF, DKIM and DMARC each do?
+
+SPF lists the servers allowed to send mail for a domain. DKIM signs each message with a key published in DNS. DMARC tells receivers what to do when a message passes neither check in line with the From address, and where to send reports.
+
+### Why does SPF fail when the record looks right?
+
+Receivers stop after ten DNS lookups. Each include, a, mx, ptr and exists term costs one, and so do the terms inside every included record. Past ten, SPF returns a permanent error for every message.
+
+### Is p=none enough?
+
+It is a safe first step: receivers send reports but still deliver mail that fails. Once the reports show that all your real mail passes, move to quarantine and then reject, so that forged mail stops arriving.
+
+### What is sent when I press Check?
+
+Only DNS names: the domain, the names its SPF record includes, the _dmarc name and the selector names. They go to the DNS service you chose. No email, address or message is sent, and nothing is stored.

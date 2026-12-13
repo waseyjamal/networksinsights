@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { privacyStatement, privacyStatements } from "./privacy";
+import { outsideServices, privacyStatement, privacyStatements } from "./privacy";
 
 describe("privacyStatement", () => {
   it("says nothing leaves the device for the client and worker runtimes", () => {
@@ -21,5 +21,40 @@ describe("privacyStatement", () => {
 
   it("has one statement per case and no third", () => {
     expect(new Set(Object.values(privacyStatements)).size).toBe(2);
+  });
+
+  describe("a browser tool that asks an outside service (ADR 0082)", () => {
+    const dns = (...origins: string[]) => ({ sources: { "connect-src": origins } });
+
+    it("names what it sends and the service, and is not on-device", () => {
+      expect(privacyStatement("client", dns("https://cloudflare-dns.com"))).toEqual({
+        text: "Runs in your browser — the names you look up are sent to Cloudflare DNS",
+        onDevice: false,
+        sent: { what: "the names you look up", to: ["Cloudflare DNS"] },
+      });
+      expect(
+        privacyStatement("client", dns("https://cloudflare-dns.com", "https://dns.google")).text,
+      ).toBe(
+        "Runs in your browser — the names you look up are sent to Cloudflare DNS or Google Public DNS",
+      );
+    });
+
+    it("keeps the on-device sentence when nothing is sent elsewhere", () => {
+      expect(privacyStatement("client", {}).text).toBe(privacyStatements.onDevice);
+      expect(privacyStatement("worker", { sources: {} }).onDevice).toBe(true);
+      expect(outsideServices(undefined)).toBeUndefined();
+    });
+
+    it("refuses an origin that is not a listed service", () => {
+      expect(() => privacyStatement("client", dns("https://api.example.com"))).toThrow(
+        /not a listed outside service/,
+      );
+    });
+
+    it("leaves a server tool's sentence alone", () => {
+      expect(privacyStatement("server", dns("https://dns.google")).text).toBe(
+        privacyStatements.server,
+      );
+    });
   });
 });

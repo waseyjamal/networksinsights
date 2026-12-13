@@ -78,7 +78,7 @@ export default defineTool({
 | `accepts`, `produces` | Optional. One to twelve file formats, named as a reader names them (`PDF`, `JPG`, `H.264`, `Plain text`), no repeats. They appear in the page's Quick facts only when present (ADR 0044). `pnpm new:tool` takes `--accepts` and `--produces`. |
 | `limits` | Optional `{ maxInputBytes, maxFiles, maxRunsPerDay }` for a future Pro tier. Absent means unlimited, which is what every tool ships with today. |
 | `budget` | Optional. Raises the JavaScript budget of a heavy tool: `maxInitialJsKb` (above 40, up to 250) and/or `maxOnDemandJsKb` (above 1,024, up to 8,192), and a `reason` of at least 20 characters. Never displayed on the page (ADR 0037). |
-| `security` | Optional, and only with an accepted ADR: `{ adr, crossOriginIsolated?, sources?, permissions? }`. Gives this page cross-origin isolation (COEP `require-corp`), extra https origins for `connect-src`, `img-src`, `media-src`, `font-src` or `worker-src`, and/or the right to ask for `camera`, `microphone` or `display-capture` (ADR 0079). Never scripts or styles. See "Security overrides" below (ADR 0047). |
+| `security` | Optional, and only with an accepted ADR: `{ adr, crossOriginIsolated?, sources?, permissions? }`. Gives this page cross-origin isolation (COEP `require-corp`), extra https origins for `connect-src` (only a listed outside service, ADR 0082), `img-src`, `media-src`, `font-src` or `worker-src`, and/or the right to ask for `camera`, `microphone` or `display-capture` (ADR 0079). Never scripts or styles. See "Security overrides" below (ADR 0047). |
 | `added`, `updated` | Real ISO dates, `YYYY-MM-DD`. `updated` is never earlier than `added`. |
 
 `defineTool()` types the manifest and returns it unchanged. It does not validate: validation runs
@@ -235,8 +235,10 @@ Words from the visitor or from a file reach the page as text, never as markup or
 Almost no tool needs one. A tool that genuinely needs cross-origin isolation (multi-threaded
 WebAssembly, `SharedArrayBuffer`), one more https origin, or the camera, the microphone or screen
 capture sets `security` in its manifest, naming the ADR that approved it. `pnpm check:tools` fails
-unless that ADR is Accepted. The steps are in [runbooks/security.md](runbooks/security.md), "Add a
-CSP exception for a tool" and "Allow the camera, the microphone or the screen for a tool".
+unless that ADR is Accepted. A tool that sends what the visitor gives it to another site may name
+only a listed outside service in `connect-src`, and its page then says so (ADR 0082). The steps are
+in [runbooks/security.md](runbooks/security.md), "Add a CSP exception for a tool", "Let a tool send
+to an outside service" and "Allow the camera, the microphone or the screen for a tool".
 
 ### Server runtime
 
@@ -285,7 +287,9 @@ The build fails if any of these fail. Each message names the folder and the exac
 - Every `logic.ts` is pure.
 - A `budget` field, when present, raises something, stays under the ceiling and gives a reason.
 - A `security` field, when present, widens only fetch directives, only with https origins, and
-  grants only `camera`, `microphone` or `display-capture`, only for our origin (ADR 0079).
+  grants only `camera`, `microphone` or `display-capture`, only for our origin (ADR 0079). Its
+  `connect-src` names only a listed outside service (`CONNECT_SERVICES`), and the page's privacy
+  line then says what is sent and to whom (ADR 0082).
 
 ### Content quality gates
 

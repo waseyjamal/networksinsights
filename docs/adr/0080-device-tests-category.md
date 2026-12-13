@@ -1,6 +1,6 @@
 # 0080. A twelfth category: Device tests
 
-Status: Accepted
+Status: Accepted; its home grid is chosen again by [0081](0081-network-and-email-category.md)
 Date: 2026-12-12
 Amends: [ADR 0030](0030-category-config-and-flat-category-urls.md) (eleven categories become twelve)
 
