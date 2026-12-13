@@ -33,6 +33,7 @@ updates:
     ignore:
       - dependency-name: "@embedpdf/pdfium"
       - dependency-name: "@mediabunny/flac-encoder"
+      - dependency-name: "@shiguredo/rnnoise-wasm"
       - dependency-name: "@tesseract.js-data/eng"
       - dependency-name: "@tesseract.js-data/hin"
       - dependency-name: "exifr"

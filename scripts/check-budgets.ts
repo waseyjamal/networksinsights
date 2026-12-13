@@ -27,6 +27,7 @@ import { checkFileSizes, formatFileSizeReport } from "./lib/file-sizes";
 import { checkLameCopies, formatLameReport } from "./lib/lame-copies";
 import { checkOnnxruntimePages, formatOnnxruntimeReport } from "./lib/onnxruntime-pages";
 import { checkPwa, formatPwaReport } from "./lib/pwa";
+import { checkRnnoisePages, formatRnnoiseReport } from "./lib/rnnoise-pages";
 import { checkSearchLoader, formatSearchLoaderReport } from "./lib/search-loader";
 import { defaultToolsRoot, loadTools, repoRoot } from "./lib/tools";
 
@@ -92,11 +93,13 @@ async function main(): Promise<number> {
   const appShell = checkAppShell(distDir);
   const lame = checkLameCopies(distDir);
   const onnxruntime = checkOnnxruntimePages(distDir);
+  const rnnoise = checkRnnoisePages(distDir);
   const fileSizes = checkFileSizes(distDir);
   const ok =
     fileSizes.ok &&
     lame.ok &&
     onnxruntime.ok &&
+    rnnoise.ok &&
     report.ok &&
     loader.violations.length === 0 &&
     analytics.violations.length === 0 &&
@@ -138,6 +141,7 @@ async function main(): Promise<number> {
           },
           lame: { ok: lame.ok, copies: lame.copies },
           onnxruntime,
+          rnnoise,
           fileSizes,
           pwa: {
             ok: pwa.violations.length === 0,
@@ -176,6 +180,8 @@ ${formatAppShellReport(appShell)}`);
 ${formatLameReport(lame)}`);
     console.log(`
 ${formatOnnxruntimeReport(onnxruntime)}`);
+    console.log(`
+${formatRnnoiseReport(rnnoise)}`);
     console.log(`
 ${formatFileSizeReport(fileSizes)}`);
     const sections: Array<[string, typeof loader.violations]> = [

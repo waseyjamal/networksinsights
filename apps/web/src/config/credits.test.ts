@@ -9,7 +9,7 @@ import {
 import { PDFJS_ASSETS } from "../../../../tools/pdf/pdf-to-jpg/logic";
 import { MP3_WASM_URL as AUDIO_MP3_WASM } from "../../../../tools/video-audio/audio-to-mp3/logic";
 import { MP3_WASM_URL } from "../../../../tools/video-audio/video-to-mp3/logic";
-import { credits, FREETYPE_NOTICE, LIBFLAC_NOTICE, ZLIB_NOTICE } from "./credits";
+import { credits, FREETYPE_NOTICE, LIBFLAC_NOTICE, RNNOISE_NOTICE, ZLIB_NOTICE } from "./credits";
 import { LAME_BASE, LAME_FILES, LAME_PACKAGE_VERSION, LAME_SOURCE } from "./lame";
 import { LIBHEIF_BASE, LIBHEIF_FILES, LIBHEIF_VERSION } from "./libheif";
 import { MODELS, modelBase, modelFilePath, WHISPER } from "./models";
@@ -55,6 +55,15 @@ describe("credits", () => {
     const version = (name: string) => credits.find((credit) => credit.name === name)?.version;
     expect(version("exifr")).toBe(toolsPackage.dependencies.exifr);
     expect(version("imagetracerjs")).toBe(toolsPackage.dependencies.imagetracerjs);
+  });
+
+  it("credits RNNoise at the version installed, with its BSD notice (ADR 0083)", () => {
+    const rnnoise = credits.find((credit) => credit.name.startsWith("@shiguredo/rnnoise-wasm"));
+    expect(rnnoise?.version).toBe(toolsPackage.dependencies["@shiguredo/rnnoise-wasm"]);
+    expect(rnnoise?.license).toBe("Apache-2.0 AND BSD-3-Clause");
+    expect(rnnoise?.notice).toContain(RNNOISE_NOTICE);
+    expect(RNNOISE_NOTICE).toContain("Copyright (c) 2005-2017, Xiph.Org Foundation");
+    expect(RNNOISE_NOTICE).toContain("Neither the name of the Xiph.Org Foundation");
   });
 
   it("carries the notice the FreeType License requires, and no GPL", () => {

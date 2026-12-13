@@ -88,6 +88,10 @@ Tools:
   `imagetracerjs` 1.2.6 (Unlicense), each only by a dynamic `import()` in its `worker.ts` (ADR 0069). A JPEG is
   cleaned without re-encoding and keeps only its orientation tag; an SVG is written by `toSvg` and must pass
   `isSafeSvg` (only `<svg>` and filled `<path>`s), never the library's own SVG string.
+- Audio Noise Remover runs RNNoise from `@shiguredo/rnnoise-wasm` 2025.1.5 (Apache-2.0, RNNoise BSD-3-Clause), only
+  by a dynamic `import()` in its `worker.ts` (ADR 0083). Its wasm is inline, so it is one hashed file;
+  `pnpm check:budgets` fails if another page can reach it or the build holds it twice. `logic.ts` takes it as a
+  `FrameDenoiser`, resamples to 48 kHz and removes its 960-sample delay. No other noise suppressor.
 - `/vendor/<name>/<version>/*` is cached for a year only when the folder holds unmodified files of the one
   package whose exact version it names (`versionedVendorPaths`, ADR 0061). Tesseract's folder is not.
 - A raised JavaScript budget goes in the manifest's `budget` field with a reason; never in the page.

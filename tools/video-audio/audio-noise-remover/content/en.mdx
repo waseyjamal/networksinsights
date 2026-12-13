@@ -1,0 +1,45 @@
+Audio Noise Remover cleans steady background noise, such as a fan, an air conditioner or hiss, out of a voice recording, right in your browser. It uses RNNoise, a small neural network from Xiph.Org that was trained to tell speech from noise, and it runs on your device, so the recording is never uploaded. It suits podcasts, voice notes, lectures, interviews and voice-overs recorded in a noisy room, and you can compare the sound before and after on the page.
+
+## How to use
+
+1. Drop a WAV, M4A, OGG or WebM recording on the box, or click it to choose one. The page shows its length, sample rate and channels.
+2. Set the **Strength**. At 100 % you get the fully cleaned sound; a lower value mixes some of the original back in, which keeps a voice natural when full cleaning makes it sound thin.
+3. Choose **Save as**: WAV always, and M4A or OGG where your browser can write them.
+4. Press **Remove noise**. The first time, RNNoise downloads, about 3 MB. A bar shows the progress, and **Cancel** stops it.
+5. Listen to **Before** and **After**, then press **Download**.
+
+## Examples
+
+We took the 13-second public domain reading of the Gettysburg Address that this site tests with, 24 kHz mono, added one second of lead-in and steady white noise 30 dB below full scale, and cleaned it at 100 %.
+
+- **The lead-in, noise only:** from -30 dB to -96 dB in the saved 16-bit WAV, which is silence.
+- **While the voice speaks:** everything that was not the voice fell by 10 dB more than the voice did.
+- **The voice itself:** its level changed by less than half a decibel, and every word stays where it was, to within one sample at 48 kHz.
+
+The page said voice was heard in 64 % of it, which matches the pauses between phrases. The three numbers above came out the same in Chromium, Firefox and WebKit.
+
+## Limits
+
+- One recording at a time, up to 100 MB and 10 minutes. Only the first two channels are kept.
+- It is made for speech. Music and singing are not what it was trained on and may be damaged, and it does not remove echo or a second voice.
+- The cleaned file is 48 kHz, the rate RNNoise works at.
+- It takes time: on a 2016 laptop it cleaned about three seconds of sound a second, per channel, so 10 minutes of stereo can take around six minutes. Two identical channels are cleaned once.
+- WAV opens in every browser; M4A, OGG and WebM need a browser that can decode them, such as a recent Chrome or Edge.
+
+## FAQ
+
+### Is my recording uploaded anywhere?
+
+No. The recording is decoded, cleaned and written on this device, inside your browser. The only download is RNNoise itself, about 3 MB, from this site, when you press the button for the first time. Your browser usually keeps it, so the next recording starts faster.
+
+### Why does the cleaned voice sound thin or watery?
+
+At full strength RNNoise can take away some of the quiet sounds of a voice along with the noise, such as breaths and the ends of words. Set the strength to 70 or 80 percent to mix some of the original back in, and listen to the result before you save it.
+
+### Why is the saved file 48 kHz?
+
+RNNoise works only at 48 kHz, so the recording is converted to that rate before cleaning, with a filter that keeps the sound as it was, and saved at that rate. A 44.1 kHz or 16 kHz recording sounds the same; only the rate written in the file changes.
+
+### Can it remove music, echo or another person talking?
+
+No. RNNoise learned to keep speech and remove steady noise. Music, a second voice and the echo of a room are outside what it was trained for, so they may stay, or be cut in odd ways.
