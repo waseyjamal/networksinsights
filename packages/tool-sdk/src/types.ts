@@ -45,6 +45,11 @@ export interface ToolSecurity {
   adr: string;
   /** Cross-Origin-Embedder-Policy: require-corp, so the page is cross-origin isolated. */
   crossOriginIsolated?: true | undefined;
+  /**
+   * Permissions-Policy features allowed for our own origin on this page only (ADR 0079). The
+   * browser still asks the visitor first.
+   */
+  permissions?: readonly ("camera" | "display-capture" | "microphone")[] | undefined;
   /** Extra https origins, per fetch directive. Never scripts or styles. */
   sources?:
     | Partial<

@@ -66,7 +66,9 @@ export const platformDependentFeatures: readonly string[] = ["bluetooth"];
 /**
  * Permissions-Policy: every powerful feature is denied, except four that tools will use on our
  * own origin and that still ask nothing more of the visitor than a click. Camera, microphone and
- * screen capture stay denied until a tool needs them; adding one takes an ADR (ADR 0048).
+ * screen capture stay denied site-wide (ADR 0048): a tool page that needs one names it in its
+ * manifest's `security.permissions`, with an accepted ADR, and only that page's own header rule
+ * allows it for our origin (ADR 0079). Every other page keeps this policy exactly.
  * Only names Chromium recognizes are listed: an unknown one prints a console warning. That is why
  * web-share is not written out: its default allowlist is already our own origin ("self"), and
  * Chromium builds without the Web Share API reject the name. attribution-reporting is left out
@@ -109,10 +111,21 @@ export const permissions: Readonly<Record<string, "none" | "self">> = {
   "xr-spatial-tracking": "none",
 };
 
-/** `camera=(), fullscreen=(self), ...` in the order above. */
-export function permissionsPolicy(): string {
+/**
+ * `camera=(), fullscreen=(self), ...` in the order above. `granted` names features a tool page
+ * may use on our own origin (ADR 0079); each must already be in the list, denied.
+ */
+export function permissionsPolicy(granted: readonly string[] = []): string {
+  for (const feature of granted) {
+    if (permissions[feature] !== "none") {
+      throw new Error(`Permissions-Policy cannot grant "${feature}": it is not a denied feature`);
+    }
+  }
   return Object.entries(permissions)
-    .map(([feature, allow]) => `${feature}=(${allow === "self" ? "self" : ""})`)
+    .map(
+      ([feature, allow]) =>
+        `${feature}=(${allow === "self" || granted.includes(feature) ? "self" : ""})`,
+    )
     .join(", ");
 }
 

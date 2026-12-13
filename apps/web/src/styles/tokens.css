@@ -182,6 +182,7 @@
   --color-cat-web-seo: var(--cat-web-seo);
   --color-cat-color-design: var(--cat-color-design);
   --color-cat-date-time: var(--cat-date-time);
+  --color-cat-device-tests: var(--cat-device-tests);
 }
 
 /* 3. Light values ------------------------------------------------------------------------- */
@@ -240,6 +241,7 @@
   --cat-pdf: oklch(0.52 0.19 25);
   --cat-converters: oklch(0.52 0.128 55);
   --cat-date-time: oklch(0.5 0.1 90);
+  --cat-device-tests: oklch(0.5 0.11 115);
   --cat-generators: oklch(0.5 0.13 140);
   --cat-image: oklch(0.5 0.105 165);
   --cat-calculators: oklch(0.5 0.085 195);
@@ -316,6 +318,7 @@
   --cat-pdf: oklch(0.75 0.15 25);
   --cat-converters: oklch(0.78 0.14 55);
   --cat-date-time: oklch(0.8 0.12 90);
+  --cat-device-tests: oklch(0.79 0.14 115);
   --cat-generators: oklch(0.78 0.15 140);
   --cat-image: oklch(0.78 0.12 165);
   --cat-calculators: oklch(0.78 0.11 195);

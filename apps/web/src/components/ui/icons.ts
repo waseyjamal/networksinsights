@@ -50,6 +50,11 @@ export const iconPaths = {
   ],
   "color-design": ["M12 3c3.6 4 6 7 6 10a6 6 0 1 1-12 0c0-3 2.4-6 6-10z"],
   "date-time": ["M4 6h16v14H4z", "M4 10.5h16M8 3.5v4M16 3.5v4"],
+  "device-tests": [
+    "M6.5 10a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0",
+    "M10 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
+    "M12 15.5v4M7.5 20.5h9",
+  ],
 } as const satisfies Record<string, readonly string[]>;
 
 export type IconName = keyof typeof iconPaths;

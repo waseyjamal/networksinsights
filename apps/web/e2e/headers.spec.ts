@@ -5,6 +5,7 @@ import {
   embeddablePaths,
   HTML_CACHE_CONTROL,
   IMMUTABLE,
+  permissionsPolicy,
   previewHeaders,
   securityHeaders,
 } from "../src/config/headers";
@@ -33,6 +34,19 @@ const expectedPolicy = (() => {
   if (!policy) throw new Error("dist/index.html has no CSP <meta>: run pnpm build");
   return headerPolicy(policy);
 })();
+
+/**
+ * The features a built page may ask for, from its own override marker (ADR 0079): its
+ * Permissions-Policy grants exactly those, and every other page's grants none.
+ */
+const grantedOn = (path: string): string[] => {
+  if (!path.endsWith("/")) return [];
+  try {
+    return readPage(path, html(`${path.slice(1)}index.html`)).override?.permissions ?? [];
+  } catch {
+    return [];
+  }
+};
 
 /** A file path of each kind the build makes, read from the build so the hashes are current. */
 const assetPaths = (() => {
@@ -63,14 +77,23 @@ const isEmbeddable = (path: string) =>
   );
 
 test.describe("security headers on every response", () => {
+  test("exactly two pages may ask for the camera, the microphone or the screen", () => {
+    const granting = everyPath.filter((path) => grantedOn(path).length > 0);
+    expect(granting.sort()).toEqual(["/screen-recorder/", "/webcam-test/"]);
+  });
+
   for (const path of everyPath) {
     test(path, async ({ request }) => {
       const response = await request.get(path, { maxRedirects: 0 });
       expect(response.status()).toBe(path === notFoundPath ? 404 : 200);
       const headers = response.headers();
+      const granted = grantedOn(path);
       for (const [name, value] of Object.entries(securityHeaders)) {
-        const expected =
-          name === "Cross-Origin-Resource-Policy" && isEmbeddable(path) ? "cross-origin" : value;
+        let expected: string = value;
+        if (name === "Cross-Origin-Resource-Policy" && isEmbeddable(path))
+          expected = "cross-origin";
+        if (name === "Permissions-Policy" && granted.length > 0)
+          expected = permissionsPolicy(granted);
         expect(headers[name.toLowerCase()], name).toBe(expected);
       }
       expect(headers["content-security-policy"], "Content-Security-Policy").toBe(expectedPolicy);

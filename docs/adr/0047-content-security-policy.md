@@ -5,6 +5,8 @@ Date: 2026-09-24
 
 Amended by [ADR 0051](0051-analytics-and-error-reporting.md): `connect-src` also allows `https://gateway.umami.is`, where the analytics tracker sends its data. `script-src` is unchanged.
 
+Amended by [ADR 0079](0079-camera-microphone-and-screen-for-named-tool-pages.md): a tool's `security` override may also list `permissions` (camera, microphone, screen capture), which give its page alone its own `Permissions-Policy`.
+
 ## Context
 
 The site runs other people's words through its pages: tool names, files a visitor opens, text they type. A Content-Security-Policy is the browser's last line of defence if one of those words ever becomes markup. It has to be strict from the start, because every tool added later inherits it, and loosening a policy later is easy while tightening one is not. It also has to leave room for what tools will need: Web Workers, WebAssembly, previews and downloads of the visitor's own files, and a server endpoint on our own origin (Mission 15).

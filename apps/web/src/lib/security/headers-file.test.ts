@@ -56,10 +56,29 @@ describe("reading a built page", () => {
 
   it("reads an override marker", () => {
     const html = `${meta(POLICY)}<meta name="${OVERRIDE_META}" content="adr=0051; cross-origin-isolated">`;
-    expect(readPage("/t/", html).override).toEqual({ adr: "0051", crossOriginIsolated: true });
+    expect(readPage("/t/", html).override).toEqual({
+      adr: "0051",
+      crossOriginIsolated: true,
+      permissions: [],
+    });
     expect(() =>
       readPage("/t/", `${meta(POLICY)}<meta name="${OVERRIDE_META}" content="x">`),
     ).toThrow(/must name an ADR/);
+  });
+
+  it("reads the permissions a marker grants, and refuses any but the three of ADR 0079", () => {
+    const marker = (content: string) =>
+      `${meta(POLICY)}<meta name="${OVERRIDE_META}" content="${content}">`;
+    expect(
+      readPage("/t/", marker("adr=0079; permissions=display-capture,microphone")).override,
+    ).toEqual({
+      adr: "0079",
+      crossOriginIsolated: false,
+      permissions: ["display-capture", "microphone"],
+    });
+    expect(() => readPage("/t/", marker("adr=0079; permissions=camera,geolocation"))).toThrow(
+      /may grant only camera, display-capture, microphone, not "geolocation"/,
+    );
   });
 });
 
@@ -79,7 +98,10 @@ describe("the site policy", () => {
 
   it("fails when an override changes nothing", () => {
     expect(() =>
-      sitePolicy([page("/"), page("/t/", POLICY, { adr: "0051", crossOriginIsolated: false })]),
+      sitePolicy([
+        page("/"),
+        page("/t/", POLICY, { adr: "0051", crossOriginIsolated: false, permissions: [] }),
+      ]),
     ).toThrow(/declares a security override but its policy is the site's/);
   });
 
@@ -111,7 +133,7 @@ describe("the _headers file", () => {
     const wider = `${POLICY}; connect-src 'self' https://api.example.com`;
     const rules = headerRules([
       page("/"),
-      page("/big-tool/", wider, { adr: "0051", crossOriginIsolated: true }),
+      page("/big-tool/", wider, { adr: "0051", crossOriginIsolated: true, permissions: [] }),
     ]);
     expect(rules.at(-1)).toEqual({
       pattern: "/big-tool/",
@@ -121,6 +143,38 @@ describe("the _headers file", () => {
         "Cross-Origin-Embedder-Policy: require-corp",
       ],
     });
+  });
+
+  it("gives a page that may use the camera its own Permissions-Policy, and no other page", () => {
+    const rules = headerRules([
+      page("/"),
+      page("/webcam-test/", POLICY, {
+        adr: "0079",
+        crossOriginIsolated: false,
+        permissions: ["camera"],
+      }),
+    ]);
+    expect(rules.at(-1)).toEqual({
+      pattern: "/webcam-test/",
+      lines: [
+        "! Content-Security-Policy",
+        `Content-Security-Policy: ${headerPolicy(POLICY)}`,
+        "! Permissions-Policy",
+        `Permissions-Policy: ${permissionsPolicy(["camera"])}`,
+      ],
+    });
+    expect(rules[0]?.lines).toContain(`Permissions-Policy: ${permissionsPolicy()}`);
+    // A permissions-only override is real even though the page's CSP is the site's.
+    expect(() =>
+      sitePolicy([
+        page("/"),
+        page("/webcam-test/", POLICY, {
+          adr: "0079",
+          crossOriginIsolated: false,
+          permissions: ["camera"],
+        }),
+      ]),
+    ).not.toThrow();
   });
 
   it("fails the build past Cloudflare's limits instead of dropping rules", () => {
@@ -145,6 +199,19 @@ describe("config/headers.ts", () => {
       expect(policy).toContain(`${feature}=(self)`);
     }
     expect(policy).not.toMatch(/=\(\*\)|https?:/);
+  });
+
+  it("grants a denied feature for our origin only, changes nothing else, and refuses the rest", () => {
+    const site = permissionsPolicy();
+    const granted = permissionsPolicy(["display-capture", "microphone"]);
+    expect(granted).toBe(
+      site
+        .replace("display-capture=()", "display-capture=(self)")
+        .replace("microphone=()", "microphone=(self)"),
+    );
+    expect(granted).toContain("camera=()");
+    expect(() => permissionsPolicy(["fullscreen"])).toThrow(/not a denied feature/);
+    expect(() => permissionsPolicy(["teleport"])).toThrow(/not a denied feature/);
   });
 
   it("never allows inline or eval'd script, and denies by default", () => {

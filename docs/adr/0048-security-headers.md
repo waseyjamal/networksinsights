@@ -1,6 +1,6 @@
 # 0048. Security headers
 
-Status: Accepted; the Permissions-Policy list is amended by [0077](0077-playwright-1-64-axe-4-14-and-no-browsing-topics.md)
+Status: Accepted; the Permissions-Policy list is amended by [0077](0077-playwright-1-64-axe-4-14-and-no-browsing-topics.md), and a tool page may be granted the camera, the microphone or screen capture by [0079](0079-camera-microphone-and-screen-for-named-tool-pages.md)
 Date: 2026-09-24
 
 ## Context

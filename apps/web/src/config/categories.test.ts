@@ -16,14 +16,15 @@ const slugs = [
   "web-seo-tools",
   "color-design-tools",
   "date-time-tools",
+  "device-tests",
 ];
 
 const unique = (values: readonly string[]) => new Set(values).size === values.length;
 const sentences = (text: string) => text.split(/(?<=[.!?])\s+/).filter(Boolean);
 
 describe("categories config", () => {
-  it("has the eleven categories, with the agreed slugs", () => {
-    expect(categories).toHaveLength(11);
+  it("has the twelve categories, with the agreed slugs", () => {
+    expect(categories).toHaveLength(12);
     expect(categories.map((category) => category.slug)).toEqual(slugs);
   });
 

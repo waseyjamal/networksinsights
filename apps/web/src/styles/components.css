@@ -79,6 +79,9 @@
   [data-cat="date-time"] {
     --tint: var(--cat-date-time);
   }
+  [data-cat="device-tests"] {
+    --tint: var(--cat-device-tests);
+  }
 
   /* Button ------------------------------------------------------------------------------ */
 

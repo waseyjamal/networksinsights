@@ -4,6 +4,7 @@ import PageHeader from "../components/ui/PageHeader.astro";
 import { analyticsSettings, EVENTS, MAX_ERRORS_PER_PAGE } from "../config/analytics";
 import { pageTitle, site } from "../config/site";
 import Page from "../layouts/Page.astro";
+import { tools } from "../lib/registry";
 
 // What this page says about analytics comes from the same settings that decide whether the pages
 // carry the tracker, so a build without analytics cannot claim them and one with them cannot
@@ -12,6 +13,23 @@ const analytics = analyticsSettings();
 const description = analytics
   ? "What NetworksInsights does with your data: no accounts, no cookies, visit statistics without personal data, and one theme setting kept on your device."
   : "What NetworksInsights does with your data today: no accounts, no cookies, no analytics, and one theme preference stored on your device.";
+
+// The tools that may ask for the camera, the microphone or the screen, read from the same
+// manifests that give their pages their own Permissions-Policy (ADR 0079). No other page may ask.
+const deviceNames = {
+  camera: "your camera",
+  "display-capture": "your screen",
+  microphone: "your microphone",
+};
+const listed = (items: readonly string[]) =>
+  items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+const deviceTools = tools
+  .filter((tool) => (tool.manifest.security?.permissions?.length ?? 0) > 0)
+  .map((tool) => ({
+    name: tool.manifest.name,
+    href: tool.href,
+    devices: listed((tool.manifest.security?.permissions ?? []).map((name) => deviceNames[name])),
+  }));
 
 // The one list of crumbs, drawn on the page and written into its structured data (ADR 0039).
 const breadcrumbs = [{ label: "Home", href: "/" }, { label: "Privacy" }];
@@ -121,10 +139,32 @@ const breadcrumbs = [{ label: "Home", href: "/" }, { label: "Privacy" }];
     <p>
       Some tools need a larger file to do their job: a PDF engine, an image decoder, an audio
       encoder, a text-recognition language file or an AI model (used by Background Remover, Image
-      Upscaler and Speech to Text). Your browser downloads that file from this site, and may keep it
-      for later. It is a download only: nothing you enter goes with it. Once downloaded, the tool
-      works on your device.
+      Upscaler, Speech to Text and Auto Subtitle Generator). Your browser downloads that file from
+      this site, and may keep it for later. It is a download only: nothing you enter goes with it.
+      Once downloaded, the tool works on your device.
     </p>
+
+    {deviceTools.length > 0 && (
+      <>
+        <h2>Camera, microphone and screen</h2>
+        <p>
+          Only these tools can ask to use them. On every other page, the site tells your browser to
+          refuse them:
+        </p>
+        <ul>
+          {deviceTools.map((tool) => (
+            <li>
+              <a href={tool.href}>{tool.name}</a>: {tool.devices}
+            </li>
+          ))}
+        </ul>
+        <p>
+          Your browser asks you first, and shows while one is in use. What they see and hear stays
+          on your device: nothing is sent to us, and a snapshot or a recording exists only when you
+          save it.
+        </p>
+      </>
+    )}
 
     <h2>Hosting</h2>
     <p>

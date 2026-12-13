@@ -1,4 +1,4 @@
-// The single source for the eleven tool categories (ADR 0030). The design system, the home
+// The single source for the twelve tool categories (ADR 0030, ADR 0080). The design system, the home
 // page, the footer, the /tools page and the category pages are all generated from this list.
 // The tool registry (Mission 8) builds on it.
 //
@@ -202,6 +202,19 @@ export const categories = [
       "Compare time zones, count the days between two dates, add or subtract durations and find week numbers. Date arithmetic is easy to get wrong by hand, especially across time zones and daylight-saving changes.",
     metaDescription:
       "Free date and time tools for time zones, date differences, durations and calendars.",
+  },
+  {
+    id: "device-tests",
+    name: "Device tests",
+    slug: "device-tests",
+    description: "Check that your camera works.",
+    accent: "cat-device-tests",
+    icon: "device-tests",
+    applicationCategory: "UtilitiesApplication",
+    intro:
+      "Check that a device works before a call or a recording depends on it: see what your camera shows, and the resolution and frame rate it really delivers. The test runs in your browser, and nothing it sees leaves your device.",
+    metaDescription:
+      "Free device tests that check your webcam in your browser, with nothing recorded or uploaded.",
   },
 ] as const satisfies readonly Category[];
 

@@ -69,7 +69,7 @@ Do not use Tailwind's `dark:` variant. Tokens already switch with the theme.
 | Brand | `brand`, `brand-hover`, `brand-active`, `brand-fg` (button), `brand-ui`, `brand-ui-fg` (checked controls, progress), `brand-text` (links), `brand-soft`, `brand-soft-fg`, `ring` |
 | Status | `success`, `warning`, `danger`, `info`, each with `-soft` (background) and `-text`; `danger-solid`, `danger-solid-hover`, `on-danger` for the danger button |
 | Glass | `glass`, `glass-border` |
-| Category accents | `cat-pdf`, `cat-image`, `cat-video-audio`, `cat-text`, `cat-calculators`, `cat-converters`, `cat-generators`, `cat-developer`, `cat-web-seo`, `cat-color-design`, `cat-date-time` |
+| Category accents | `cat-pdf`, `cat-image`, `cat-video-audio`, `cat-text`, `cat-calculators`, `cat-converters`, `cat-generators`, `cat-developer`, `cat-web-seo`, `cat-color-design`, `cat-date-time`, `cat-device-tests` |
 
 ### Color rules
 

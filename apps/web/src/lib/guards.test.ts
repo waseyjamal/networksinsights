@@ -103,7 +103,7 @@ describe("design-system rules", () => {
 
   it("uses category accents (--cat-*) only for icon tints", () => {
     const selectors = selectorsAround(componentsCss, /var\(--cat-/);
-    expect(selectors.length).toBe(11);
+    expect(selectors.length).toBe(12);
     for (const selector of selectors) expect(selector).toMatch(/^\[data-cat="[a-z-]+"\]$/);
     const utilities = files.filter(
       (file) =>

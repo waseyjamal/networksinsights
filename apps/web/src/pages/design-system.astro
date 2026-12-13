@@ -50,7 +50,7 @@ import Base from "../layouts/Base.astro";
 import { tools } from "../lib/registry";
 import { toolCardItem } from "../lib/registry/cards";
 
-const wideTiles = new Set(["pdf", "converters", "developer", "color-design", "date-time"]);
+const wideTiles = new Set(["pdf", "converters", "developer", "color-design"]);
 
 const nav = [
   { href: "#colors", label: "Color" },
@@ -407,7 +407,7 @@ const themes = ["light", "dark"] as const;
         <div class="space-y-4">
           <h3 class="text-xl">Category bento grid</h3>
           <p class="max-w-2xl text-fg-muted">
-            Eleven categories, each with an accent that tints only its small icon chip. A category
+            Twelve categories, each with an accent that tints only its small icon chip. A category
             without tools says "Coming soon" and never shows a number.
           </p>
           <BentoGrid>
