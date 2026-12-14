@@ -67,6 +67,9 @@ export function PageCanvas({
 }: PageCanvasProps) {
   const pageRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: string; dx: number; dy: number } | null>(null);
+  // The stroke's points live in a ref, so a pointer that lifts before React re-renders still
+  // reports every point; the state copy only draws the line while it is drawn.
+  const strokeRef = useRef<PageCanvasPoint[] | null>(null);
   const [stroke, setStroke] = useState<PageCanvasPoint[] | null>(null);
 
   const at = (event: PointerEvent): PageCanvasPoint => {
@@ -82,16 +85,28 @@ export function PageCanvas({
     if (mode !== "draw") return;
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
-    setStroke([at(event)]);
+    strokeRef.current = [at(event)];
+    setStroke(strokeRef.current);
   };
   const pageMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (mode === "draw" && stroke) setStroke([...stroke, at(event)]);
+    const points = strokeRef.current;
+    if (mode !== "draw" || !points) return;
+    strokeRef.current = [...points, at(event)];
+    setStroke(strokeRef.current);
   };
-  const pageUp = () => {
-    if (mode !== "draw" || !stroke) return;
-    if (stroke.length > 0) onStroke?.(stroke);
+  const finish = (last: PageCanvasPoint | null) => {
+    const points = strokeRef.current;
+    strokeRef.current = null;
     setStroke(null);
+    if (mode !== "draw" || !points) return;
+    const end = points.at(-1);
+    const moved = last !== null && (end?.x !== last.x || end?.y !== last.y);
+    onStroke?.(moved && last ? [...points, last] : points);
   };
+  // Where the pointer lifts counts, even when no move reported it; a cancelled pointer's place
+  // is not known, so its stroke ends at its last move.
+  const pageUp = (event: PointerEvent<HTMLDivElement>) => finish(at(event));
+  const pageCancel = () => finish(null);
 
   const itemDown = (event: PointerEvent<HTMLButtonElement>, item: PageCanvasItem) => {
     if (mode === "draw") return;
@@ -151,7 +166,7 @@ export function PageCanvas({
         onPointerDown={pageDown}
         onPointerMove={pageMove}
         onPointerUp={pageUp}
-        onPointerCancel={pageUp}
+        onPointerCancel={pageCancel}
       >
         {src && <img className="ni-pagecanvas__image" src={src} alt="" draggable={false} />}
         {items.map((item) => (

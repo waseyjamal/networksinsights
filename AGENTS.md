@@ -92,6 +92,11 @@ Tools:
   by a dynamic `import()` in its `worker.ts` (ADR 0083). Its wasm is inline, so it is one hashed file;
   `pnpm check:budgets` fails if another page can reach it or the build holds it twice. `logic.ts` takes it as a
   `FrameDenoiser`, resamples to 48 kHz and removes its 960-sample delay. No other noise suppressor.
+- Object Remover runs MI-GAN's ONNX pipeline (Picsart AI Research, MIT, `migan_pipeline_v2.onnx` at 406830d0) with
+  ONNX Runtime Web from its `worker.ts` (ADR 0084). It is over 25 MiB, so it is served as two byte-exact parts, like
+  Whisper's decoder; the worker checks each part and the joined model. The model also redraws around the hole, so
+  `logic.ts` keeps its colours only inside the marks widened by 4 pixels: no other pixel may change. The shared
+  checks are `@networksinsights/tool-sdk/model-files`. No other inpainting model.
 - `/vendor/<name>/<version>/*` is cached for a year only when the folder holds unmodified files of the one
   package whose exact version it names (`versionedVendorPaths`, ADR 0061). Tesseract's folder is not.
 - A raised JavaScript budget goes in the manifest's `budget` field with a reason; never in the page.

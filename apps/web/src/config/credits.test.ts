@@ -12,7 +12,7 @@ import { MP3_WASM_URL } from "../../../../tools/video-audio/video-to-mp3/logic";
 import { credits, FREETYPE_NOTICE, LIBFLAC_NOTICE, RNNOISE_NOTICE, ZLIB_NOTICE } from "./credits";
 import { LAME_BASE, LAME_FILES, LAME_PACKAGE_VERSION, LAME_SOURCE } from "./lame";
 import { LIBHEIF_BASE, LIBHEIF_FILES, LIBHEIF_VERSION } from "./libheif";
-import { MODELS, modelBase, modelFilePath, WHISPER } from "./models";
+import { MIGAN, MODELS, modelBase, modelFilePath, SPLIT_MODELS } from "./models";
 import { ONNXRUNTIME_VERSION } from "./onnxruntime";
 import { PDFJS_BASE, PDFJS_VENDOR_FOLDERS, PDFJS_VERSION } from "./pdfjs";
 import { TESSERACT_BASE, TESSERACT_FILES, TESSERACT_VERSION } from "./tesseract";
@@ -152,7 +152,9 @@ describe("credits", () => {
       if (url.startsWith("/models/")) {
         const served = [
           ...Object.values(MODELS).map((entry) => `${modelBase(entry)}LICENSE.txt`),
-          ...WHISPER.files.map((entry) => modelFilePath(WHISPER.id, entry)),
+          ...SPLIT_MODELS.flatMap((model) =>
+            model.files.map((entry) => modelFilePath(model.id, entry)),
+          ),
         ];
         expect(served, url).toContain(url);
         continue;
@@ -217,5 +219,18 @@ describe("credits of the AI image tools (ADR 0066)", () => {
     expect(find("Real-ESRGAN")?.license).toBe("BSD-3-Clause");
     expect(find("Real-ESRGAN")?.notice).toContain("Copyright (c) 2021, Xintao Wang");
     expect(find("MODNet")?.license).toBe("Apache-2.0");
+  });
+
+  it("credits MI-GAN with its MIT notice and the licence file served beside it (ADR 0084)", () => {
+    const migan = credits.find((credit) => credit.name.startsWith("MI-GAN"));
+    expect(migan?.license).toBe("MIT");
+    expect(migan?.sourceUrls).toContain(MIGAN.source);
+    expect(migan?.notice).toContain("Copyright (c) 2024 Picsart AI Research (PAIR)");
+    expect(migan?.licenseFiles).toEqual([
+      modelFilePath(
+        MIGAN.id,
+        MIGAN.files.find((file) => file.name === "LICENSE.txt") ?? MIGAN.model,
+      ),
+    ]);
   });
 });

@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { APIRoute, GetStaticPaths } from "astro";
-import { MODELS, modelBase, modelFilePath, WHISPER } from "../../config/models";
+import { MODELS, modelBase, modelFilePath, SPLIT_MODELS } from "../../config/models";
 
 type Props = { file: string };
 
@@ -19,11 +19,13 @@ export const getStaticPaths = (() => [
       props: { file: resolve(folder(model.id), name) },
     })),
   ),
-  // A model served as several files, each under the start of its own hash (ADR 0068).
-  ...WHISPER.files.map((file) => ({
-    params: { path: modelFilePath(WHISPER.id, file).slice("/models/".length) },
-    props: { file: resolve(folder(WHISPER.id), file.name) },
-  })),
+  // A model served as several files, each under the start of its own hash (ADR 0068, ADR 0084).
+  ...SPLIT_MODELS.flatMap((model) =>
+    model.files.map((file) => ({
+      params: { path: modelFilePath(model.id, file).slice("/models/".length) },
+      props: { file: resolve(folder(model.id), file.name) },
+    })),
+  ),
 ]) satisfies GetStaticPaths;
 
 export const GET: APIRoute<Props> = ({ props }) =>
