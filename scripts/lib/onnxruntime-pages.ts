@@ -17,6 +17,7 @@ export const ONNXRUNTIME_WASM_PATH = "vendor/onnxruntime-web/1.30.0/ort-wasm-sim
 export const ONNXRUNTIME_PAGES = [
   "image-upscaler/index.html",
   "background-remover/index.html",
+  "object-remover/index.html",
   "speech-to-text/index.html",
   "subtitle-generator/index.html",
 ];

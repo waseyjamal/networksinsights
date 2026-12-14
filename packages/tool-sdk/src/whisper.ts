@@ -2,8 +2,12 @@
 // Subtitle Generator. The model files and their hashes, the joining of the decoder's two parts, the
 // sound turned into 16 kHz mono and cut into 30-second windows, Whisper's log-mel features, the
 // choice of the next token (with or without timestamps) and the tokens turned back into text.
-// Pure: it imports nothing and touches no DOM, network or Node API, so a tool's logic.ts may
-// re-export it. Each tool's worker.ts fetches the files and runs the engine.
+// Pure: it imports only the shared model-file checks and touches no DOM, network or Node API, so a
+// tool's logic.ts may re-export it. Each tool's worker.ts fetches the files and runs the engine.
+
+import type { ModelFile } from "./model-files";
+
+export { joinParts, type ModelFile, matches, splitPoints, toHex } from "./model-files";
 
 /** Whisper hears 16,000 samples a second, in windows of 30 seconds. */
 export const SAMPLE_RATE = 16_000;
@@ -33,12 +37,6 @@ export const MAX_TOKENS = 224;
 
 /** Whisper tiny's decoder: 4 layers of 6 heads of 64 values each, as the cache tensors are shaped. */
 export const DECODER_SHAPE = { heads: 6, headSize: 64 } as const;
-
-export interface ModelFile {
-  url: string;
-  sha256: string;
-  bytes: number;
-}
 
 /**
  * Whisper tiny from Xenova/whisper-tiny at 5332fcc3 (Apache-2.0), served from this site with the
@@ -88,38 +86,6 @@ export const ENGINE = {
   /** Both files together, as served. */
   bytes: 14_264_278,
 } as const;
-
-/** Lowercase hex of a digest. */
-export function toHex(bytes: ArrayBuffer): string {
-  return Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
-}
-
-/** True when a file has the stated size and SHA-256 (hex, any case). */
-export function matches(file: { sha256: string; bytes: number }, length: number, hex: string) {
-  return length === file.bytes && hex.toLowerCase() === file.sha256;
-}
-
-/** Where a file of `total` bytes is cut into `count` parts: the first parts take the extra byte. */
-export function splitPoints(total: number, count: number): number[] {
-  const points: number[] = [];
-  let at = 0;
-  for (let i = 0; i < count - 1; i++) {
-    at += Math.ceil((total - at) / (count - i));
-    points.push(at);
-  }
-  return points;
-}
-
-/** The parts, joined in order into one new buffer. */
-export function joinParts(parts: readonly Uint8Array[]): Uint8Array<ArrayBuffer> {
-  const out = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
-  let at = 0;
-  for (const part of parts) {
-    out.set(part, at);
-    at += part.length;
-  }
-  return out;
-}
 
 /** The channels averaged into one. */
 export function toMono(planes: readonly Float32Array[]): Float32Array {

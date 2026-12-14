@@ -5,13 +5,14 @@ import { describe, expect, it } from "vitest";
 import * as remover from "../../../../tools/image/background-remover/logic";
 import { readHeifInfo } from "../../../../tools/image/heic-to-jpg/logic";
 import * as upscaler from "../../../../tools/image/image-upscaler/logic";
+import * as objectRemover from "../../../../tools/image/object-remover/logic";
 import { ENGINE_BYTES, LANGUAGES } from "../../../../tools/image/ocr/logic";
 import * as speech from "../../../../tools/video-audio/speech-to-text/logic";
 import * as subtitles from "../../../../tools/video-audio/subtitle-generator/logic";
 import { IMMUTABLE, immutablePaths, versionedVendorPaths } from "./headers";
 import { LAME_BASE, LAME_FILES } from "./lame";
 import { LIBHEIF_BASE, LIBHEIF_FILES } from "./libheif";
-import { MODEL_PATHS, MODELS, modelBase, modelFilePath, WHISPER } from "./models";
+import { MIGAN, MODEL_PATHS, MODELS, modelBase, modelFilePath, WHISPER } from "./models";
 import { ONNXRUNTIME_BASE, ONNXRUNTIME_FILES } from "./onnxruntime";
 import { PDFJS_BASE } from "./pdfjs";
 import { TESSERACT_BASE, TESSERACT_FILES } from "./tesseract";
@@ -202,6 +203,42 @@ describe("the AI models (ADR 0066)", () => {
     expect(subtitles.MODEL).toBe(speech.MODEL);
     expect(subtitles.modelFiles()).toEqual(speech.modelFiles());
     expect(subtitles.modelBytes()).toBe(speech.modelBytes());
+  });
+
+  it("holds MI-GAN's parts with the size and SHA-256 stated, each under 25 MiB (ADR 0084)", () => {
+    for (const entry of MIGAN.files) {
+      const bytes = readFileSync(file(MIGAN.id, entry.name));
+      expect(createHash("sha256").update(bytes).digest("hex"), entry.name).toBe(entry.sha256);
+      expect(bytes.length, entry.name).toBe(entry.bytes);
+      expect(bytes.length, entry.name).toBeLessThan(25 * MiB);
+    }
+    expect(MIGAN.model.bytes).toBeGreaterThan(25 * MiB);
+    const joined = Buffer.concat(
+      MIGAN.files
+        .filter((entry) => entry.name.startsWith(`${MIGAN.model.name}.part`))
+        .map((entry) => readFileSync(file(MIGAN.id, entry.name))),
+    );
+    expect(createHash("sha256").update(joined).digest("hex")).toBe(MIGAN.model.sha256);
+    expect(joined.length).toBe(MIGAN.model.bytes);
+    expect(readFileSync(file(MIGAN.id, "LICENSE.txt"), "utf8")).toContain(
+      "Copyright (c) 2024 Picsart AI Research (PAIR)",
+    );
+  });
+
+  it("gives Object Remover MI-GAN's real paths, hashes and sizes", () => {
+    const parts = MIGAN.files
+      .filter((entry) => entry.name.startsWith(`${MIGAN.model.name}.part`))
+      .map((entry) => ({
+        url: modelFilePath(MIGAN.id, entry),
+        sha256: entry.sha256,
+        bytes: entry.bytes,
+      }));
+    expect(parts).toHaveLength(2);
+    expect(objectRemover.MODEL.parts).toEqual(parts);
+    expect(objectRemover.MODEL.model).toEqual({
+      sha256: MIGAN.model.sha256,
+      bytes: MIGAN.model.bytes,
+    });
   });
 });
 

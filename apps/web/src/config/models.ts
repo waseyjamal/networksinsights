@@ -96,6 +96,49 @@ export const WHISPER = {
   unknown
 >;
 
+/**
+ * MI-GAN for Object Remover (ADR 0084): Picsart AI Research's ONNX pipeline of MI-GAN, which takes
+ * the picture and the mask as 8-bit values and does its own cropping and scaling, unmodified, at a
+ * pinned revision. It is 28,079,181 bytes, over Cloudflare's 25 MiB limit for one file, so it is
+ * served as two byte-exact parts that the worker joins and checks against `model`. The parts are in
+ * the repository; the joined file is not.
+ */
+export const MIGAN = {
+  id: "migan",
+  license: "MIT",
+  source:
+    "https://huggingface.co/andraniksargsyan/migan/blob/406830d0fa60666da0071c342ad2fbc8f30c5c64/migan_pipeline_v2.onnx",
+  files: [
+    {
+      name: "migan_pipeline_v2.onnx.part1",
+      sha256: "fb23aee3b8ebff8c3167b26ee56483a139e572a88f0d274e919407af66cb9c65",
+      bytes: 14_039_591,
+    },
+    {
+      name: "migan_pipeline_v2.onnx.part2",
+      sha256: "06bb595c739c4102d031838bb85726486658c1e7072cba9bcef1ccdbf832ce7c",
+      bytes: 14_039_590,
+    },
+    {
+      name: "LICENSE.txt",
+      sha256: "13348eaaebc0b07b0faf3a92db04e0858737713a917d064b599c87cac05b571f",
+      bytes: 1_082,
+    },
+  ],
+  /** The model the two parts make, as published. */
+  model: {
+    name: "migan_pipeline_v2.onnx",
+    sha256: "6f1f3530a1a2324b19752018ce756088b07973cda8d7d890034ace5c8a48c40b",
+    bytes: 28_079_181,
+  },
+} as const satisfies { id: string; files: readonly ModelFile[]; model: ModelFile } & Record<
+  string,
+  unknown
+>;
+
+/** The models served as several files, each under the start of its own hash (ADR 0068, ADR 0084). */
+export const SPLIT_MODELS = [WHISPER, MIGAN] as const;
+
 /** Where one file of a split model is served: the model's id, then the start of the file's hash. */
 export const modelFilePath = (id: string, file: ModelFile) =>
   `/models/${id}/${file.sha256.slice(0, 16)}/${file.name}`;

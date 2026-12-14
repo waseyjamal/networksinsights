@@ -5,7 +5,7 @@
 
 import { LAME_BASE, LAME_SOURCE } from "./lame";
 import { LIBHEIF_BASE } from "./libheif";
-import { MODELS, modelBase, modelFilePath, WHISPER } from "./models";
+import { MIGAN, MODELS, modelBase, modelFilePath, WHISPER } from "./models";
 import { ONNXRUNTIME_BASE, ONNXRUNTIME_VERSION } from "./onnxruntime";
 import { PDFJS_BASE, publishedName } from "./pdfjs";
 import { TESSERACT_BASE } from "./tesseract";
@@ -347,5 +347,22 @@ export const credits: readonly Credit[] = [
     ],
     sourceUrls: ["https://huggingface.co/openai/whisper-tiny", WHISPER.source],
     notice: `Whisper, by OpenAI: Robust Speech Recognition via Large-Scale Weak Supervision, by Alec Radford, Jong Wook Kim, Tao Xu, Greg Brockman, Christine McLeavey and Ilya Sutskever. The whisper-tiny weights on Hugging Face and Xenova's ONNX export of them are released under the Apache License 2.0. ${APACHE_TERMS}`,
+  },
+  {
+    name: "MI-GAN (image inpainting model)",
+    version: "andraniksargsyan/migan 406830d, migan_pipeline_v2.onnx",
+    license: MIGAN.license,
+    url: "https://github.com/Picsart-AI-Research/MI-GAN",
+    usedFor:
+      "The model of Object Remover: MI-GAN by Picsart AI Research, in the ONNX pipeline its authors published on Hugging Face, unmodified; it is served in two parts that the browser joins back byte for byte (ADR 0084)",
+    licenseFiles: [
+      modelFilePath(
+        MIGAN.id,
+        MIGAN.files.find((file) => file.name === "LICENSE.txt") ?? MIGAN.model,
+      ),
+    ],
+    sourceUrls: ["https://github.com/Picsart-AI-Research/MI-GAN", MIGAN.source],
+    notice:
+      'MI-GAN: A Simple Baseline for Image Inpainting on Mobile Devices, by Andranik Sargsyan, Shant Navasardyan, Xingqian Xu and Humphrey Shi. MIT License. Copyright (c) 2024 Picsart AI Research (PAIR). Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.',
   },
 ];

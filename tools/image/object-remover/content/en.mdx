@@ -1,0 +1,37 @@
+Object Remover erases an unwanted object, person, logo or line of text from a photo: you paint over it and the MI-GAN model fills the spot from what surrounds it. It runs in your browser, so the photo never leaves your device. Every pixel you did not mark comes back exactly as it was, and you can remove several things one after another, with Undo for each step.
+
+## How to use
+
+1. Drop a JPG, PNG or WebP picture on the box, or click it to choose one.
+2. With Brush, pick a size and paint over the object, a little past its edges. With Box, drag from one corner of it to the other. You can also type a box in pixels and press Add box.
+3. Press Remove. The first time, the page downloads the model and its engine, then fills the marked area.
+4. Mark the next thing and press Remove again, or press Undo removal to go back one step.
+5. Choose PNG or JPG under Save as, then press Download.
+
+## Examples
+
+A 640 × 480 test picture of a smooth colour gradient with a dark 60 × 60 square on it: type a box of 64 × 64 pixels around the square under Or add a box and press Remove. The square is filled with the gradient that should be behind it, 1.5 levels out of 255 away from it on average and 7 at most, and every pixel more than 4 pixels outside the box is unchanged.
+
+A pattern is harder. With vertical stripes 4 pixels wide, or a checkerboard of 16-pixel squares, the filled area did not continue the pattern: it was 86 to 94 levels away from it on average. On a laptop with a dual-core Intel Core i3 from 2016, one removal took about 5 to 10 seconds whatever the size of the picture, and 16 seconds for a very large marked area.
+
+## Limits
+
+- The model works from what is around the marks. A large area, a face, or a detailed background such as text or a pattern can come out blurred or smudged. It cannot know what was really behind the object.
+- Files up to 20 MB. A picture with a side over 4,096 pixels is scaled down to that size before any work, and saved at it.
+- At least a tenth of the picture must stay unmarked.
+- The first removal downloads about 40 MB: the model in two parts, checked byte by byte, and the engine that runs it. Your browser keeps them afterwards.
+- The picture is saved without its EXIF data, such as the camera and the place it was taken.
+
+## FAQ
+
+### Does Object Remover upload my photo?
+
+No. The model runs in your browser, on your own processor, and the picture and your marks stay on your device. Only the model and its engine are downloaded, from this site, and they are the same files for every visitor.
+
+### Why is the removed area blurry or smudged?
+
+MI-GAN fills the marked area by continuing the textures and colours around it. That works well for sky, grass, sand, walls and other plain surfaces, and less well where the background is busy or where a large part of the picture is marked. Mark only a little past the object, remove large things in several smaller steps, and use Undo removal to try again with a different mark.
+
+### Does it change the rest of my picture?
+
+No. The model redraws a margin around the marked area, but the page keeps only what falls inside your marks, widened by 4 pixels to catch the edge of the object. Every other pixel is copied from your picture unchanged.
