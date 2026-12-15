@@ -1,0 +1,40 @@
+Microphone Test checks your microphone in the browser, showing its live level and waveform, the settings it reports, and a short clip you can play back. Use it before a video call, a podcast or a voice message, to find out whether the browser hears you at all, whether you sound too quiet or too loud, and which of your microphones it is using. The sound is measured on this page and never sent anywhere.
+
+## How to use
+
+1. Press **Start microphone**. Your browser asks whether this site may use the microphone: choose Allow.
+2. Speak normally. The waveform moves with your voice, the bar under it shows the level, and a line of advice says whether the level is clear, very quiet, cut off for being too loud, or silent.
+3. Read the facts below: the microphone's name, the level now and the loudest moment of the last three seconds in dBFS, and the sample rate and channels where your browser reports them.
+4. With more than one microphone, pick another from the **Microphone** list. Turn **Echo cancellation**, **Noise suppression** or **Automatic gain** off to hear how much each one changes your sound.
+5. Press **Record a test clip**, say a sentence, then **Stop recording**. Play it back on the page, and press **Save the clip** to keep it.
+
+## Examples
+
+- **Nobody can hear you on calls.** Start the test and speak: if the advice says nothing is heard while the bar stays empty, the microphone is muted, switched off or not the one chosen. Try each entry in the list.
+- **A headset sounds distant.** Record a clip with all three switches on, then another with them off. If the second sounds much fuller, the browser's noise suppression is cutting into your voice.
+- **A new USB microphone peaks.** If the advice says the sound was cut off at full scale while you talk at a normal distance, lower its input volume in your system's sound settings until the loudest moments stay below 0 dBFS.
+
+## Limits
+
+- A test clip lasts at most 30 seconds and is kept in the tab only until you record again or leave. It is WebM in Chrome, Edge and Firefox, and M4A in Safari.
+- Browsers differ in what they report: some leave out the sample rate, the channels or the delay, and some ignore a request to turn processing off. The facts show what the browser says, not a guess.
+- The advice is a rough guide for speech from the loudest moment of the last three seconds. It cannot judge background noise or how your voice sounds to others.
+- A microphone that another app holds, or that your system's privacy settings block, cannot be tested until it is free or allowed.
+
+## FAQ
+
+### Why does my browser block the microphone?
+
+Either you refused it for this site before, or your system does not let the browser use microphones. Use the microphone or lock icon at the left of the address bar to allow it. On Windows, look in Settings, Privacy and security, Microphone; on a Mac, System Settings, Privacy and Security, Microphone.
+
+### Is my voice recorded or uploaded?
+
+No. The sound is measured by your own browser on this page. A clip exists only after you press the record button, stays in the memory of this tab, and reaches your downloads only when you save it. Nothing is sent to a server.
+
+### What does dBFS mean?
+
+Decibels relative to full scale: 0 dBFS is the loudest sound the microphone can pass on, and every quieter level is negative. This page calls speech clear when its loudest moments reach minus 30 or more, and very quiet below that. A peak at 0 means the sound was clipped and will crackle.
+
+### Should I leave noise suppression and echo cancellation on?
+
+For calls on laptop speakers, usually yes: echo cancellation stops others hearing themselves, and noise suppression hides a fan or keyboard. For music, or a good microphone in a quiet room, turning them off often sounds more natural. Record a clip each way and compare.

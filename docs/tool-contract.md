@@ -78,7 +78,7 @@ export default defineTool({
 | `accepts`, `produces` | Optional. One to twelve file formats, named as a reader names them (`PDF`, `JPG`, `H.264`, `Plain text`), no repeats. They appear in the page's Quick facts only when present (ADR 0044). `pnpm new:tool` takes `--accepts` and `--produces`. |
 | `limits` | Optional `{ maxInputBytes, maxFiles, maxRunsPerDay }` for a future Pro tier. Absent means unlimited, which is what every tool ships with today. |
 | `budget` | Optional. Raises the JavaScript budget of a heavy tool: `maxInitialJsKb` (above 40, up to 250) and/or `maxOnDemandJsKb` (above 1,024, up to 8,192), and a `reason` of at least 20 characters. Never displayed on the page (ADR 0037). |
-| `security` | Optional, and only with an accepted ADR: `{ adr, crossOriginIsolated?, sources?, permissions? }`. Gives this page cross-origin isolation (COEP `require-corp`), extra https origins for `connect-src` (only a listed outside service, ADR 0082), `img-src`, `media-src`, `font-src` or `worker-src`, and/or the right to ask for `camera`, `microphone` or `display-capture` (ADR 0079). Never scripts or styles. See "Security overrides" below (ADR 0047). |
+| `security` | Optional, and only with an accepted ADR: `{ adr, crossOriginIsolated?, sources?, permissions? }`. Gives this page cross-origin isolation (COEP `require-corp`), extra https origins for `connect-src` (only a listed outside service, ADR 0082), `img-src`, `media-src`, `font-src` or `worker-src`, and/or the right to ask for `camera`, `microphone`, `display-capture` or `gamepad` (ADR 0079, ADR 0085). Never scripts or styles. See "Security overrides" below (ADR 0047). |
 | `added`, `updated` | Real ISO dates, `YYYY-MM-DD`. `updated` is never earlier than `added`. |
 
 `defineTool()` types the manifest and returns it unchanged. It does not validate: validation runs
@@ -287,7 +287,8 @@ The build fails if any of these fail. Each message names the folder and the exac
 - Every `logic.ts` is pure.
 - A `budget` field, when present, raises something, stays under the ceiling and gives a reason.
 - A `security` field, when present, widens only fetch directives, only with https origins, and
-  grants only `camera`, `microphone` or `display-capture`, only for our origin (ADR 0079). Its
+  grants only `camera`, `microphone`, `display-capture` or `gamepad`, only for our origin (ADR 0079,
+  ADR 0085). Its
   `connect-src` names only a listed outside service (`CONNECT_SERVICES`), and the page's privacy
   line then says what is sent and to whom (ADR 0082).
 
