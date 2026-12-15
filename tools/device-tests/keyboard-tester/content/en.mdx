@@ -1,0 +1,33 @@
+Keyboard Tester checks every key of your keyboard in your browser: each key on the drawing lights up while you hold it and stays marked once it works. Use it on a new or second-hand keyboard, after a spill, or when one key seems to miss presses. It also counts how many keys the keyboard reports at the same time, which matters for games and fast typing, and shows the exact key and code the browser receives.
+
+## How to use
+
+1. Press **Start test**, or click the test area. Its border turns to the brand colour while it is listening.
+2. Press each key once. A key is highlighted in the brand colour while it is held, and turns green once it has been tested. The count under the drawing says how many are done.
+3. To test how many keys work together, hold several at once, such as Shift with Q, W, E and R. **Most held at once** keeps the highest number.
+4. Read the last key's `key`, `code`, location and whether it is repeating, and open the event log to see every press and release.
+5. Turn off **Show the numpad** for a laptop or a compact keyboard. Press Tab to leave the test, and **Reset** to start again.
+
+## Examples
+
+On a laptop with no numpad, turn the numpad off and the goal becomes 87 keys. Press every one; a key that stays grey after several presses does not reach the computer, or is one of the keys the system keeps for itself.
+
+Holding Left Shift, Q, W, E and R together on a keyboard that reports only a few keys at a time can show **Most held at once: 3**, and the event log then has no "down" for the keys it dropped. A keyboard that reports every key (often sold as "n-key rollover") shows 5.
+
+## Limits
+
+The drawing is a full-size US keyboard, and keys are matched by their position, not their letter: on a French AZERTY keyboard, pressing A lights the key where Q sits on a US keyboard, and the `key` field shows "a". Keys the drawing does not have, such as media keys or the extra key of European keyboards, are listed under the drawing. Some keys never reach a web page, such as Fn, Windows + L or Ctrl + Alt + Delete, and on Windows the browser sees Print Screen only when it is released. The test cannot measure how hard a key must be pressed or how fast it bounces.
+
+## FAQ
+
+### Why does a key not light up?
+
+The key may be broken, but first check that the test area still has focus: its border is coloured and it says Listening. Some keys never reach a web page because the system or the browser uses them, such as Fn, Windows + L or Alt + Tab. If an ordinary letter or number key stays grey after several firm presses, the key or the keyboard has a fault.
+
+### What does most held at once tell me?
+
+It is the most keys the keyboard reported down at the same moment. Many cheaper keyboards can only report a few keys at once in some combinations, so a game that needs several keys pressed together can miss one. Keyboards sold as n-key rollover report every key. Hold the combination your game uses and compare the number with the keys you are holding.
+
+### What is the difference between key and code?
+
+The code names the physical key by its place on a US keyboard, such as KeyQ, whatever is printed on it. The key is the character or name that key gives with your keyboard layout and Shift state, such as q, Q, or a on an AZERTY keyboard.

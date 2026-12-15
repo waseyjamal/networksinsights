@@ -1,0 +1,32 @@
+JSON to TypeScript turns a JSON sample, such as an API response, into TypeScript interfaces or type aliases, in your browser. It is for front-end and Node developers who would rather not type out the shape of a large response by hand. It reads every item of every array, so a key that only some items have is marked optional, and a key whose values differ becomes a union such as `string | null`.
+
+## How to use
+
+1. Paste a JSON sample into the box. The more examples of each object it holds, the more accurate the types are.
+2. Give the root type a name, such as `ApiResponse`. Nested objects are named after their keys: `address` becomes `Address`, and the items of `orders` become `Order`.
+3. Choose interfaces or type aliases, and whether each one starts with `export`.
+4. The TypeScript updates as you type. Copy it, or download it as a `.ts` file. If the JSON has a mistake, the message under the box says what the browser found.
+
+## Examples
+
+The sample on the page has an `orders` array whose second order has a `coupon` and whose first does not. The result is `orders: Order[];` and an `Order` interface with `coupon?: string;`, the one optional key, plus an `Address` interface for `address`: 3 types in all.
+
+`{"a": [1, "x", null], "b": []}` gives `a: (string | number | null)[];` and `b: unknown[];`, because an empty array says nothing about its items. Two objects with the same keys and types, such as `billing` and `shipping` addresses, share one interface.
+
+## Limits
+
+The types describe only the sample: a key that is a number in every example is typed `number`, even if the API can send something else. Dates arrive as strings in JSON, so they are typed `string`. Samples up to 2,000,000 characters and 100 levels of nesting are read. Comments and trailing commas are not valid JSON and are refused, and the names of nested types are guessed from their keys, so rename them as you see fit.
+
+## FAQ
+
+### Should I use interface or type?
+
+For object shapes both work. Interfaces can be extended and merged, and many style guides prefer them for objects. Type aliases can also name unions and arrays. The root of a JSON array is always a type alias, such as `type Root = RootItem[]`.
+
+### Why is a key marked optional?
+
+A key is optional when at least one object of that kind in the sample does not have it. If every object should have the key, the sample is missing it somewhere, or the API leaves it out when it is empty. Paste a fuller sample to check.
+
+### Is my JSON uploaded?
+
+No. The conversion runs in this page, with the JSON reader built into your browser. Nothing you paste is sent anywhere, so it is safe to use with responses that hold private data.

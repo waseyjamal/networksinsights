@@ -1,0 +1,32 @@
+Chmod Calculator turns Linux file permissions into every form: tick boxes, an octal number such as 755, the `rwxr-xr-x` letters of `ls -l`, and a ready chmod command. It is for developers, server admins and students who need to set a mode on a file or folder and want to be sure what it allows before running the command. It also reads chmod's symbolic changes, such as `u+x`, and the special setuid, setgid and sticky bits.
+
+## How to use
+
+1. Tick read, write and execute for the owner, the group and others, or press one of the common modes such as 644 or 755.
+2. Or type a mode in the box: an octal number, the nine letters from `ls -l` (with or without the file type in front), or chmod's symbolic form such as `u=rwx,g=rx,o=rx`.
+3. A change such as `u+x` or `go-w` is applied to the mode the boxes held before it, the way chmod changes a file's current mode. The page shows which mode it started from.
+4. The table shows the mode in every form, with the command to run. Press Copy command, then paste it in your terminal and replace `file` with the path.
+
+## Examples
+
+`rwxr-xr-x` is 755: the owner can read, write and execute, and the group and others can read and execute. The commands are `chmod 755 file` and `chmod u=rwx,g=rx,o=rx file`.
+
+Starting from 644, typing `u+x` gives 744 (`rwxr--r--`), and `go-r` instead gives 600, the mode an SSH private key needs. Typing `drwxrwxrwt`, the mode of `/tmp`, gives 1777: everyone can write, but the sticky bit means only a file's owner can delete it. The page also warns that others can write.
+
+## Limits
+
+The tool works out modes; it does not change any file. `X` (execute only for folders and files that are already executable) depends on the file, so it is refused. A change with no `u`, `g`, `o` or `a` is applied to all three, while chmod itself also leaves out the bits your umask blocks. On a folder, GNU chmod keeps setuid and setgid unless you clear them by name (`g-s`) or with an extra leading zero (`00755`); the tool shows the result as chmod gives it for a file. Access control lists (ACLs) are not covered.
+
+## FAQ
+
+### What does 755 mean?
+
+Each digit is one class: owner, group, others. Read counts 4, write 2 and execute 1, and each digit is their sum. So 7 is read, write and execute, and 5 is read and execute. 755 is the usual mode for scripts, programs and folders.
+
+### What is the difference between 644 and 755?
+
+644 lets the owner read and write and everyone else only read. 755 adds execute for everyone. Use 644 for ordinary files such as web pages and pictures, and 755 for scripts and for folders, because a folder needs execute to be opened.
+
+### Why should I avoid 777?
+
+777 lets every user on the system change or replace the file. A web server or another account that is broken into can then rewrite it. Give write only to the owner, or to a group that needs it, instead.

@@ -1,0 +1,34 @@
+Cron Expression Explainer reads a five-field cron expression, says in plain English when it runs, and lists its next ten run times in the time zone you choose. It is for developers and admins writing a crontab line, a Kubernetes CronJob or a GitHub Actions schedule who want to be sure a job runs when they think before they deploy it. Every field is checked, and a mistake is named with the field it is in.
+
+## How to use
+
+1. Type or paste the expression, such as `30 9 * * 1-5`, or press one of the examples. Shortcuts such as `@daily` and `@weekly` work too.
+2. Read the sentence under the box, and the table that shows what each of the five fields matches: minute, hour, day of month, month and day of week.
+3. Choose the time zone of the machine that runs the job. Servers usually run in UTC, so that is the default, and your own zone is in the list.
+4. Check the next ten run times. If the expression has a mistake, the message under the box says which field is wrong and why.
+
+## Examples
+
+`30 9 * * 1-5` reads as "At 09:30, on Monday through Friday." On a Friday afternoon its next run is the coming Monday at 09:30, then Tuesday at 09:30.
+
+`0 9 1 * 1` reads as "At 09:00, on day 1 of the month or on Monday." Notice the word "or": when both day fields are set, standard cron runs on every Monday and also on the 1st, not only on a Monday that falls on the 1st. The page warns about this, because it surprises many people.
+
+`*/15 9-17 * * *` reads as "Every 15 minutes, between 09:00 and 17:59."
+
+## Limits
+
+It reads standard five-field cron, as Vixie cron, cronie, Kubernetes and GitHub Actions use. The six and seven field Quartz and Spring formats, with seconds or a year, and their `?`, `L`, `W` and `#` are refused with an explanation. A step must follow a range or `*`, so `5/15` is refused; write `5-59/15`. When clocks change for daylight saving, a time the clock skips is left out and a time it shows twice is listed once, but cron programs differ there, so a schedule in UTC avoids the question. Run times are looked for up to five years ahead.
+
+## FAQ
+
+### What does a slash mean in a cron field?
+
+The slash is a step. In the minute field, a star followed by `/5` means every fifth minute starting from 0: minutes 0, 5, 10 and so on up to 55. In the hour field, a star followed by `/6` means hours 0, 6, 12 and 18. A step can also follow a range, such as `9-17/2` for hours 9, 11, 13, 15 and 17.
+
+### Is Sunday 0 or 7 in cron?
+
+Both. Standard cron accepts 0 and 7 for Sunday in the day of week field, so either number runs a job on Sundays. Names work too: `SUN`, `MON` and so on, in any case, and `MON-FRI` for weekdays.
+
+### Which time zone does cron use?
+
+Cron uses the clock of the machine it runs on. Most servers and cloud services run in UTC. Kubernetes CronJobs use the time zone of the controller unless the job sets its own in `timeZone`. For a hosted scheduler, check which zone its settings name.
