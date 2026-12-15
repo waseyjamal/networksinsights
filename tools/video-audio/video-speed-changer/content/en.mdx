@@ -1,0 +1,35 @@
+Video Speed Changer speeds a video up or slows it down, from 0.25× to 4×, without re-encoding the picture and with voices kept at their natural pitch. It works in your browser, so the video never leaves your device. Use it for slow-motion clips, faster tutorials and time-lapse style recordings. Every frame is copied exactly as it is stored, only with new timing, so the picture loses nothing however many times you change it.
+
+## How to use
+
+1. Drop an MP4, MOV, WebM or MKV video on the box, or click it to choose one. The tool reads the file and shows its length, size and whether it has sound.
+2. Choose a speed. Below 1× is slow motion: 0.5× makes the video twice as long. Above 1× is faster: 2× makes it half as long. The new length is shown before you start.
+3. Choose what happens to the sound. Keeping the pitch is the default, so speech stays clear and natural. Changing the pitch with the speed sounds like a tape played fast or slow. You can also remove the sound.
+4. Press Change speed, then download the new video. It is the same kind of file as the original.
+
+## Examples
+
+- **A 10-minute screen recording at 1.5×.** The new file lasts 6:40. The voice talks faster but at its own pitch, so it still sounds like the same person, and the text on screen stays exactly as sharp as before.
+- **A 4-second clip of a jump at 0.25×.** The new file lasts 16 seconds. Filmed at 60 frames a second, it now plays at 15: each frame stays on screen four times as long.
+- **A 2× clip with the tape choice.** The sound plays twice as fast and an octave higher, the classic chipmunk effect.
+
+## Limits
+
+- The picture is not re-encoded, so frames are neither added nor blended: slow motion shows each original frame for longer, and a fast video keeps every frame, at a higher frame rate.
+- Keeping the sound needs a browser that can decode it and encode AAC or Opus. Chrome and Edge can; where a browser cannot, the page says so and the sound can only be removed.
+- Files up to 500 MB. Only the first video track and the first sound track are kept; subtitles and other tracks are left out. Surround sound becomes stereo.
+- Processing long videos takes time, since the sound is changed on your own device.
+
+## FAQ
+
+### Will the video lose quality?
+
+No, not the picture. Every frame is copied from the original file exactly as it is stored, with only its time changed, so a 4K video stays 4K and nothing is compressed again. The sound is decoded, changed in speed and encoded again at 160 kbit/s, a rate meant for clear speech and music.
+
+### Why do voices not sound like chipmunks?
+
+By default the tool stretches or squeezes the sound in time without changing its pitch, as video editors do. It cuts the sound into short overlapping pieces and joins them at the points where they match best. If you want the chipmunk effect, or the deep slow voice, choose the tape option.
+
+### Can I make smooth slow motion from a normal video?
+
+The tool shows the frames the camera recorded for longer; it does not invent new frames in between. Slow motion looks smooth when the video was filmed at a high frame rate, such as 120 or 240 frames a second on a phone, and looks steppy from 24 or 30.

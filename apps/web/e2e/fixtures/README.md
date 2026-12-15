@@ -11,8 +11,8 @@ real person and a speech model needs a real voice. They are dedicated to the pub
 | `rotated.heic` | The same pixels stored as 320 × 240, with an `irot` box that turns it 90° clockwise for display (EXIF orientation 6 when written), so it shows as 240 × 320 with blue at the top left | `heic-to-jpg.spec.ts`, `logic.test.ts` |
 | `ocr-english.png` | "The quick brown fox jumps / over the lazy dog." in Noto Sans, 28 px, black on white | `ocr.spec.ts` |
 | `ocr-hindi.png` | "भारत एक बड़ा देश है। / हिंदी भाषा सुंदर है।" in Noto Sans Devanagari, 28 px | `ocr.spec.ts` |
-| `clip-h264-aac.mp4` | 2 s, 320 × 240, 24 fps test pattern, H.264, with a 440 Hz stereo tone in AAC, 48 kHz | `video-to-audio.spec.ts`, `video-compressor.spec.ts`, `video-to-gif.spec.ts` |
-| `clip-vp9-opus.webm` | The same 2 s pattern and tone as VP9 and Opus in WebM | the same three specs |
+| `clip-h264-aac.mp4` | 2 s, 320 × 240, 24 fps test pattern, H.264, with a 440 Hz stereo tone in AAC, 48 kHz | `video-to-audio.spec.ts`, `video-compressor.spec.ts`, `video-to-gif.spec.ts`, `video-speed-changer.spec.ts`, `rotate-flip-video.spec.ts` |
+| `clip-vp9-opus.webm` | The same 2 s pattern and tone as VP9 and Opus in WebM | the same five specs |
 | `long-31s-h264-aac.mp4` | 31 s, 64 × 48, 4 fps test pattern, H.264, with a mono tone in AAC: one second longer than the 30 s GIF limit | `video-to-gif.spec.ts` |
 | `long-31s-vp9-opus.webm` | The same 31 s clip as VP9 and Opus | `video-to-gif.spec.ts` |
 | `target-h264-aac.mp4` | 8 s, 480 × 270, 24 fps test pattern at 1 Mbit/s, H.264, with a 330 Hz stereo tone in AAC: about 1 MB, so a 0.5 MB target can be tested | `video-compressor.spec.ts` |
