@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
-import { MESSAGES } from "../../../tools/device-tests/microphone-test/logic";
+import { MESSAGES, NO_SOUND } from "../../../tools/device-tests/microphone-test/logic";
 import manifest from "../../../tools/device-tests/microphone-test/tool.config";
 import { permissionsPolicy } from "../src/config/headers";
 import { failDevice, fakeCaptureLaunch, grantedPolicy } from "./device-capture";
@@ -47,6 +47,33 @@ function keepStreams() {
     opened.push(stream);
     return stream;
   };
+}
+
+/**
+ * Whether this browser runs sound on a page at all, asked directly: a fresh AudioContext that does
+ * not reach "running" within three seconds never will. Firefox on Linux without a sound output
+ * keeps it suspended for good (measured in Playwright's Linux image: resume() never settles, and
+ * even an oscillator reads 0), so the page there must say it cannot measure instead of "silent".
+ */
+const soundRuns = (page: Page) =>
+  page.evaluate(async () => {
+    const context = new AudioContext();
+    await Promise.race([
+      context.resume().catch(() => undefined),
+      new Promise((resolve) => setTimeout(resolve, 3000)),
+    ]);
+    const running = context.state === "running";
+    void context.close().catch(() => undefined);
+    return running;
+  });
+
+/** Makes the browser's sound never start, as Firefox does on a computer with no sound output. */
+function suspendSound() {
+  Object.defineProperty(BaseAudioContext.prototype, "state", {
+    configurable: true,
+    get: () => "suspended",
+  });
+  AudioContext.prototype.resume = () => new Promise<void>(() => undefined);
 }
 
 const trackStates = (page: Page) =>
@@ -97,21 +124,34 @@ test("hears the microphone, records a clip that plays back and saves, and stops 
 
   await page.getByRole("button", { name: "Start microphone" }).click();
   await expect(workspace(page)).toHaveAttribute("data-state", "live");
-  await expect(page.locator("#microphone-test-wave")).toBeVisible();
   await expect(stat(page, "microphone")).not.toHaveText("…");
-  // The fake microphone's sound reaches the page: the loudest moment is a level, not silence.
-  await expect(stat(page, "loudest")).toHaveText(/^-?\d+\.\d dBFS$/, { timeout: 10_000 });
-  await expect(page.locator("#microphone-test-guide")).not.toHaveAttribute("data-guide", "waiting");
-  await expect(page.locator("#microphone-test-guide")).not.toHaveAttribute("data-guide", "silent", {
-    timeout: 10_000,
-  });
-  // The waveform is drawn: the canvas holds pixels that are not transparent.
-  expect(
-    await page.locator("#microphone-test-wave").evaluate((canvas: HTMLCanvasElement) => {
-      const data = canvas.getContext("2d")?.getImageData(0, 0, canvas.width, canvas.height).data;
-      return data ? data.some((value, index) => index % 4 === 3 && value > 0) : false;
-    }),
-  ).toBe(true);
+  if (await soundRuns(page)) {
+    await expect(page.locator("#microphone-test-wave")).toBeVisible();
+    // The fake microphone's sound reaches the page: the loudest moment is a level, not silence.
+    await expect(stat(page, "loudest")).toHaveText(/^-?\d+\.\d dBFS$/, { timeout: 10_000 });
+    await expect(page.locator("#microphone-test-guide")).not.toHaveAttribute(
+      "data-guide",
+      "waiting",
+    );
+    await expect(page.locator("#microphone-test-guide")).not.toHaveAttribute(
+      "data-guide",
+      "silent",
+      { timeout: 10_000 },
+    );
+    // The waveform is drawn: the canvas holds pixels that are not transparent.
+    expect(
+      await page.locator("#microphone-test-wave").evaluate((canvas: HTMLCanvasElement) => {
+        const data = canvas.getContext("2d")?.getImageData(0, 0, canvas.width, canvas.height).data;
+        return data ? data.some((value, index) => index % 4 === 3 && value > 0) : false;
+      }),
+    ).toBe(true);
+  } else {
+    // No sound runs in this browser here: the page says so, and never calls it silence.
+    await expect(page.locator("#microphone-test-no-sound")).toContainText(NO_SOUND);
+    await expect(stat(page, "loudest")).toHaveText("Not measured");
+    await expect(page.locator("#microphone-test-wave")).toBeHidden();
+    await expect(page.locator("#microphone-test-guide")).toBeHidden();
+  }
   expect(await trackStates(page)).toEqual(["audio:live"]);
 
   await page.getByRole("button", { name: "Record a test clip" }).click();
@@ -175,6 +215,27 @@ test("asks again with echo cancellation off, and shows what the browser reports"
   await expect(workspace(page)).toHaveAttribute("data-state", "live");
   // The first stream was released before the second was opened.
   expect(await trackStates(page)).toEqual(["audio:ended", "audio:live"]);
+});
+
+test("says it cannot measure the level when the browser runs no sound, and still records", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "WebKit has no fake microphone");
+  await page.addInitScript(suspendSound);
+  await openTool(page, PATH);
+  await page.getByRole("button", { name: "Start microphone" }).click();
+  await expect(workspace(page)).toHaveAttribute("data-state", "live");
+  await expect(page.locator("#microphone-test-no-sound")).toContainText(NO_SOUND);
+  await expect(stat(page, "level")).toHaveText("Not measured");
+  await expect(stat(page, "loudest")).toHaveText("Not measured");
+  await expect(stat(page, "microphone")).not.toHaveText("…");
+  await expect(page.locator("#microphone-test-wave")).toBeHidden();
+  await expect(page.locator("#microphone-test-guide")).toBeHidden();
+  await page.getByRole("button", { name: "Record a test clip" }).click();
+  await page.waitForTimeout(1000);
+  await page.getByRole("button", { name: "Stop recording" }).click();
+  await expect(page.locator("#microphone-test-player")).toBeVisible();
 });
 
 for (const [name, problem] of [

@@ -19,6 +19,7 @@ Microphone Test checks your microphone in the browser, showing its live level an
 - A test clip lasts at most 30 seconds and is kept in the tab only until you record again or leave. It is WebM in Chrome, Edge and Firefox, and M4A in Safari.
 - Browsers differ in what they report: some leave out the sample rate, the channels or the delay, and some ignore a request to turn processing off. The facts show what the browser says, not a guess.
 - The advice is a rough guide for speech from the loudest moment of the last three seconds. It cannot judge background noise or how your voice sounds to others.
+- On a computer with no working sound output, some browsers do not run sound on a page at all. The page then says it cannot measure the level rather than calling it silence; the facts and the test clip still work.
 - A microphone that another app holds, or that your system's privacy settings block, cannot be tested until it is free or allowed.
 
 ## FAQ

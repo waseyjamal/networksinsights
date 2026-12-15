@@ -19,6 +19,7 @@ import {
   MESSAGES,
   meterPercent,
   microphoneName,
+  NO_SOUND,
   onOffText,
   type PeakSample,
   PROCESSING,
@@ -26,6 +27,7 @@ import {
   type Processing,
   problemOf,
   recorderFormat,
+  SOUND_START_MS,
   sampleRateText,
   waveColumns,
 } from "./logic";
@@ -95,6 +97,7 @@ export default function ToolUi() {
   const frame = useRef(0);
   const timer = useRef(0);
   const recordTimer = useRef(0);
+  const soundTimer = useRef(0);
   const colours = useRef<ReturnType<typeof palette> | null>(null);
   const clipUrl = useRef("");
   const [phase, setPhase] = useState<Phase>("idle");
@@ -109,6 +112,8 @@ export default function ToolUi() {
   const [clip, setClip] = useState<Clip | null>(null);
   const [cannotRecord, setCannotRecord] = useState(false);
   const [saved, setSaved] = useState("");
+  // Whether the browser runs sound on the page: null while it is starting.
+  const [measurable, setMeasurable] = useState<boolean | null>(null);
 
   const dropClip = useCallback(() => {
     if (clipUrl.current) URL.revokeObjectURL(clipUrl.current);
@@ -128,6 +133,7 @@ export default function ToolUi() {
     finishRecording();
     window.cancelAnimationFrame(frame.current);
     window.clearInterval(timer.current);
+    window.clearTimeout(soundTimer.current);
     for (const track of stream.current?.getTracks() ?? []) {
       track.onended = null;
       track.stop();
@@ -212,7 +218,15 @@ export default function ToolUi() {
   const listen = (opened: MediaStream) => {
     const audio = new AudioContext();
     context.current = audio;
-    void audio.resume().catch(() => undefined);
+    // A browser that cannot play sound (Firefox with no sound output) keeps the context suspended,
+    // and every sample then reads as silence: the page says it cannot measure instead.
+    const settle = () => {
+      if (context.current === audio) setMeasurable(audio.state === "running");
+    };
+    audio.onstatechange = settle;
+    if (audio.state === "running") setMeasurable(true);
+    void audio.resume().then(settle, () => undefined);
+    soundTimer.current = window.setTimeout(settle, SOUND_START_MS);
     const node = audio.createAnalyser();
     node.fftSize = 2048;
     audio.createMediaStreamSource(opened).connect(node);
@@ -242,6 +256,7 @@ export default function ToolUi() {
     setProblem(null);
     setFacts(null);
     setReading(QUIET);
+    setMeasurable(null);
     if (!navigator.mediaDevices?.getUserMedia) {
       fail("notSupported");
       return;
@@ -255,21 +270,25 @@ export default function ToolUi() {
       return;
     }
     const track = opened.getAudioTracks()[0];
-    // Asked first, so a refusal is reported as one even where the page could not measure sound.
-    if (!track || typeof AudioContext === "undefined") {
+    if (!track) {
       for (const one of opened.getTracks()) one.stop();
-      fail(track ? "notSupported" : "failed");
+      fail("failed");
       return;
     }
     stream.current = opened;
     track.onended = () => fail("ended");
     colours.current = palette();
-    let now: () => number;
-    try {
-      now = listen(opened);
-    } catch {
-      fail("failed");
-      return;
+    // Without Web Audio the microphone still works: its facts show and a clip still records.
+    let now: () => number = () => 0;
+    if (typeof AudioContext === "undefined") {
+      setMeasurable(false);
+    } else {
+      try {
+        now = listen(opened);
+      } catch {
+        fail("failed");
+        return;
+      }
     }
     // The list of microphones can take a second or more to arrive (Firefox); the test starts
     // without it, with the track's own name until then.
@@ -372,15 +391,24 @@ export default function ToolUi() {
     if (phase === "live") void start(microphoneId, next);
   };
 
+  // The browser does not run sound here: no level, no waveform, no advice about silence.
+  const unmeasured = measurable === false;
+  // Until the browser says sound runs, a quiet reading could just mean it has not started.
+  const levelText = (level: number) =>
+    unmeasured ? "Not measured" : measurable ? decibelText(decibels(level)) : "…";
   const live = phase === "live";
   const guide = guideFor(reading.loudest);
   const stats = facts
     ? [
-        { id: "level", label: "Level now", value: decibelText(decibels(reading.now)) },
+        {
+          id: "level",
+          label: "Level now",
+          value: levelText(reading.now),
+        },
         {
           id: "loudest",
           label: "Loudest, last 3 seconds",
-          value: decibelText(decibels(reading.loudest)),
+          value: levelText(reading.loudest),
         },
         ...(facts.sampleRate
           ? [{ id: "sample-rate", label: "Sample rate", value: facts.sampleRate }]
@@ -490,13 +518,20 @@ export default function ToolUi() {
         id="microphone-test-wave"
         role="img"
         aria-label="The waveform of the sound your microphone hears, with its level as a bar below"
-        hidden={!live}
+        hidden={!live || unmeasured}
         className="h-40 w-full rounded-md border border-border bg-surface-sunken"
       />
+
+      {live && unmeasured && (
+        <Alert tone="warning" title="The level cannot be measured" id="microphone-test-no-sound">
+          {NO_SOUND}
+        </Alert>
+      )}
 
       {live && facts && (
         <>
           <p
+            hidden={measurable !== true}
             id="microphone-test-guide"
             data-guide={reading.ready ? guide : "waiting"}
             className={`text-sm ${

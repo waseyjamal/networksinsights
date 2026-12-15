@@ -51,6 +51,17 @@ export function problemOf(name: string): Problem {
   }
 }
 
+/**
+ * How long the page waits for the browser to start running sound (its AudioContext) before it
+ * says the level cannot be measured. Measured on Linux without a sound output: Firefox keeps the
+ * context suspended for good, and even a plain oscillator then reads as silence.
+ */
+export const SOUND_START_MS = 2000;
+
+/** Said instead of "nothing heard" when the browser does not run sound on the page at all. */
+export const NO_SOUND =
+  "Your browser is not running sound on this page, so the level and the waveform cannot be measured. This happens when the computer has no working sound output, such as speakers or headphones, or when the browser holds sound back. The microphone is on, and a test clip still records.";
+
 /** The constraints for getUserMedia: a microphone (any, or the one chosen), with the processing asked for. */
 export function constraintsFor(input: Input, deviceId: string) {
   return {
