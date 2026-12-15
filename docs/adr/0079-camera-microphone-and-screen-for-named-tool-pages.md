@@ -4,6 +4,8 @@ Status: Accepted
 Date: 2026-12-12
 Amends: [ADR 0047](0047-content-security-policy.md) (the per-tool override gains `permissions`), [ADR 0048](0048-security-headers.md) (the Permissions-Policy is no longer the same on every page)
 
+Amended by [ADR 0085](0085-microphone-test-and-gamepad-tester.md): Microphone Test is granted `microphone` and Gamepad Tester `gamepad`, which becomes one of the features a tool page may be granted.
+
 ## Context
 
 ADR 0048 sends one `Permissions-Policy` on every response, and it denies `camera`, `microphone` and `display-capture`: no page, and no script that could ever reach a page, may ask for them. It says that allowing one takes an ADR.

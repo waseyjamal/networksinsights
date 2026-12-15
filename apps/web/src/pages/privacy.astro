@@ -15,22 +15,36 @@ const description = analytics
   ? "What NetworksInsights does with your data: no accounts, no cookies, visit statistics without personal data, and one theme setting kept on your device."
   : "What NetworksInsights does with your data today: no accounts, no cookies, no analytics, and one theme preference stored on your device.";
 
-// The tools that may ask for the camera, the microphone or the screen, read from the same
-// manifests that give their pages their own Permissions-Policy (ADR 0079). No other page may ask.
-const deviceNames = {
-  camera: "your camera",
-  "display-capture": "your screen",
-  microphone: "your microphone",
-};
-const listed = (items: readonly string[]) =>
-  items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+// The tools that may ask for the camera, the microphone, the screen or a game controller, read
+// from the same manifests that give their pages their own Permissions-Policy (ADR 0079, ADR 0085).
+// No other page may ask. The heading and how the visitor is asked follow from the devices granted.
+const devices = {
+  camera: { noun: "camera", prompted: true },
+  microphone: { noun: "microphone", prompted: true },
+  "display-capture": { noun: "screen", prompted: true },
+  gamepad: { noun: "game controller", prompted: false },
+} as const;
+const listed = (items: readonly string[], last = "and") =>
+  items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} ${last} ${items.at(-1)}`;
 const deviceTools = tools
   .filter((tool) => (tool.manifest.security?.permissions?.length ?? 0) > 0)
   .map((tool) => ({
     name: tool.manifest.name,
     href: tool.href,
-    devices: listed((tool.manifest.security?.permissions ?? []).map((name) => deviceNames[name])),
+    devices: listed(
+      (tool.manifest.security?.permissions ?? []).map((name) => `your ${devices[name].noun}`),
+    ),
   }));
+const granted = (Object.keys(devices) as (keyof typeof devices)[]).filter((name) =>
+  tools.some((tool) => tool.manifest.security?.permissions?.includes(name)),
+);
+const grantedNouns = (prompted: boolean) =>
+  granted.filter((name) => devices[name].prompted === prompted).map((name) => devices[name].noun);
+const deviceHeading = listed(granted.map((name) => devices[name].noun)).replace(/^./, (first) =>
+  first.toUpperCase(),
+);
+const prompted = grantedNouns(true);
+const unprompted = grantedNouns(false);
 
 // The tools that send something to an outside service, what they send and to whom, from the same
 // manifests that decide their pages' connect-src and privacy line (ADR 0082).
@@ -157,7 +171,7 @@ const breadcrumbs = [{ label: "Home", href: "/" }, { label: "Privacy" }];
 
     {deviceTools.length > 0 && (
       <>
-        <h2>Camera, microphone and screen</h2>
+        <h2>{deviceHeading}</h2>
         <p>
           Only these tools can ask to use them. On every other page, the site tells your browser to
           refuse them:
@@ -169,10 +183,21 @@ const breadcrumbs = [{ label: "Home", href: "/" }, { label: "Privacy" }];
             </li>
           ))}
         </ul>
+        {prompted.length > 0 && (
+          <p>
+            Before a page uses your {listed(prompted, "or")}, your browser asks you first, and it
+            shows while one is in use.
+          </p>
+        )}
+        {unprompted.length > 0 && (
+          <p>
+            Your browser does not ask before a page reads a {listed(unprompted, "or")}: the page
+            sees one only after you press a button on it while the page is open.
+          </p>
+        )}
         <p>
-          Your browser asks you first, and shows while one is in use. What they see and hear stays
-          on your device: nothing is sent to us, and a snapshot or a recording exists only when you
-          save it.
+          What these tools see, hear and read stays on your device: nothing is sent to us, and a
+          snapshot or a recording exists only when you save it.
         </p>
       </>
     )}

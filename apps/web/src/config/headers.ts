@@ -65,10 +65,10 @@ export const platformDependentFeatures: readonly string[] = ["bluetooth"];
 
 /**
  * Permissions-Policy: every powerful feature is denied, except four that tools will use on our
- * own origin and that still ask nothing more of the visitor than a click. Camera, microphone and
- * screen capture stay denied site-wide (ADR 0048): a tool page that needs one names it in its
- * manifest's `security.permissions`, with an accepted ADR, and only that page's own header rule
- * allows it for our origin (ADR 0079). Every other page keeps this policy exactly.
+ * own origin and that still ask nothing more of the visitor than a click. Camera, microphone,
+ * screen capture and the gamepad stay denied site-wide (ADR 0048): a tool page that needs one names
+ * it in its manifest's `security.permissions`, with an accepted ADR, and only that page's own header
+ * rule allows it for our origin (ADR 0079, ADR 0085). Every other page keeps this policy exactly.
  * Only names Chromium recognizes are listed: an unknown one prints a console warning. That is why
  * web-share is not written out: its default allowlist is already our own origin ("self"), and
  * Chromium builds without the Web Share API reject the name. attribution-reporting is left out

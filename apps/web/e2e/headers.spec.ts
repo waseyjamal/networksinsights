@@ -99,9 +99,22 @@ const isEmbeddable = (path: string) =>
   );
 
 test.describe("security headers on every response", () => {
-  test("exactly two pages may ask for the camera, the microphone or the screen", () => {
+  test("exactly four pages may ask for a device, each only its own (ADR 0079, ADR 0085)", () => {
     const granting = everyPath.filter((path) => grantedOn(path).length > 0);
-    expect(granting.sort()).toEqual(["/screen-recorder/", "/webcam-test/"]);
+    expect(granting.sort()).toEqual([
+      "/gamepad-tester/",
+      "/microphone-test/",
+      "/screen-recorder/",
+      "/webcam-test/",
+    ]);
+    expect(granting.map((path) => [path, [...grantedOn(path)].sort()])).toEqual(
+      expect.arrayContaining([
+        ["/gamepad-tester/", ["gamepad"]],
+        ["/microphone-test/", ["microphone"]],
+        ["/screen-recorder/", ["display-capture", "microphone"]],
+        ["/webcam-test/", ["camera"]],
+      ]),
+    );
   });
 
   test("exactly the two DNS tools may reach anything more, and only their two services", () => {

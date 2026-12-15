@@ -106,10 +106,11 @@ Tools:
   `safe-rendering` gate fails on them (ADR 0050).
 - A tool that needs more than the site-wide security headers sets `security` in its manifest,
   naming an ADR the owner accepted (ADR 0047). Never widen the site-wide policy for one tool.
-  The camera, the microphone and screen capture stay denied site-wide; a tool page gets one only
-  through `security.permissions`, which gives that page alone its own `Permissions-Policy` with the
-  feature allowed for our origin (ADR 0079: Webcam Test has `camera`, Screen Recorder has
-  `display-capture` and `microphone`). `check:production` checks each such page's live header.
+  The camera, the microphone, screen capture and the gamepad stay denied site-wide; a tool page gets
+  one only through `security.permissions`, which gives that page alone its own `Permissions-Policy`
+  with the feature allowed for our origin (ADR 0079: Webcam Test has `camera`, Screen Recorder has
+  `display-capture` and `microphone`; ADR 0085: Microphone Test has `microphone`, Gamepad Tester has
+  `gamepad`, which no browser prompt guards). `check:production` checks each such page's live header.
   An override's `connect-src` may name only a listed outside service (`CONNECT_SERVICES` in
   `packages/tool-sdk/src/services.ts`, ADR 0082: Cloudflare DNS and Google Public DNS, for DNS Lookup
   and SPF DKIM DMARC Checker). The privacy line, the badge, the Quick facts and the privacy page then

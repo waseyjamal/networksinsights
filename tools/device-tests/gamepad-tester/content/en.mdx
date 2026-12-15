@@ -1,0 +1,40 @@
+Gamepad Tester shows every button, trigger and stick of your game controller responding live in the browser, measures stick drift, and tries its rumble. Use it when a character walks on its own, a button seems dead, or a trigger never reaches full, to find out whether the controller or the game is at fault. It reads only the controller's buttons, sticks and name, and sends nothing.
+
+## How to use
+
+1. Connect the controller by USB or Bluetooth, open this page, and press any button on it. Browsers show a controller to a page only after a press.
+2. Press every button and move both sticks. A button lights up while held and turns green once it has worked; each trigger fills as you squeeze it, with its travel in percent.
+3. Watch each stick's dot inside its circle, with its X and Y values and its distance from the centre. Pick a size under **Dead zone to draw** to see what a game would ignore.
+4. Let go of both sticks and press **Measure stick drift**. After three seconds the page says, for each stick, how far it wandered on its own.
+5. If the browser can reach the motors, press **Test rumble** for a one-second buzz. With several controllers, choose one in the **Controller** list.
+
+## Examples
+
+- **A character creeps forward with nothing touching the stick.** The drift test reports the left stick reaching 9% from the centre. A game with a dead zone below that registers the movement; one set to at least 9% ignores it.
+- **A trigger that seems to stop short.** Squeeze it slowly: if the reading stops at 85%, the trigger never reports a full press, which a racing game feels as never reaching full throttle.
+- **A secondhand controller.** Press each button once and check that all of them turn green. Open **Every button and axis** to see the press counts, which also catch a button that registers two presses for one.
+
+## Limits
+
+- Controllers the browser does not map to the standard layout are shown as a numbered list of buttons and axes instead of a drawing, and the drift test needs the standard layout.
+- Rumble works only where the browser exposes the controller's motors, mainly Chrome and Edge. Elsewhere the button is not shown.
+- Some browsers read a controller only over certain connections or drivers, so a pad that works in a game may not appear here.
+- The update rate is how often the browser received new data while the controller moved, not the rate the controller sends on its own.
+
+## FAQ
+
+### Why does my controller not show up?
+
+Press a button on it after the page has loaded: browsers hide controllers from a page until then, to stop sites from silently reading connected hardware. If it still does not appear, reconnect it, try another cable or port, or try another browser.
+
+### What is stick drift?
+
+A stick drifts when it reports movement while nobody touches it, usually because its sensors have worn or gathered dirt. Games hide small amounts with a dead zone, a circle around the centre whose readings count as centred. Drift beyond that zone moves your character on its own.
+
+### Is any information about my controller sent anywhere?
+
+No. The page reads the controller in your own browser and keeps nothing after you leave. Every other page of this site tells the browser not to let it read game controllers at all, so only this one can.
+
+### Why are the buttons named for two kinds of controller?
+
+Browsers report most controllers in one standard layout, where button 0 is the bottom face button whether it is printed A or a cross. The page shows both common names so the drawing matches what is printed on your pad.
