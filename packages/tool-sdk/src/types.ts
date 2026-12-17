@@ -2,6 +2,7 @@
 // Zod's type for the input schema, so the types can be read from any runtime (ADR 0031).
 
 import type { ZodType } from "zod";
+import type { ToolKeeps } from "./keeps";
 
 /** Where a tool's logic runs (ADR 0012). The privacy statement is derived from it (ADR 0034). */
 export type ToolRuntime = "client" | "worker" | "server";
@@ -96,6 +97,11 @@ export interface ToolManifest<TInput extends ZodType = ZodType> {
   budget?: ToolBudget;
   /** Absent means the site-wide security headers (ADR 0047). */
   security?: ToolSecurity;
+  /**
+   * What the tool keeps in the visitor's browser between visits, under its own key only (ADR
+   * 0086). Absent means it keeps nothing, which is true of almost every tool.
+   */
+  keeps?: ToolKeeps;
   /** The date the tool went live. */
   added: IsoDate;
   /** The date it last changed. Never earlier than `added`. */

@@ -1,0 +1,42 @@
+Wheel Spinner picks one entry at random from a wheel of names or choices you type, fairly, and lets you weight entries, remove winners and share the wheel by link. Teachers use it to call on students, streamers and shops to draw a giveaway winner, and friends to settle where to eat. The winner comes from your browser's cryptographic random generator before the wheel moves, so the spin shows the result rather than deciding it.
+
+## How to use
+
+1. Type or paste the entries in the box, one per line. Six example names are there to start; replace them with your own. The wheel redraws as you type.
+2. To make an entry more likely, add ×2, x2 or \*2 after it: "Asha ×3" gets three times the chance of an entry with no weight.
+3. Press Spin the wheel. It turns for about five seconds and stops under the pointer at the top, and the winner appears below it in large letters.
+4. Press the button that offers to remove the winner, such as Remove Chen from the wheel, to take it off for the next draw, or tick Remove each winner from the wheel to do it every time.
+5. Shuffle mixes the order, Sort A to Z puts it in order, and Copy link to this wheel gives a link that opens the same entries for anyone.
+
+## Examples
+
+A class draw with six names, where Chen volunteered twice:
+
+```text
+Asha
+Ben
+Chen ×2
+Dara
+Elif
+Farid
+```
+
+The weights add up to 7, so Chen's slice is two sevenths of the wheel, about 103 degrees, and each other name gets one seventh, about 51 degrees. Over many spins Chen wins about 29 times in 100 and each of the others about 14. With Remove each winner ticked, six spins draw every name exactly once in a random order, which is a fair way to set the order of presentations.
+
+## Limits
+
+A wheel takes up to 500 entries of up to 80 characters each, and weights from 1 to 100. Beyond 100 entries the slices would be too thin to read, so the wheel shows coloured stripes and the winner is picked from the full list just as fairly. A share link holds the entries in the part of the address after the # sign; very long wheels do not fit, and the page says so. Nothing is saved: reloading the page without a link starts again with the example.
+
+## FAQ
+
+### Is the wheel really random and fair?
+
+Yes. Before the wheel moves, the tool draws a number from the cryptographic generator in your browser, the source that encryption relies on, and throws away the rare values that would favour the first entries. The chance of each entry is exactly its weight divided by the total. The animation is then drawn to stop on that winner.
+
+### Does a shared link send my entries to a server?
+
+No. The entries sit after the # sign in the link, and browsers never send that part of an address to any server, including ours. Whoever opens the link sees the wheel because their own browser reads the entries from the address.
+
+### Can I spin without the animation?
+
+Yes. If your device is set to reduce motion, the tool skips the spin and shows the winner at once. The pick is made in exactly the same way either way.

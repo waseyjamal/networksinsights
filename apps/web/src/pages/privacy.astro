@@ -1,5 +1,5 @@
 ---
-import { outsideServices } from "@networksinsights/tool-sdk";
+import { deviceStoreKey, outsideServices } from "@networksinsights/tool-sdk";
 import Breadcrumbs from "../components/ui/Breadcrumbs.astro";
 import PageHeader from "../components/ui/PageHeader.astro";
 import { analyticsSettings, EVENTS, MAX_ERRORS_PER_PAGE } from "../config/analytics";
@@ -11,9 +11,27 @@ import { tools } from "../lib/registry";
 // carry the tracker, so a build without analytics cannot claim them and one with them cannot
 // hide them (ADR 0051).
 const analytics = analyticsSettings();
+// The tools that keep something in the browser between visits, what and under which key, from the
+// same manifests whose Quick facts say it and whose code the device-storage gate checks (ADR 0086).
+const keepingTools = tools.flatMap((tool) =>
+  tool.manifest.keeps
+    ? [
+        {
+          name: tool.manifest.name,
+          href: tool.href,
+          what: tool.manifest.keeps.what,
+          key: deviceStoreKey(tool.manifest.id),
+        },
+      ]
+    : [],
+);
+const keptOnDevice =
+  keepingTools.length > 0
+    ? "your theme setting and what you choose to keep in a few tools, stored only on your device"
+    : "one theme setting kept on your device";
 const description = analytics
-  ? "What NetworksInsights does with your data: no accounts, no cookies, visit statistics without personal data, and one theme setting kept on your device."
-  : "What NetworksInsights does with your data today: no accounts, no cookies, no analytics, and one theme preference stored on your device.";
+  ? `What NetworksInsights does with your data: no accounts, no cookies, visit statistics without personal data, and ${keptOnDevice}.`
+  : `What NetworksInsights does with your data today: no accounts, no cookies, no analytics, and ${keptOnDevice}.`;
 
 // The tools that may ask for the camera, the microphone, the screen or a game controller, read
 // from the same manifests that give their pages their own Permissions-Policy (ADR 0079, ADR 0085).
@@ -94,10 +112,28 @@ const breadcrumbs = [{ label: "Home", href: "/" }, { label: "Privacy" }];
 
     <h2>Cookies and local storage</h2>
     <p>
-      The site sets no cookies. It stores one item in your browser's local storage, under the key
-      <code>ni-theme</code>: your choice of light, dark or system theme, if you make one. It stays
-      on your device, and the site does not read it for any other purpose.
+      The site sets no cookies. It stores one item of its own in your browser's local storage, under
+      the key <code>ni-theme</code>: your choice of light, dark or system theme, if you make one. It
+      stays on your device, and the site does not read it for any other purpose.
     </p>
+    {keepingTools.length > 0 && (
+      <Fragment>
+        <p>
+          A few tools keep what you give them in your browser too, so it is still there next time.
+          Each one keeps it under its own key, only on this device: it is never sent anywhere, and
+          no other page reads it. The tool deletes it when you ask, and so does clearing your
+          browser's data for this site.
+        </p>
+        <ul>
+          {keepingTools.map((tool) => (
+            <li>
+              <a href={tool.href}>{tool.name}</a> keeps {tool.what}, under the key{" "}
+              <code>{tool.key}</code>.
+            </li>
+          ))}
+        </ul>
+      </Fragment>
+    )}
     <p>
       So that tools keep working without a connection, the site's service worker keeps a copy of the
       site's own pages you open, and of the code they need, in your browser's cache: up to the last

@@ -9,6 +9,7 @@
     "./worker": "./src/worker.ts",
     "./whisper": "./src/whisper.ts",
     "./dns": "./src/dns.ts",
+    "./keeps": "./src/keeps.ts",
     "./model-files": "./src/model-files.ts"
   },
   "scripts": {

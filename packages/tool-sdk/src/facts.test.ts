@@ -52,6 +52,14 @@ describe("quick facts", () => {
     ).not.toContain("sent");
   });
 
+  it("says what a tool keeps on the device, right after Files uploaded (ADR 0086)", () => {
+    const keeps = { what: "your notes" };
+    const ids = quickFacts({ ...base, keeps }).map((fact) => fact.id);
+    expect(ids.slice(2, 6)).toEqual(["runs", "uploaded", "kept", "limits"]);
+    expect(facts({ keeps }).kept).toBe("Your notes, in this browser only, until you delete them");
+    expect(Object.keys(facts())).not.toContain("kept");
+  });
+
   it("says there is no fixed limit unless the manifest sets one", () => {
     expect(facts().limits).toBe(NO_FIXED_LIMIT);
     expect(facts({ limits: {} }).limits).toBe("No fixed limit");
