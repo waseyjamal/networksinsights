@@ -100,7 +100,9 @@ test("saves and opens .txt files", async ({ page }) => {
     page.waitForEvent("download"),
     page.getByRole("button", { name: "Save as .txt" }).click(),
   ]);
-  expect(download.suggestedFilename()).toBe("Plan A B.txt");
+  // The tool names it "Plan A B.txt"; WebKit on Linux turns the spaces of a download name into
+  // underscores.
+  expect(download.suggestedFilename()).toMatch(/^Plan[ _]A[ _]B\.txt$/);
   const path = await download.path();
   expect(await readFile(path, "utf8")).toBe("Plan: A/B?\nship on Friday");
 
