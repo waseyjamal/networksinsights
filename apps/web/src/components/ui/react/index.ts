@@ -1,5 +1,9 @@
 // React entry point of the design system. Styles come from src/styles/components.css.
 
+export {
+  type DeviceStore,
+  openDeviceStore,
+} from "../../../lib/runtime/device-store";
 // The one DNS-over-HTTPS fetch, to a listed service only (ADR 0082).
 export { type AskOptions, askDns } from "../../../lib/runtime/dns-fetch";
 // Helpers every tool uses to give back a file and to render visitor text safely (ADR 0050).

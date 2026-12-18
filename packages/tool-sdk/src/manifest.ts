@@ -13,6 +13,7 @@ import {
   INITIAL_JS_CEILING_KB,
   ON_DEMAND_JS_CEILING_KB,
 } from "./budget";
+import { KEEPS_WHAT } from "./keeps";
 import { toolSecuritySchema } from "./security";
 import type { ToolManifest } from "./types";
 
@@ -113,6 +114,16 @@ export const toolBudgetSchema = z
     "budget must raise maxInitialJsKb or maxOnDemandJsKb, otherwise remove it",
   );
 
+/** What a tool keeps on the visitor's device (ADR 0086). */
+export const toolKeepsSchema = z.strictObject({
+  what: z
+    .string()
+    .regex(
+      KEEPS_WHAT,
+      'keeps.what must name what is kept as the privacy page will say it: "your notes", lowercase, 3 to 40 letters after "your"',
+    ),
+});
+
 /**
  * The manifest schema. `input` is checked for being a Zod schema, not for its shape: what a tool
  * accepts is the tool's business.
@@ -152,6 +163,7 @@ export const toolManifestSchema = z.strictObject({
   limits: toolLimitsSchema.optional(),
   budget: toolBudgetSchema.optional(),
   security: toolSecuritySchema.optional(),
+  keeps: toolKeepsSchema.optional(),
   added: isoDate("added"),
   updated: isoDate("updated"),
 });

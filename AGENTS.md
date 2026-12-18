@@ -104,6 +104,10 @@ Tools:
   (`{value}`, `setText`), and a visitor's URL becomes a link only through `safeUrl`. Never
   `innerHTML`, `dangerouslySetInnerHTML`, `eval` or any other HTML or code sink: the
   `safe-rendering` gate fails on them (ADR 0050).
+- A tool keeps nothing between visits unless its manifest declares `keeps: { what: "your …" }`; it then
+  keeps it only with `openDeviceStore("<tool-id>")` from `@ui`, under `ni-tool-<tool-id>`, and the
+  privacy page and its Quick facts say so, derived (ADR 0086). Tool code never names `localStorage`,
+  `sessionStorage`, `indexedDB` or cookies: the `device-storage` gate fails on them.
 - A tool that needs more than the site-wide security headers sets `security` in its manifest,
   naming an ADR the owner accepted (ADR 0047). Never widen the site-wide policy for one tool.
   The camera, the microphone, screen capture and the gamepad stay denied site-wide; a tool page gets
