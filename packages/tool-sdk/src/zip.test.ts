@@ -9,6 +9,10 @@ import {
   type ZipRecord,
 } from "./zip";
 
+// Web APIs every runtime has; the SDK compiles against plain ES, so they are declared here.
+declare const TextEncoder: new () => { encode(text: string): Uint8Array };
+declare const TextDecoder: new () => { decode(bytes: Uint8Array): string };
+
 interface Entry {
   name: string;
   data?: string;
