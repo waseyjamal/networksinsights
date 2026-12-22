@@ -78,7 +78,7 @@ describe("parseXml", () => {
     expect(parseXml(wide, { maxDepth: 10, maxNodes: 20 }).ok).toBe(false);
   });
 
-  it("reads a large document quickly", () => {
+  it("reads a large document quickly", { tags: ["slow"] }, () => {
     const big = `<w:body xmlns:w="${W}">${`<w:p><w:r><w:t>Some words &amp; more.</w:t></w:r></w:p>`.repeat(50_000)}</w:body>`;
     const started = performance.now();
     expect(childElements(root(big)).length).toBe(50_000);
