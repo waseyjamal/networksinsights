@@ -3,6 +3,7 @@
 // licences (ADR 0057): never remove an entry while the library is used, and never present the code
 // as ours.
 
+import { FONT_PACKAGES, fontBase } from "./fonts";
 import { LAME_BASE, LAME_SOURCE } from "./lame";
 import { LIBHEIF_BASE } from "./libheif";
 import { MIGAN, MODELS, modelBase, modelFilePath, WHISPER } from "./models";
@@ -364,5 +365,77 @@ export const credits: readonly Credit[] = [
     sourceUrls: ["https://github.com/Picsart-AI-Research/MI-GAN", MIGAN.source],
     notice:
       'MI-GAN: A Simple Baseline for Image Inpainting on Mobile Devices, by Andranik Sargsyan, Shant Navasardyan, Xingqian Xu and Humphrey Shi. MIT License. Copyright (c) 2024 Picsart AI Research (PAIR). Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.',
+  },
+  {
+    name: "@pdf-lib/fontkit (fontkit, with the Brotli decoder it bundles)",
+    version: "1.1.1",
+    license: "MIT AND Apache-2.0",
+    url: "https://github.com/Hopding/fontkit",
+    usedFor:
+      "Reading the Noto fonts in Word to PDF and shaping text with them, so that Hindi letters join as they should, as part of pdf-lib (ADR 0087)",
+    sourceUrls: ["https://github.com/Hopding/fontkit", "https://github.com/foliojs/fontkit"],
+    notice: `fontkit is by Devon Govett; @pdf-lib/fontkit is Andrew Dillon's build of it for pdf-lib. Both are published under the MIT License. ${MIT_TERMS} The build bundles: the Brotli decoder, Copyright 2013 Google Inc., under the Apache License 2.0 (${APACHE_TERMS}); base64-arraybuffer, Copyright (c) 2012 Niklas von Hertzen, under the MIT License; and code from Node.js, Copyright Joyent, Inc. and other Node contributors, under the MIT License.`,
+  },
+  {
+    name: "regenerator-runtime",
+    version: "0.14.1",
+    license: "MIT",
+    url: "https://github.com/facebook/regenerator/tree/main/packages/runtime",
+    usedFor:
+      "Running the part of @pdf-lib/fontkit that shapes Hindi text in Word to PDF, which expects it to be loaded (ADR 0087)",
+    notice: `Copyright (c) 2014-present, Facebook, Inc. ${MIT_TERMS}`,
+  },
+  {
+    name: "Noto Sans (@expo-google-fonts/noto-sans)",
+    version: "0.4.2",
+    license: "OFL-1.1",
+    url: "https://github.com/notofonts/latin-greek-cyrillic",
+    usedFor: `The font Word to PDF embeds for Latin, Greek and Cyrillic text in a sans-serif typeface, served unmodified from ${fontBase(FONT_PACKAGES[0])} (ADR 0087)`,
+    licenseFiles: [`${fontBase(FONT_PACKAGES[0])}OFL.txt`],
+    sourceUrls: [
+      "https://github.com/notofonts/latin-greek-cyrillic",
+      "https://github.com/expo/google-fonts",
+    ],
+    notice:
+      "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic). This Font Software is licensed under the SIL Open Font License, Version 1.1. The font files are Google Fonts' builds, as published in @expo-google-fonts/noto-sans, and are served unmodified.",
+  },
+  {
+    name: "Noto Serif (@expo-google-fonts/noto-serif)",
+    version: "0.4.2",
+    license: "OFL-1.1",
+    url: "https://github.com/notofonts/latin-greek-cyrillic",
+    usedFor: `The font Word to PDF embeds for Latin, Greek and Cyrillic text in a serif typeface, served unmodified from ${fontBase(FONT_PACKAGES[1])} (ADR 0087)`,
+    licenseFiles: [`${fontBase(FONT_PACKAGES[1])}OFL.txt`],
+    sourceUrls: [
+      "https://github.com/notofonts/latin-greek-cyrillic",
+      "https://github.com/expo/google-fonts",
+    ],
+    notice:
+      "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic). This Font Software is licensed under the SIL Open Font License, Version 1.1. The font files are Google Fonts' builds, as published in @expo-google-fonts/noto-serif, and are served unmodified.",
+  },
+  {
+    name: "Noto Sans Mono (@expo-google-fonts/noto-sans-mono)",
+    version: "0.4.2",
+    license: "OFL-1.1",
+    url: "https://github.com/notofonts/latin-greek-cyrillic",
+    usedFor: `The font Word to PDF embeds for text in a monospace typeface, served unmodified from ${fontBase(FONT_PACKAGES[2])} (ADR 0087)`,
+    licenseFiles: [`${fontBase(FONT_PACKAGES[2])}OFL.txt`],
+    sourceUrls: [
+      "https://github.com/notofonts/latin-greek-cyrillic",
+      "https://github.com/expo/google-fonts",
+    ],
+    notice:
+      "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic). This Font Software is licensed under the SIL Open Font License, Version 1.1. The font files are Google Fonts' builds, as published in @expo-google-fonts/noto-sans-mono, and are served unmodified.",
+  },
+  {
+    name: "Noto Sans Devanagari (@expo-google-fonts/noto-sans-devanagari)",
+    version: "0.4.2",
+    license: "OFL-1.1",
+    url: "https://github.com/notofonts/devanagari",
+    usedFor: `The font Word to PDF embeds for Hindi, Marathi and other Devanagari text, served unmodified from ${fontBase(FONT_PACKAGES[3])} (ADR 0087)`,
+    licenseFiles: [`${fontBase(FONT_PACKAGES[3])}OFL.txt`],
+    sourceUrls: ["https://github.com/notofonts/devanagari", "https://github.com/expo/google-fonts"],
+    notice:
+      "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/devanagari). This Font Software is licensed under the SIL Open Font License, Version 1.1. The font files are Google Fonts' builds, as published in @expo-google-fonts/noto-sans-devanagari, and are served unmodified.",
   },
 ];
