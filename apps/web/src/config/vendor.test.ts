@@ -9,6 +9,7 @@ import * as objectRemover from "../../../../tools/image/object-remover/logic";
 import { ENGINE_BYTES, LANGUAGES } from "../../../../tools/image/ocr/logic";
 import * as speech from "../../../../tools/video-audio/speech-to-text/logic";
 import * as subtitles from "../../../../tools/video-audio/subtitle-generator/logic";
+import { FONT_PACKAGES, fontBase } from "./fonts";
 import { IMMUTABLE, immutablePaths, versionedVendorPaths } from "./headers";
 import { LAME_BASE, LAME_FILES } from "./lame";
 import { LIBHEIF_BASE, LIBHEIF_FILES } from "./libheif";
@@ -29,6 +30,20 @@ describe("vendored files", () => {
   it("copies libheif's files from libheif-js, each under 25 MiB", () => {
     for (const from of Object.keys(LIBHEIF_FILES)) {
       expect(statSync(installed("libheif-js", from)).size).toBeLessThan(25 * MiB);
+    }
+  });
+
+  it("copies each Noto font of Word to PDF from its package, with the OFL beside it (ADR 0087)", () => {
+    for (const font of FONT_PACKAGES) {
+      for (const from of Object.keys(font.files)) {
+        const size = statSync(installed(font.name, from)).size;
+        expect(size, `${font.name}/${from}`).toBeGreaterThan(1000);
+        expect(size, `${font.name}/${from}`).toBeLessThan(25 * MiB);
+      }
+      expect(Object.values(font.files)).toContain("OFL.txt");
+      expect(readFileSync(installed(font.name, "LICENSE_FONT"), "utf8")).toContain(
+        "SIL OPEN FONT LICENSE Version 1.1",
+      );
     }
   });
 
@@ -96,6 +111,7 @@ describe("cache headers of vendored files (ADR 0061)", () => {
       `${LIBHEIF_BASE}*`,
       `${LAME_BASE}*`,
       `${ONNXRUNTIME_BASE}*`,
+      ...FONT_PACKAGES.map((font) => `${fontBase(font)}*`),
     ]);
     for (const path of versionedVendorPaths) expect(immutablePaths).toContain(path);
     expect(versionedVendorPaths[0]).toBe(`/vendor/pdfjs/${installedVersion("pdfjs-dist")}/*`);
@@ -106,6 +122,11 @@ describe("cache headers of vendored files (ADR 0061)", () => {
     expect(versionedVendorPaths[3]).toBe(
       `/vendor/onnxruntime-web/${installedVersion("onnxruntime-web")}/*`,
     );
+    for (const font of FONT_PACKAGES) {
+      expect(fontBase(font)).toBe(
+        `/vendor/${font.name.slice(1).replace("/", "-")}/${installedVersion(font.name)}/`,
+      );
+    }
   });
 
   it("keeps Tesseract and every path without a version out of the long cache", () => {

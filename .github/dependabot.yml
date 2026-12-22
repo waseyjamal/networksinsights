@@ -32,7 +32,12 @@ updates:
     # still fails on any advisory in them.
     ignore:
       - dependency-name: "@embedpdf/pdfium"
+      - dependency-name: "@expo-google-fonts/noto-sans"
+      - dependency-name: "@expo-google-fonts/noto-sans-devanagari"
+      - dependency-name: "@expo-google-fonts/noto-sans-mono"
+      - dependency-name: "@expo-google-fonts/noto-serif"
       - dependency-name: "@mediabunny/flac-encoder"
+      - dependency-name: "@pdf-lib/fontkit"
       - dependency-name: "@shiguredo/rnnoise-wasm"
       - dependency-name: "@tesseract.js-data/eng"
       - dependency-name: "@tesseract.js-data/hin"
@@ -45,6 +50,7 @@ updates:
       - dependency-name: "onnxruntime-web"
       - dependency-name: "pdf-lib"
       - dependency-name: "pdfjs-dist"
+      - dependency-name: "regenerator-runtime"
       - dependency-name: "sql-formatter"
       - dependency-name: "tesseract.js"
       - dependency-name: "tesseract.js-core"

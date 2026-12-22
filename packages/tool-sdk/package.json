@@ -10,7 +10,9 @@
     "./whisper": "./src/whisper.ts",
     "./dns": "./src/dns.ts",
     "./keeps": "./src/keeps.ts",
-    "./model-files": "./src/model-files.ts"
+    "./model-files": "./src/model-files.ts",
+    "./zip": "./src/zip.ts",
+    "./xml": "./src/xml.ts"
   },
   "scripts": {
     "check": "tsc --noEmit"

@@ -7,9 +7,11 @@ import {
   TESSERACT_ASSETS,
 } from "../../../../tools/image/ocr/logic";
 import { PDFJS_ASSETS } from "../../../../tools/pdf/pdf-to-jpg/logic";
+import { FONT_FILES } from "../../../../tools/pdf/word-to-pdf/logic";
 import { MP3_WASM_URL as AUDIO_MP3_WASM } from "../../../../tools/video-audio/audio-to-mp3/logic";
 import { MP3_WASM_URL } from "../../../../tools/video-audio/video-to-mp3/logic";
 import { credits, FREETYPE_NOTICE, LIBFLAC_NOTICE, RNNOISE_NOTICE, ZLIB_NOTICE } from "./credits";
+import { FONT_PACKAGES, FONT_URLS, fontBase } from "./fonts";
 import { LAME_BASE, LAME_FILES, LAME_PACKAGE_VERSION, LAME_SOURCE } from "./lame";
 import { LIBHEIF_BASE, LIBHEIF_FILES, LIBHEIF_VERSION } from "./libheif";
 import { MIGAN, MODELS, modelBase, modelFilePath, SPLIT_MODELS } from "./models";
@@ -49,6 +51,23 @@ describe("credits", () => {
     expect(credits.find((credit) => credit.name.startsWith("xml-formatter"))?.version).toBe(
       toolsPackage.dependencies["xml-formatter"],
     );
+  });
+
+  it("credits fontkit, regenerator-runtime and every Noto font at the versions installed (ADR 0087)", () => {
+    const credit = (name: string) => credits.find((entry) => entry.name.includes(name));
+    expect(credit("@pdf-lib/fontkit")?.version).toBe(toolsPackage.dependencies["@pdf-lib/fontkit"]);
+    expect(credit("regenerator-runtime")?.version).toBe(
+      toolsPackage.dependencies["regenerator-runtime"],
+    );
+    for (const font of FONT_PACKAGES) {
+      expect(font.version, font.name).toBe(toolsPackage.dependencies[font.name]);
+      expect(credit(font.name)?.version, font.name).toBe(font.version);
+      expect(credit(font.name)?.licenseFiles, font.name).toEqual([`${fontBase(font)}OFL.txt`]);
+    }
+  });
+
+  it("serves every font Word to PDF Converter loads, from the folder of its package (ADR 0087)", () => {
+    for (const url of Object.values(FONT_FILES)) expect(FONT_URLS, url).toContain(url);
   });
 
   it("credits exifr and imagetracerjs at the versions installed (ADR 0069)", () => {
@@ -140,6 +159,10 @@ describe("credits", () => {
     const files = credits.flatMap((credit) => credit.licenseFiles ?? []);
     expect(files.length).toBeGreaterThan(0);
     for (const url of files) {
+      if (url.startsWith("/vendor/expo-google-fonts-")) {
+        expect(FONT_URLS, url).toContain(url);
+        continue;
+      }
       if (url.startsWith(LIBHEIF_BASE)) {
         const name = url.slice(LIBHEIF_BASE.length);
         expect(Object.values(LIBHEIF_FILES) as string[], url).toContain(name);

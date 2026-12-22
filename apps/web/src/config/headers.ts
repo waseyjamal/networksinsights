@@ -6,6 +6,7 @@
 // one place and forgotten in another. Nothing else may write a response header.
 
 import { UMAMI_HOST } from "./analytics";
+import { FONT_PACKAGES, fontBase } from "./fonts";
 import { LAME_BASE } from "./lame";
 import { LIBHEIF_BASE } from "./libheif";
 import { MODEL_PATHS } from "./models";
@@ -170,6 +171,7 @@ export const versionedVendorPaths = [
   `${LIBHEIF_BASE}*`,
   `${LAME_BASE}*`,
   `${ONNXRUNTIME_BASE}*`,
+  ...FONT_PACKAGES.map((font) => `${fontBase(font)}*`),
 ] as const;
 
 /**
