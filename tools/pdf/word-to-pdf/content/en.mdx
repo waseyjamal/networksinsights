@@ -1,0 +1,30 @@
+Word to PDF Converter turns a .docx file into a PDF in your browser, keeping its headings, lists, tables, pictures, headers, footers and page numbers. It suits anyone who must send a letter, a CV, an invoice or an assignment as a PDF but has no Word on the device, or would rather not upload a private document to a website. Hindi and other Devanagari text is drawn with its joined letters and vowel signs in the right place.
+
+## How to use
+
+1. Drop one .docx file on the box, or click the box to choose it. Its name and size show under it.
+2. Press Convert to PDF. A bar shows each step: reading the document, loading the fonts, laying out the pages and drawing them.
+3. Read the line under the bar: how many pages the PDF has, and its name and size. If some parts could not be shown, a note lists them.
+4. Press Download PDF to save it, named after the Word file.
+
+## Examples
+
+A one-page CV with a bold name in Cambria, a bulleted list of skills and a two-column table of dates gives a one-page A4 or Letter PDF, the size the document sets, with the name in Noto Serif Bold, real bullets and the table borders of its style. A report whose footer reads Page 1 of 3 gets the right number on every page. A paragraph in Hindi such as नमस्ते दुनिया keeps its conjuncts and vowel signs joined.
+
+## Limits
+
+One .docx at a time, up to 50 MB and 1,000 pages. Old .doc files and password-protected documents are refused: save them as .docx in Word, LibreOffice or Google Docs first. Fonts are replaced by Noto Sans, Noto Serif or Noto Sans Mono, so lines and pages can break in other places than in Word. Only Latin, Greek, Cyrillic and Devanagari text can be drawn; other scripts show as empty boxes and are named in a note. Text boxes, shapes, charts and equations are left out, pictures that float beside text are placed in the line, and a table row taller than a page is cut.
+
+## FAQ
+
+### Is my Word document uploaded to make the PDF?
+
+No. A background worker in this browser tab unpacks the file, reads it and draws the PDF with the pdf-lib library. Only the fonts are fetched from this site, and they are the same for every visitor, so nothing about the document leaves the device.
+
+### Why does my PDF use a different font from Word?
+
+The fonts in Word, such as Calibri and Times New Roman, cannot be sent to your browser. Each one is replaced by the Noto font closest in style: plain fonts by Noto Sans, fonts with serifs by Noto Serif and typewriter fonts by Noto Sans Mono.
+
+### Can I copy Hindi text from the PDF?
+
+The PDF stores every Hindi word twice: once as the joined shapes you see, and once as the letters in typed order, the standard way PDF files carry such text. Readers that use the typed letters copy the words correctly. Others may copy a vowel sign before its consonant.

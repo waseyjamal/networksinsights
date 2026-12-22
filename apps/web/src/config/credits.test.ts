@@ -7,6 +7,7 @@ import {
   TESSERACT_ASSETS,
 } from "../../../../tools/image/ocr/logic";
 import { PDFJS_ASSETS } from "../../../../tools/pdf/pdf-to-jpg/logic";
+import { FONT_FILES } from "../../../../tools/pdf/word-to-pdf/logic";
 import { MP3_WASM_URL as AUDIO_MP3_WASM } from "../../../../tools/video-audio/audio-to-mp3/logic";
 import { MP3_WASM_URL } from "../../../../tools/video-audio/video-to-mp3/logic";
 import { credits, FREETYPE_NOTICE, LIBFLAC_NOTICE, RNNOISE_NOTICE, ZLIB_NOTICE } from "./credits";
@@ -63,6 +64,10 @@ describe("credits", () => {
       expect(credit(font.name)?.version, font.name).toBe(font.version);
       expect(credit(font.name)?.licenseFiles, font.name).toEqual([`${fontBase(font)}OFL.txt`]);
     }
+  });
+
+  it("serves every font Word to PDF Converter loads, from the folder of its package (ADR 0087)", () => {
+    for (const url of Object.values(FONT_FILES)) expect(FONT_URLS, url).toContain(url);
   });
 
   it("credits exifr and imagetracerjs at the versions installed (ADR 0069)", () => {

@@ -1,0 +1,31 @@
+PDF to Word turns a PDF into a .docx file you can edit in Microsoft Word, LibreOffice or Google Docs, keeping its paragraphs, headings, bold and italic text and pictures. It suits anyone who has a report, a letter or a form only as a PDF and needs to change the words without retyping them. The PDF is read in this browser tab and never uploaded, which matters for contracts, payslips and anything private.
+
+## How to use
+
+1. Drop one PDF on the box, or click the box to choose it. Its name, number of pages and size show under it.
+2. Under Pages, keep All pages, or pick Only the pages I choose and type them, for example 2, 5-7, or 9- for page 9 to the end.
+3. Keep the page option ticked to start every PDF page on a new page in Word, or untick it to let the text flow on as one document.
+4. Press Convert to Word. A bar shows each page as it is read, then the counts of paragraphs, headings and pictures and the start of the document appear.
+5. Press Download Word file to save the .docx, named after the PDF.
+
+## Examples
+
+A one-page letter with a large bold title, three paragraphs of body text and a logo becomes a Word file whose title is a Heading 1, whose paragraphs wrap freely instead of breaking at the old line ends, and whose logo sits above the paragraph it stood over. A word split across two lines with a hyphen, such as exam- and ple, is joined back into example. A two-column article is read down the left column first, then the right, as a person reads it.
+
+## Limits
+
+One PDF at a time, up to 50 MB and 500 pages in one go. A PDF stores where each letter sits, not paragraphs, so the paragraphs, headings and columns are rebuilt from the positions and come out close to the original, not identical. Tables become lines with tabs between the cells, not Word tables. Text in a picture, as in a scanned page, stays a picture: the tool says so and points to OCR. Fonts the computer opening the file lacks are replaced by similar ones. Password-protected and damaged PDFs are refused with a message.
+
+## FAQ
+
+### Is my PDF uploaded to a server to convert it?
+
+No. A background worker in this browser tab reads the file with the PDF.js library served by this site, builds the Word file there and hands it to you. Nothing about the document leaves your device.
+
+### Why does my scanned PDF come out as pictures?
+
+A scanner or a phone camera makes pictures of pages, not letters, so there is no text to carry over. The Word file then holds each page as a picture. Read the pages with the OCR tool on this site first to get text you can edit.
+
+### Why do some lines or spaces look different from the PDF?
+
+Word lays out the text again with its own line breaks, and the fonts on your computer may be a little wider or narrower than the ones in the PDF. Headings, paragraphs, bold and italic text stay, but exact positions on the page can shift.
