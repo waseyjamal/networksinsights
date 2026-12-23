@@ -71,13 +71,16 @@ Tools:
   `logic.ts` and refuse encrypted, ZIP64 and oversized archives before unpacking anything.
 - Formatter libraries (`yaml` 2.9.1, `xml-formatter` 3.7.0, `sql-formatter` 15.9.0) load only from a
   tool's `worker.ts`; `logic.ts` takes the library as a parameter and imports nothing (ADR 0062).
-  Compress PDF uses `@embedpdf/pdfium` 2.15.1 only from `worker.ts`; its wasm is the hashed file Vite
-  emits. FreeType inside it is used under the FTL, never the GPLv2, with its notice in `credits.ts`.
-- Word to PDF Converter embeds fonts only through `@pdf-lib/fontkit` 1.1.1, with `regenerator-runtime` 0.14.1 imported
-  first, only from its `worker.ts` (ADR 0087). Its fonts are the four `@expo-google-fonts` Noto packages 0.4.2, served
+  Compress PDF, Unlock PDF and Extract Images from PDF use `@embedpdf/pdfium` 2.15.1 only from `worker.ts` (ADR 0090); its
+  wasm is the hashed file Vite emits. FreeType inside it is used under the FTL, never the GPLv2, with its notice in `credits.ts`.
+- Word to PDF Converter and Excel to PDF Converter embed fonts only through `@pdf-lib/fontkit` 1.1.1, with `regenerator-runtime` 0.14.1 imported
+  first, only from their `worker.ts` (ADR 0087, ADR 0090). Their fonts are the four `@expo-google-fonts` Noto packages 0.4.2, served
   unmodified from `/vendor/expo-google-fonts-<family>/<version>/` (`apps/web/src/config/fonts.ts`) and padded by
-  `alignGlyphs` before pdf-lib subsets them. Office files are read with `@networksinsights/tool-sdk/zip` (index checks
-  before unpacking) and `@networksinsights/tool-sdk/xml` (a DOCTYPE is always refused).
+  `alignGlyphs` (`@networksinsights/tool-sdk/pdf-fonts`) before pdf-lib subsets them. Office files are read with
+  `@networksinsights/tool-sdk/office` (index checks before unpacking) and `/xml` (a DOCTYPE is always refused).
+- Tools share document code through the SDK, never by copying it or importing another tool's folder (ADR 0090): `/pdf-table`
+  (tables in a PDF), `/xlsx` and `/number-format` (reading workbooks), `/xlsx-write` (writing them), `/diff` (matching two
+  lists). They are pure; a library is handed in by the tool's `worker.ts`.
 - AI models run with `onnxruntime-web` 1.30.0 (MIT), plain wasm backend on one thread, only from a tool's
   `worker.ts`, importing `onnxruntime-web/wasm` (ADR 0066). Its wasm is served unmodified from
   `/vendor/onnxruntime-web/<version>/`; `pnpm check:budgets` fails if any other page can load it. Each model is

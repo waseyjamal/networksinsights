@@ -141,7 +141,7 @@ export const credits: readonly Credit[] = [
     license: "MIT",
     url: "https://github.com/101arrowz/fflate",
     usedFor:
-      "Reading and writing ZIP files in ZIP create and extract, and packing the Excel files of PDF Table to Excel",
+      "Reading and writing ZIP files in ZIP create and extract and Extract Images from PDF, and reading and packing the Excel and Word files of the tools that convert or compare them",
     notice: `Copyright (c) 2026 Arjun Barrett. ${MIT_TERMS}`,
   },
   {
@@ -266,7 +266,7 @@ export const credits: readonly Credit[] = [
     license: "MIT",
     url: "https://github.com/embedpdf/embed-pdf-viewer",
     usedFor:
-      "Running PDFium in Compress PDF: the WebAssembly build of PDFium and the JavaScript that loads it",
+      "Running PDFium in Compress PDF, Unlock PDF and Extract Images from PDF: the WebAssembly build of PDFium and the JavaScript that loads it",
     notice: `Copyright (c) 2024 CloudPDF, Ji Chang. ${MIT_TERMS}`,
   },
   {
@@ -275,7 +275,7 @@ export const credits: readonly Credit[] = [
     license: "BSD-3-Clause AND Apache-2.0",
     url: "https://pdfium.googlesource.com/pdfium/",
     usedFor:
-      "Opening PDFs, decoding their pictures and saving the result in Compress PDF, compiled to WebAssembly from the embedpdf/runtime fork",
+      "Opening PDFs, decoding their pictures and saving the result in Compress PDF, Unlock PDF and Extract Images from PDF, compiled to WebAssembly from the embedpdf/runtime fork",
     sourceUrls: ["https://github.com/embedpdf/runtime"],
     notice: `Copyright 2014 PDFium Authors. All rights reserved. Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met: Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution. Neither the name of Google Inc. nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission. THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. Parts of PDFium are under the Apache License, Version 2.0. ${APACHE_TERMS}`,
   },
@@ -284,7 +284,8 @@ export const credits: readonly Credit[] = [
     version: "2.14.1",
     license: "FTL",
     url: "https://freetype.org/",
-    usedFor: "Reading the fonts inside PDFs in Compress PDF, as part of PDFium",
+    usedFor:
+      "Reading the fonts inside PDFs in Compress PDF, Unlock PDF and Extract Images from PDF, as part of PDFium",
     sourceUrls: ["https://gitlab.freedesktop.org/freetype/freetype"],
     notice: FREETYPE_NOTICE,
   },
@@ -294,7 +295,7 @@ export const credits: readonly Credit[] = [
     license: "MIT AND BSD-2-Clause AND IJG AND BSD-3-Clause AND Libpng AND Zlib",
     url: "https://github.com/embedpdf/runtime/tree/0ba3b640128e149f08071e270218560c0991cf73/third_party",
     usedFor:
-      "Colour management, JPEG 2000, JPEG, PNG and Deflate decoding and vector drawing inside PDFium's WebAssembly in Compress PDF",
+      "Colour management, JPEG 2000, JPEG, PNG and Deflate decoding and vector drawing inside PDFium's WebAssembly in Compress PDF, Unlock PDF and Extract Images from PDF",
     notice: `Little CMS: Copyright (c) 2023 Marti Maria Saguer, under the MIT licence. OpenJPEG: Copyright (c) 2002-2014, Universite catholique de Louvain (UCL), Belgium, Copyright (c) 2002-2014, Professor Benoit Macq, and the other OpenJPEG contributors, under the 2-clause BSD licence. libjpeg-turbo: This software is based in part on the work of the Independent JPEG Group. Copyright (C)2009-2024 D. R. Commander, Copyright (C)2015 Viktor Szathmáry, under the IJG licence and the 3-clause BSD licence. libpng: Copyright (c) 1995-2019 The PNG Reference Library Authors, Copyright (c) 2018-2019 Cosmin Truta, under the PNG Reference Library License version 2. zlib: Copyright (C) 1995-2022 Jean-loup Gailly and Mark Adler, under the zlib licence. Anti-Grain Geometry 2.3: Copyright (C) 2002-2005 Maxim Shemanarev (McSeem). Permission to copy, use, modify, sell and distribute this software is granted provided this copyright notice appears in all copies. This software is provided "as is" without express or implied warranty, and with no claim as to its suitability for any purpose. The full licence texts are in the source linked here.`,
   },
   {
@@ -372,7 +373,7 @@ export const credits: readonly Credit[] = [
     license: "MIT AND Apache-2.0",
     url: "https://github.com/Hopding/fontkit",
     usedFor:
-      "Reading the Noto fonts in Word to PDF Converter and shaping text with them, so that Hindi letters join as they should, as part of pdf-lib (ADR 0087)",
+      "Reading the Noto fonts in Word to PDF Converter and Excel to PDF Converter and shaping text with them, so that Hindi letters join as they should, as part of pdf-lib (ADR 0087, ADR 0090)",
     sourceUrls: ["https://github.com/Hopding/fontkit", "https://github.com/foliojs/fontkit"],
     notice: `fontkit is by Devon Govett; @pdf-lib/fontkit is Andrew Dillon's build of it for pdf-lib. Both are published under the MIT License. ${MIT_TERMS} The build bundles: the Brotli decoder, Copyright 2013 Google Inc., under the Apache License 2.0 (${APACHE_TERMS}); base64-arraybuffer, Copyright (c) 2012 Niklas von Hertzen, under the MIT License; and code from Node.js, Copyright Joyent, Inc. and other Node contributors, under the MIT License.`,
   },
@@ -382,7 +383,7 @@ export const credits: readonly Credit[] = [
     license: "MIT",
     url: "https://github.com/facebook/regenerator/tree/main/packages/runtime",
     usedFor:
-      "Running the part of @pdf-lib/fontkit that shapes Hindi text in Word to PDF Converter, which expects it to be loaded (ADR 0087)",
+      "Running the part of @pdf-lib/fontkit that shapes Hindi text in Word to PDF Converter and Excel to PDF Converter, which expects it to be loaded (ADR 0087, ADR 0090)",
     notice: `Copyright (c) 2014-present, Facebook, Inc. ${MIT_TERMS}`,
   },
   {
@@ -390,7 +391,7 @@ export const credits: readonly Credit[] = [
     version: "0.4.2",
     license: "OFL-1.1",
     url: "https://github.com/notofonts/latin-greek-cyrillic",
-    usedFor: `The font Word to PDF Converter embeds for Latin, Greek and Cyrillic text in a sans-serif typeface, served unmodified from ${fontBase(FONT_PACKAGES[0])} (ADR 0087)`,
+    usedFor: `The font Word to PDF Converter and Excel to PDF Converter embed for Latin, Greek and Cyrillic text in a sans-serif typeface, served unmodified from ${fontBase(FONT_PACKAGES[0])} (ADR 0087, ADR 0090)`,
     licenseFiles: [`${fontBase(FONT_PACKAGES[0])}OFL.txt`],
     sourceUrls: [
       "https://github.com/notofonts/latin-greek-cyrillic",
@@ -404,7 +405,7 @@ export const credits: readonly Credit[] = [
     version: "0.4.2",
     license: "OFL-1.1",
     url: "https://github.com/notofonts/latin-greek-cyrillic",
-    usedFor: `The font Word to PDF Converter embeds for Latin, Greek and Cyrillic text in a serif typeface, served unmodified from ${fontBase(FONT_PACKAGES[1])} (ADR 0087)`,
+    usedFor: `The font Word to PDF Converter and Excel to PDF Converter embed for Latin, Greek and Cyrillic text in a serif typeface, served unmodified from ${fontBase(FONT_PACKAGES[1])} (ADR 0087, ADR 0090)`,
     licenseFiles: [`${fontBase(FONT_PACKAGES[1])}OFL.txt`],
     sourceUrls: [
       "https://github.com/notofonts/latin-greek-cyrillic",
@@ -418,7 +419,7 @@ export const credits: readonly Credit[] = [
     version: "0.4.2",
     license: "OFL-1.1",
     url: "https://github.com/notofonts/latin-greek-cyrillic",
-    usedFor: `The font Word to PDF Converter embeds for text in a monospace typeface, served unmodified from ${fontBase(FONT_PACKAGES[2])} (ADR 0087)`,
+    usedFor: `The font Word to PDF Converter and Excel to PDF Converter embed for text in a monospace typeface, served unmodified from ${fontBase(FONT_PACKAGES[2])} (ADR 0087, ADR 0090)`,
     licenseFiles: [`${fontBase(FONT_PACKAGES[2])}OFL.txt`],
     sourceUrls: [
       "https://github.com/notofonts/latin-greek-cyrillic",
@@ -432,7 +433,7 @@ export const credits: readonly Credit[] = [
     version: "0.4.2",
     license: "OFL-1.1",
     url: "https://github.com/notofonts/devanagari",
-    usedFor: `The font Word to PDF Converter embeds for Hindi, Marathi and other Devanagari text, served unmodified from ${fontBase(FONT_PACKAGES[3])} (ADR 0087)`,
+    usedFor: `The font Word to PDF Converter and Excel to PDF Converter embed for Hindi, Marathi and other Devanagari text, served unmodified from ${fontBase(FONT_PACKAGES[3])} (ADR 0087, ADR 0090)`,
     licenseFiles: [`${fontBase(FONT_PACKAGES[3])}OFL.txt`],
     sourceUrls: ["https://github.com/notofonts/devanagari", "https://github.com/expo/google-fonts"],
     notice:

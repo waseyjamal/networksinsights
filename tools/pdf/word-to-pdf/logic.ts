@@ -4,10 +4,23 @@
 // worker.ts unpacks the parts with fflate (ADR 0064), loads the fonts and draws the pages with
 // pdf-lib and fontkit (ADR 0057, ADR 0087).
 
-import type { ArchiveLimits, ZipProblem } from "@networksinsights/tool-sdk/zip";
-import type { Skipped } from "./docx";
-import type { FontKey } from "./layout";
+import type { OfficeProblem } from "@networksinsights/tool-sdk/office";
+import type { ArchiveLimits } from "@networksinsights/tool-sdk/zip";
 
+export { isTextPart, sniffOffice as sniff } from "@networksinsights/tool-sdk/office";
+
+import type { Skipped } from "./docx";
+
+export {
+  alignGlyphs,
+  FONT_FILES,
+  type FontKey,
+  familyClass,
+  glyphsAligned,
+  isDevanagari,
+  type Measurer,
+  scriptName,
+} from "@networksinsights/tool-sdk/pdf-fonts";
 export {
   type Block,
   formatNumber,
@@ -18,18 +31,12 @@ export {
   type Skipped,
   type WordDocument,
 } from "./docx";
-export { alignGlyphs, glyphsAligned } from "./fonts";
 export {
-  type FontKey,
-  familyClass,
   fontsNeeded,
-  isDevanagari,
   type LaidOutPage,
   type LayoutResult,
   layoutDocument,
   type Mark,
-  type Measurer,
-  scriptName,
 } from "./layout";
 
 export const LIMITS = {
@@ -44,26 +51,6 @@ export const LIMITS = {
 export const ARCHIVE_LIMITS: ArchiveLimits = {
   maxEntries: 10_000,
   maxUnpackedBytes: 300 * 1024 * 1024,
-};
-
-/**
- * The Noto font files on this site, by the font they stand for. The folders are the npm packages
- * of apps/web/src/config/fonts.ts, unmodified, so each is cached for a year (ADR 0087).
- */
-export const FONT_FILES: Readonly<Record<FontKey, string>> = {
-  sans: "/vendor/expo-google-fonts-noto-sans/0.4.2/NotoSans_400Regular.ttf",
-  "sans-bold": "/vendor/expo-google-fonts-noto-sans/0.4.2/NotoSans_700Bold.ttf",
-  "sans-italic": "/vendor/expo-google-fonts-noto-sans/0.4.2/NotoSans_400Regular_Italic.ttf",
-  "sans-bold-italic": "/vendor/expo-google-fonts-noto-sans/0.4.2/NotoSans_700Bold_Italic.ttf",
-  serif: "/vendor/expo-google-fonts-noto-serif/0.4.2/NotoSerif_400Regular.ttf",
-  "serif-bold": "/vendor/expo-google-fonts-noto-serif/0.4.2/NotoSerif_700Bold.ttf",
-  "serif-italic": "/vendor/expo-google-fonts-noto-serif/0.4.2/NotoSerif_400Regular_Italic.ttf",
-  "serif-bold-italic": "/vendor/expo-google-fonts-noto-serif/0.4.2/NotoSerif_700Bold_Italic.ttf",
-  mono: "/vendor/expo-google-fonts-noto-sans-mono/0.4.2/NotoSansMono_400Regular.ttf",
-  "mono-bold": "/vendor/expo-google-fonts-noto-sans-mono/0.4.2/NotoSansMono_700Bold.ttf",
-  deva: "/vendor/expo-google-fonts-noto-sans-devanagari/0.4.2/NotoSansDevanagari_400Regular.ttf",
-  "deva-bold":
-    "/vendor/expo-google-fonts-noto-sans-devanagari/0.4.2/NotoSansDevanagari_700Bold.ttf",
 };
 
 /** What the page sends the worker. */
@@ -109,32 +96,18 @@ export function checkFile(file: { name: string; type: string; size: number }): s
   return;
 }
 
-/**
- * What the first bytes say the file is: a ZIP package, as every .docx is; an OLE compound file,
- * which is an old .doc or a password-protected .docx; or something else.
- */
-export function sniff(head: Uint8Array): "zip" | "ole" | "other" {
-  if (
-    head[0] === 0x50 &&
-    head[1] === 0x4b &&
-    (head[2] === 3 || head[2] === 5) &&
-    (head[3] === 4 || head[3] === 6)
-  )
-    return "zip";
-  const ole = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
-  if (ole.every((byte, index) => head[index] === byte)) return "ole";
-  return "other";
-}
-
 /** The message for a package the SDK's ZIP checks refused. */
-export function zipMessage(problem: ZipProblem, entries = 0): string {
+export function zipMessage(problem: OfficeProblem, entries = 0): string {
   switch (problem) {
     case "notZip":
       return MESSAGES.notDocx;
     case "zip64":
       return MESSAGES.zip64;
     case "encrypted":
+    case "protected":
       return MESSAGES.protected;
+    case "bomb":
+      return MESSAGES.bomb;
     case "tooMany":
       return MESSAGES.tooMany(entries);
     case "tooBig":
@@ -142,11 +115,6 @@ export function zipMessage(problem: ZipProblem, entries = 0): string {
     default:
       return MESSAGES.damaged;
   }
-}
-
-/** The parts read before the pictures: XML parts and their relationships, never anything else. */
-export function isTextPart(name: string): boolean {
-  return /\.(xml|rels)$/i.test(name) && !name.includes("..") && name.length < 300;
 }
 
 /** Picture formats a PDF holds as they are, by their first bytes; others are redrawn or skipped. */

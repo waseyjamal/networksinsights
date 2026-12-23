@@ -1,16 +1,8 @@
 // fontkit's Indic shaper uses regenerator-runtime's generators: it must load first (ADR 0087).
 import "regenerator-runtime/runtime.js";
+import { OfficeError, openOffice } from "@networksinsights/tool-sdk/office";
+import { measurerFor } from "@networksinsights/tool-sdk/pdf-fonts";
 import { defineWorker, ToolError } from "@networksinsights/tool-sdk/worker";
-import {
-  checkArchive,
-  crc32,
-  dataOffset,
-  decodeName,
-  locateDirectory,
-  readDirectory,
-  TAIL_BYTES,
-  type ZipRecord,
-} from "@networksinsights/tool-sdk/zip";
 import fontkit from "@pdf-lib/fontkit";
 import { Inflate } from "fflate";
 import {
@@ -33,16 +25,13 @@ import {
   FONT_FILES,
   type FontKey,
   fontsNeeded,
-  isTextPart,
   type Job,
   LIMITS,
   layoutDocument,
   MESSAGES,
-  type Measurer,
   notesFor,
   pictureKind,
   readDocument,
-  sniff,
   zipMessage,
 } from "./logic";
 
@@ -52,76 +41,16 @@ import {
 // document is read and laid out by logic.ts, measured with the Noto fonts this site serves, and
 // drawn with pdf-lib, whose fontkit shapes Hindi. Nothing leaves the device.
 
-/** A part of the package, unpacked; stops at once past its declared size (a zip bomb lies). */
-function unpack(bytes: Uint8Array, record: ZipRecord): Uint8Array {
-  const at = record.localHeaderOffset;
-  const start = dataOffset(bytes.subarray(at, at + 30), at);
-  const end = start === null ? 0 : start + record.compressedSize;
-  if (start === null || end > bytes.length) throw new ToolError(MESSAGES.damaged);
-  const data = bytes.subarray(start, end);
-  let out: Uint8Array;
-  if (record.method === 0) {
-    if (record.compressedSize !== record.uncompressedSize) throw new ToolError(MESSAGES.bomb);
-    out = data;
-  } else if (record.method === 8) {
-    const chunks: Uint8Array[] = [];
-    let produced = 0;
-    const inflater = new Inflate((chunk) => {
-      produced += chunk.length;
-      if (produced > record.uncompressedSize) throw new ToolError(MESSAGES.bomb);
-      chunks.push(chunk);
-    });
-    try {
-      if (data.length === 0) inflater.push(data, true);
-      for (let from = 0; from < data.length; from += 65_536) {
-        const to = Math.min(data.length, from + 65_536);
-        inflater.push(data.subarray(from, to), to === data.length);
-      }
-    } catch (caught) {
-      if (caught instanceof ToolError) throw caught;
-      throw new ToolError(MESSAGES.damaged);
-    }
-    out = new Uint8Array(produced);
-    let offset = 0;
-    for (const chunk of chunks) {
-      out.set(chunk, offset);
-      offset += chunk.length;
-    }
-  } else {
-    throw new ToolError(MESSAGES.damaged);
+/** Runs one step of reading the package, wording its problem for the visitor. */
+function guard<T>(step: () => T): T {
+  try {
+    return step();
+  } catch (caught) {
+    if (caught instanceof OfficeError)
+      throw new ToolError(zipMessage(caught.problem, caught.entries));
+    throw caught;
   }
-  if (out.length !== record.uncompressedSize || crc32(out) !== record.crc32)
-    throw new ToolError(MESSAGES.damaged);
-  return out;
 }
-
-/** The package's index, checked: no encryption, no more parts or bytes than a document has. */
-function openPackage(bytes: Uint8Array): Map<string, ZipRecord> {
-  const kind = sniff(bytes.subarray(0, 8));
-  if (kind === "ole") throw new ToolError(MESSAGES.protected);
-  if (kind !== "zip") throw new ToolError(MESSAGES.notDocx);
-  const located = locateDirectory(
-    bytes.subarray(Math.max(0, bytes.length - TAIL_BYTES)),
-    bytes.length,
-  );
-  if (!located.ok) throw new ToolError(zipMessage(located.problem));
-  const { offset, size, entries } = located.directory;
-  if (offset + size > bytes.length) throw new ToolError(MESSAGES.damaged);
-  const parsed = readDirectory(bytes.subarray(offset, offset + size), entries);
-  if (!parsed.ok) throw new ToolError(zipMessage(parsed.problem));
-  const checked = checkArchive(parsed.records, ARCHIVE_LIMITS);
-  if (!checked.ok) throw new ToolError(zipMessage(checked.problem, checked.entries ?? 0));
-  const byName = new Map<string, ZipRecord>();
-  for (const record of parsed.records) byName.set(decodeName(record).replace(/\\/g, "/"), record);
-  return byName;
-}
-
-function finder(byName: Map<string, ZipRecord>) {
-  const lower = new Map([...byName].map(([name, record]) => [name.toLowerCase(), record]));
-  return (path: string) => byName.get(path) ?? lower.get(path.toLowerCase()) ?? null;
-}
-
-const decoder = new TextDecoder("utf-8");
 
 function hexColor(hex: string) {
   const value = Number.parseInt(hex, 16);
@@ -176,46 +105,6 @@ async function loadFonts(
   return fonts;
 }
 
-function measurerFor(fonts: Map<FontKey, PDFFont>): Measurer {
-  const widths = new Map<string, number>();
-  const sets = new Map<FontKey, Set<number>>();
-  const metrics = new Map<FontKey, { ascent: number; descent: number }>();
-  const fallback = fonts.get("sans");
-  const fontOf = (key: FontKey) => fonts.get(key) ?? (fallback as PDFFont);
-  return {
-    width(text, key, size) {
-      const id = `${key}\u0000${text}`;
-      let width = widths.get(id);
-      if (width === undefined) {
-        width = fontOf(key).widthOfTextAtSize(text, 1000) / 1000;
-        widths.set(id, width);
-      }
-      return width * size;
-    },
-    has(code, key) {
-      const font = fonts.get(key);
-      if (!font) return false;
-      let set = sets.get(key);
-      if (!set) {
-        set = new Set(font.getCharacterSet());
-        sets.set(key, set);
-      }
-      return set.has(code);
-    },
-    metrics(key) {
-      let found = metrics.get(key);
-      if (!found) {
-        const font = fontOf(key);
-        const ascent = font.heightAtSize(1000, { descender: false }) / 1000;
-        const full = font.heightAtSize(1000) / 1000;
-        found = { ascent, descent: Math.max(0, full - ascent) };
-        metrics.set(key, found);
-      }
-      return found;
-    },
-  };
-}
-
 /** Begins a marked span whose ActualText is the text in typed order, for copying and search. */
 function beginActualText(page: PDFPage, document: PDFDocument, text: string) {
   const properties = document.context.obj({ ActualText: PDFHexString.fromText(text) });
@@ -229,14 +118,14 @@ function beginActualText(page: PDFPage, document: PDFDocument, text: string) {
 
 defineWorker<Job, Converted>(async (job, { progress, signal }) => {
   const bytes = new Uint8Array(await job.file.arrayBuffer());
-  const byName = openPackage(bytes);
-  const find = finder(byName);
+  const office = guard(() => openOffice(bytes, ARCHIVE_LIMITS, Inflate));
   const texts = new Map<string, string | null>();
   const part = (path: string): string | null => {
-    if (texts.has(path)) return texts.get(path) ?? null;
-    const record = isTextPart(path) ? find(path) : null;
-    const text = record ? decoder.decode(unpack(bytes, record)) : null;
-    texts.set(path, text);
+    let text = texts.get(path);
+    if (text === undefined) {
+      text = guard(() => office.text(path));
+      texts.set(path, text);
+    }
     return text;
   };
   progress({ done: 0, total: 4, stage: "Reading the document" });
@@ -259,8 +148,8 @@ defineWorker<Job, Converted>(async (job, { progress, signal }) => {
   progress({ done: 3, total: 4, stage: "Drawing the pages" });
   const images = new Map<string, PDFImage | null>();
   for (const path of document.images) {
-    const record = find(path);
-    images.set(path, record ? await embedPicture(pdf, unpack(bytes, record)) : null);
+    const picture = guard(() => office.bytes(path));
+    images.set(path, picture ? await embedPicture(pdf, picture) : null);
   }
   document.skipped.pictures += [...images.values()].filter((image) => image === null).length;
 

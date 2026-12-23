@@ -44,6 +44,7 @@ export {
 export { Icon } from "./Icon";
 export { Input, type InputProps } from "./Input";
 export { Kbd } from "./Kbd";
+export { MarkedPage, type MarkedPageProps } from "./MarkedPage";
 export { MatchText, type MatchTextProps } from "./MatchText";
 export {
   PAGE_CANVAS_STEP,
