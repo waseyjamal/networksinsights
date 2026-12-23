@@ -1,0 +1,41 @@
+Scientific Calculator works out a whole expression at once, with powers, roots, logarithms, trigonometry, factorials and brackets, and shows the result while you type. Use the keyboard or tap the keys. It suits homework and quick engineering sums, because you can see and correct the full line, and a mistake is reported with its position.
+
+## How to use
+
+1. Type a line such as `3 × (2 + 5)^2`, or build it with the keys, which write at the cursor. `*` and `/` work as well.
+2. Choose degrees or radians before using sin, cos or tan.
+3. Press **=** or Enter to keep the result in the list below. A sign pressed next carries on from it, and **Ans** writes the last answer anywhere.
+4. Use **M+**, **M−**, **MR** and **MC** for a number you need several times.
+5. Copy the result, or pick an earlier line with **Use again** to change it.
+
+## Examples
+
+`2 × sin(30) + √(16)` gives 5 in degrees. `-2^2` gives −4, because the power comes before the minus sign, while `(-2)^2` gives 4.
+
+`ncr(52, 5)` gives 2,598,960, the number of five-card poker hands. `log(8, 2)` gives 3, the logarithm of 8 to the base 2. `cbrt(-8)` gives −2.
+
+## Limits
+
+Numbers are double precision and 14 digits are shown, so very long whole numbers lose their last digits. Results above about 1.8 × 10^308 are refused, and factorials stop at 170. There are no complex numbers, graphs, equations to solve or units. A line holds up to 500 characters. The memory and past results are gone when you close the page.
+
+## FAQ
+
+### Which functions can I type?
+
+Besides the keys: sinh, cosh, tanh and their inverses asinh, acosh and atanh, log2, exp, root(x, n), gcd, lcm, mod, abs, round, floor, ceil, min and max. The constants are pi, e, ans and mem.
+
+### Is log the natural logarithm?
+
+No, log uses base 10 and ln is the natural one. Add a second value for any other base.
+
+### Why does 1/2π give 1.57?
+
+Multiplying without a sign has the same rank as × and ÷, read from left to right, so this is half of π. Write 1/(2π) for the other meaning.
+
+### What does the percent sign do?
+
+It divides the number before it by 100, so 200 + 10% is 200.1. To add ten percent, write 200 × 110%.
+
+### Why is there no tangent of 90 degrees?
+
+The tangent is the sine divided by the cosine, and the cosine of 90 degrees is zero. The page says so instead of showing a huge number.
