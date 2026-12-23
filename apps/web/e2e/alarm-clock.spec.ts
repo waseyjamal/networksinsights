@@ -47,7 +47,11 @@ test("rings at its time, snoozes, rings again and stops", async ({ page }) => {
   await open(page, "2026-12-23T23:40:00-05:00");
   await expect(face(page, "time")).toHaveText("11:40:00 PM");
   await expect(face(page, "note")).toHaveText("No alarm is set.");
+  // The tab shows the time only once an alarm is set.
+  const title = await page.locator('meta[property="og:title"]').getAttribute("content");
+  await expect(page).toHaveTitle(title ?? "");
   await setAlarm(page, "07:00", "Wake up");
+  await expect(page).toHaveTitle(`11:40 PM · ${title}`);
   await expect(face(page, "note")).toHaveText("The next alarm rings in 7 h 20 min.");
   await expect(alarm(page)).toContainText("7:00 AM");
   await expect(alarm(page)).toContainText("Wake up · Once");

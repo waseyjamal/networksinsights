@@ -113,10 +113,12 @@ export default function ToolUi() {
   const clock = date
     ? { hours: date.getHours(), minutes: date.getMinutes(), seconds: date.getSeconds() }
     : null;
+  // Only once an alarm is set: until then the tab keeps the page's own title, which is also what a
+  // search engine that runs the page must see.
   useTabTitle(
     ringing.length > 0
       ? "Alarm"
-      : clock
+      : clock && next
         ? clockText({ hours: clock.hours, minutes: clock.minutes }, hour12)
         : null,
   );
