@@ -1,0 +1,44 @@
+Binary Translator turns text into binary code and binary code back into text, and does the same for hexadecimal, octal and decimal bytes. It suits computing homework, puzzle and escape-room clues, and anyone checking what a file or a network trace really contains. Accents, Hindi, Chinese and emoji all work, because letters are written as UTF-8, the encoding that web pages use, and a table shows which bytes belong to which character.
+
+## How to use
+
+1. Leave Translate on Text to code and type or paste your text. The code appears in the second box as you type.
+2. Pick the Code: binary, hexadecimal, octal or decimal.
+3. Choose what goes Between bytes, and tick the prefix box if your programming language expects 0b, 0x or 0o.
+4. To read a message, switch Translate to Code to text and paste the digits. Spaces, commas, semicolons, new lines and prefixes are all understood, and so is one unbroken string.
+5. Copy the result or save it as a text file. Translate the result back swaps the boxes, which is a quick way to check a message.
+
+## Examples
+
+The greeting Hi! has three characters and takes three bytes:
+
+```text
+Binary        01001000 01101001 00100001
+Hexadecimal   48 69 21
+Octal         110 151 041
+Decimal       72 105 33
+```
+
+Characters outside basic English need more room. The letter é is two bytes, 11000011 10101001, the Hindi letter न is three, E0 A4 A8 in hexadecimal, and most emoji are four.
+
+## Limits
+
+Text can be up to 50,000 characters and code up to 1,000,000, and the table lists the first 200 characters. Bytes are always read as UTF-8, so a message made with an older encoding such as Windows-1252 or UTF-16 is refused where it differs. This tool works with the bytes of text; it does not convert a quantity such as 2026 into a base-2 number.
+
+## FAQ
+
+### Why do I get an error instead of strange symbols?
+
+Many translators skip what they cannot read, which hides a typing mistake. This one stops and names the character, group or byte that is wrong, so you can fix that spot and carry on.
+
+### Can it read binary without spaces?
+
+Yes. An unbroken string is cut into bytes of eight digits, so its length must be a multiple of eight. Hexadecimal is cut in twos, and octal and decimal in threes.
+
+### What if each group has only seven digits?
+
+Older ASCII tables write seven bits per letter. Groups of seven work as long as something separates them, because a missing leading zero does not change the value.
+
+### Is binary code a form of encryption?
+
+No. It is only another way of writing the same bytes, and anybody can turn it back. To keep a message private you need real encryption with a password or a key.

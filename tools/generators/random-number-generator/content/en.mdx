@@ -1,0 +1,43 @@
+Random Number Generator draws one number or up to 10,000 from any range you set, whole or with decimals, with every value equally likely. It is handy for raffles, lottery picks, sampling rows of a survey, seating plans and test data. You can forbid repeats, leave out numbers that are already taken, and keep only multiples, and the page tells you how many values remain possible before you draw.
+
+## How to use
+
+1. Type the Lowest and Highest number. Both can be drawn themselves, and both may be negative.
+2. Set How many you want. Leave No repeats on for a raffle, where a ticket can win once; turn it off when each draw should be independent, like rolling a die again.
+3. Choose Decimal places if you need fractions, and an Order to sort the list.
+4. Fill in Only multiples of to keep, say, every fifth number, and Leave out to skip values. Write single numbers or ranges, separated by commas: 13, 20 to 29.
+5. Press Draw. Copy the list, or save it as a text or CSV file. The buttons next to Draw fill in common settings and draw straight away.
+
+## Examples
+
+For a 6 of 49 lottery pick, the preset sets 1 to 49, six numbers, no repeats, lowest first. A draw looks like this:
+
+```text
+4, 11, 23, 30, 38, 45
+```
+
+To pick three winners among tickets 1 to 250 when 17 and 101 to 120 were never sold, enter 17, 101 to 120 under Leave out. The page then reports 229 possible numbers.
+
+With a range from 0 to 1, two decimal places and multiples of 0.25, only five values can appear: 0.00, 0.25, 0.50, 0.75 and 1.00.
+
+## Limits
+
+The range reaches from minus one trillion to one trillion, with at most six decimal places and 10,000 numbers per draw. The spread is always even: bell curves and weighted chances are not offered. A draw cannot be repeated from a seed, and the page keeps no proof of it, so regulated lotteries and audits need a certified system. Numbers are typed without thousands separators.
+
+## FAQ
+
+### Are the lowest and highest numbers included?
+
+Yes, both ends can come up. A range from 1 to 6 behaves like a die, with six possible results.
+
+### How is this fairer than taking a remainder?
+
+Many simple generators divide a random value by the size of the range and keep the remainder, which favours the smaller results slightly. This page throws away the few source values that would cause that and draws again, so no number has an edge.
+
+### Can I draw the whole range in a shuffled order?
+
+Yes. Ask for as many numbers as the page says are possible, with No repeats on and the order set to As drawn. You get each value exactly once, in random order, for up to 10,000 values.
+
+### Why does it say that only some numbers fit?
+
+Without repeats, a draw cannot be longer than the list of allowed values. Widen the range, remove some exclusions, ask for fewer numbers or switch repeats on.
