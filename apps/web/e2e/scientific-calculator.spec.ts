@@ -75,6 +75,31 @@ test("writes and deletes at the cursor", async ({ page }) => {
   await expect(page.locator("#sci-result")).toHaveText("= 4");
 });
 
+test("keeps a selection, which typing, a key and delete replace", async ({ page }) => {
+  await openTool(page, PATH);
+  const line = page.getByLabel("Expression");
+  const selected = () =>
+    line.evaluate((box: HTMLInputElement) => [box.selectionStart, box.selectionEnd]);
+  const selectAll = async (length: number) => {
+    await line.press("ControlOrMeta+a");
+    // Two frames: the page has answered the selection by then, and must not have moved it.
+    await page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    );
+    expect(await selected()).toEqual([0, length]);
+  };
+  await line.fill("12+34");
+  await selectAll(5);
+  await line.pressSequentially("7*8");
+  await expect(line).toHaveValue("7*8");
+  await selectAll(3);
+  await press(page, "9");
+  await expect(line).toHaveValue("9");
+  await selectAll(1);
+  await press(page, "Delete the last character");
+  await expect(line).toHaveValue("");
+});
+
 test("keeps a number in the memory", async ({ page }) => {
   await openTool(page, PATH);
   await page.getByRole("button", { name: "Add the result to the memory" }).click();

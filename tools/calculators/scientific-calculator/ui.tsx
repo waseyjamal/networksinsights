@@ -70,7 +70,8 @@ interface Past {
 
 export default function ToolUi() {
   const [text, setText] = useState("2 × sin(30) + √(16)");
-  const [cursor, setCursor] = useState(19);
+  // The selected part of the line; both ends are the same when it is only a cursor.
+  const [span, setSpan] = useState({ start: 19, end: 19 });
   const [done, setDone] = useState(false);
   const [angle, setAngle] = useState<Angle>("deg");
   const [ans, setAns] = useState(0);
@@ -80,36 +81,48 @@ export default function ToolUi() {
   const [finished, setFinished] = useState<number | null>(null);
   const [message, setMessage] = useState("");
   const line = useRef<HTMLDivElement>(null);
+  // Where a key left the cursor, until the line shows it.
+  const place = useRef<number | null>(null);
 
   const live = run({ expression: text, angle, ans, mem });
   const value = done && finished !== null ? finished : live.ok ? live.value : null;
   const empty = text.trim() === "";
 
   // A key writes in the middle of the line: put the cursor back behind what it wrote, but only when
-  // the line has the focus, so that a phone does not open its keyboard.
+  // the line has the focus, so that a phone does not open its keyboard. Only a key does this: moving
+  // the cursor after a selection by the visitor would undo that selection.
   useLayoutEffect(() => {
+    if (place.current === null) return;
     const box = line.current?.querySelector("input");
-    if (box && box === document.activeElement) box.setSelectionRange(cursor, cursor);
-  }, [cursor]);
+    if (box && box === document.activeElement) {
+      box.setSelectionRange(place.current, place.current);
+    }
+    place.current = null;
+  });
 
   const edit = (value: string, at: number) => {
+    const end = Math.min(at, MAX_LENGTH);
     setText(value.slice(0, MAX_LENGTH));
-    setCursor(Math.min(at, MAX_LENGTH));
+    setSpan({ start: end, end });
     setDone(false);
     setMessage("");
   };
+  /** Puts a piece where the selection is, as typing it would. */
+  const replace = (start: number, end: number, piece: string) => {
+    place.current = Math.min(start + piece.length, MAX_LENGTH);
+    edit(text.slice(0, start) + piece + text.slice(end), start + piece.length);
+  };
   const write = (piece: string) => {
-    if (done) {
-      const start = CARRIES_ON.includes(piece) ? `ans${piece}` : piece;
-      edit(start, start.length);
-    } else edit(text.slice(0, cursor) + piece + text.slice(cursor), cursor + piece.length);
+    if (done) replace(0, text.length, CARRIES_ON.includes(piece) ? `ans${piece}` : piece);
+    else replace(span.start, span.end, piece);
   };
   const erase = () => {
-    if (cursor === 0) return;
+    if (span.start !== span.end) return replace(span.start, span.end, "");
+    if (span.end === 0) return;
     // A whole name with its bracket goes in one press.
-    const before = text.slice(0, cursor);
+    const before = text.slice(0, span.end);
     const size = /(?:[a-z]+|√)\($|ans$|mem$/i.exec(before)?.[0].length ?? 1;
-    edit(before.slice(0, -size) + text.slice(cursor), cursor - size);
+    replace(span.end - size, span.end, "");
   };
   const equals = () => {
     if (!live.ok || done) return;
@@ -162,7 +175,9 @@ export default function ToolUi() {
           }
           onSelect={(event) => {
             const box = event.currentTarget;
-            if (box === document.activeElement) setCursor(box.selectionStart ?? box.value.length);
+            if (box !== document.activeElement) return;
+            const end = box.selectionEnd ?? box.value.length;
+            setSpan({ start: box.selectionStart ?? end, end });
           }}
           onKeyDown={(event) => {
             if (event.key === "Enter" || event.key === "=") {
