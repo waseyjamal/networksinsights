@@ -20,7 +20,14 @@ export default defineTool({
     joinWrapped: z.boolean(),
   }),
   limits: { maxInputBytes: LIMITS.maxInputBytes, maxFiles: LIMITS.maxFiles },
-  related: ["pdf-to-text", "ocr", "csv-to-json", "json-to-csv", "split-pdf", "unlock-pdf"],
+  related: [
+    "bank-statement-pdf-to-excel",
+    "pdf-to-text",
+    "ocr",
+    "csv-to-json",
+    "split-pdf",
+    "unlock-pdf",
+  ],
   added: "2026-12-12",
   updated: "2026-12-12",
 });
