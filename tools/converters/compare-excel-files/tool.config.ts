@@ -20,7 +20,7 @@ export default defineTool({
     ignoreSpaces: z.boolean(),
   }),
   limits: { maxInputBytes: LIMITS.maxInputBytes, maxFiles: LIMITS.maxFiles },
-  related: ["diff-checker", "csv-to-json", "pdf-table-to-excel"],
+  related: ["diff-checker", "excel-to-pdf", "csv-to-json", "pdf-table-to-excel"],
   added: "2026-12-24",
   updated: "2026-12-24",
 });
