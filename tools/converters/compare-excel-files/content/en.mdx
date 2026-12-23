@@ -1,0 +1,37 @@
+Compare Two Excel Files shows exactly what changed between two versions of a spreadsheet, down to the single cell. It suits price lists, stock counts, payroll sheets, exports from two systems, or a workbook that came back from a colleague with "a few small edits". Rows can be recognised by an ID, so sorting the sheet or adding a line in the middle does not turn everything red.
+
+## How to use
+
+1. Drop the older file on the left and the newer one on the right. Excel and CSV can be mixed.
+2. Look at the counts and the list, where every line names the row, the column and both values.
+3. If rows were matched wrongly, choose another column under "Match rows by", for instance an order number, or their order in the sheet.
+4. With several sheets, keep matching them by name or pick one sheet from each file.
+5. Download the report to get the sheets back in Excel with added rows in green, removed rows in red and changed cells in yellow.
+
+## Examples
+
+An old price list has the columns SKU, Item and Price, and the new one lists the same products in another order. The tool finds that SKU never repeats and uses it. The result reads "Changed, row 2 → 4, A-102, Price, 19.5, 21", followed by "Added, row 5, A-140, Whole row". The products that only moved are counted as the same.
+
+A second case: a CSV from a shop system against the accountant's workbook. The number 1200 in one and 1,200.00 in the other are the same value, so only real differences are listed.
+
+## Limits
+
+Each file can be up to 25 MB with at most 600,000 filled cells in a sheet. Only values are compared: colours, column widths, comments, charts, macros and the formulas themselves are not. A formula counts by the result saved in the file. Old .xls and binary .xlsb workbooks have to be saved as .xlsx first. In a CSV file 1.10 and 1.1 are the same number, and a date is recognised only when it is written like 2026-02-05.
+
+## FAQ
+
+### What if my sheet has no ID column?
+
+Rows are then matched by their order, the way programmers compare text. An inserted row is reported as one added row and the rows after it still find their partners. A row in which most cells stayed the same is reported as changed.
+
+### Does the order of the columns matter?
+
+No, as long as both sheets have a row with column names. Columns are matched by those names, and a column that exists in only one file is named in the summary. Without names, column A is compared with column A.
+
+### Are my spreadsheets uploaded anywhere?
+
+No. Both files are opened, compared and written to the report by code running in this browser tab, and closing the tab ends it.
+
+### Why is a cell listed that looks the same to me?
+
+Text can differ in ways the eye misses, such as a letter from another alphabet or a code with a leading zero. Capital letters also count unless you tick the box to ignore them.

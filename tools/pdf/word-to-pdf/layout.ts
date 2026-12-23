@@ -5,6 +5,15 @@
 // pictures) per page that worker.ts draws with pdf-lib. Coordinates are points from the page's
 // top left corner.
 
+import {
+  type FontKey,
+  familyClass,
+  isDevanagari,
+  joins,
+  type Measurer,
+  monoSymbol,
+  scriptName,
+} from "@networksinsights/tool-sdk/pdf-fonts";
 import type {
   Block,
   Cell,
@@ -19,68 +28,6 @@ import type {
 
 // ---------------------------------------------------------------------------------------------
 // Fonts
-
-/** The Noto fonts this tool can use (apps/web/src/config/fonts.ts serves them). */
-export type FontKey =
-  | "sans"
-  | "sans-bold"
-  | "sans-italic"
-  | "sans-bold-italic"
-  | "serif"
-  | "serif-bold"
-  | "serif-italic"
-  | "serif-bold-italic"
-  | "mono"
-  | "mono-bold"
-  | "deva"
-  | "deva-bold";
-
-export interface Measurer {
-  /** The advance width of the text, shaped, in points. */
-  width(text: string, font: FontKey, size: number): number;
-  /** True when the font is loaded and has a glyph for the character. */
-  has(codePoint: number, font: FontKey): boolean;
-  /** Ascent and descent as fractions of the font size, both positive. */
-  metrics(font: FontKey): { ascent: number; descent: number };
-}
-
-export type Family = "sans" | "serif" | "mono";
-
-/** Which Noto family stands in for a font named in Word. */
-export function familyClass(name: string): Family {
-  const lower = name.toLowerCase();
-  if (
-    /mono|courier|consolas|menlo|monaco|lucida console|source code|fira code|typewriter/.test(lower)
-  )
-    return "mono";
-  // Word's Hindi fonts: their Latin letters are plain, so Noto Sans stands in.
-  if (/mangal|kokila|utsaah|aparajita|nirmala/.test(lower)) return "sans";
-  if (
-    (lower.includes("serif") && !lower.includes("sans")) ||
-    /times|georgia|cambria|garamond|palatino|book antiqua|baskerville|bookman|minion|century schoolbook|constantia|rockwell|didot|bodoni|merriweather|lora|playfair/.test(
-      lower,
-    )
-  )
-    return "serif";
-  return "sans";
-}
-
-/** True for Devanagari, the script of Hindi, Marathi and Nepali, and its Vedic signs. */
-export function isDevanagari(code: number): boolean {
-  return (
-    (code >= 0x0900 && code <= 0x097f) ||
-    (code >= 0xa8e0 && code <= 0xa8ff) ||
-    (code >= 0x1cd0 && code <= 0x1cff)
-  );
-}
-
-/** Joiners and marks that belong to the character before them. */
-const joins = (code: number) =>
-  code === 0x200c || code === 0x200d || (code >= 0xfe00 && code <= 0xfe0f);
-
-/** Shapes and arrows that only Noto Sans Mono, of the four fonts, has. */
-const monoSymbol = (code: number) =>
-  (code >= 0x2190 && code <= 0x21ff) || (code >= 0x2500 && code <= 0x25ff);
 
 interface FontChoice {
   font: FontKey;
@@ -145,42 +92,6 @@ export function fontsNeeded(document: WordDocument): FontKey[] {
       if (part) visitBlocks(part);
   }
   return [...keys].sort();
-}
-
-const SCRIPTS: ReadonlyArray<readonly [number, number, string]> = [
-  [0x0370, 0x03ff, "Greek"],
-  [0x0590, 0x05ff, "Hebrew"],
-  [0x0600, 0x06ff, "Arabic"],
-  [0x0750, 0x077f, "Arabic"],
-  [0x0980, 0x09ff, "Bengali"],
-  [0x0a00, 0x0a7f, "Gurmukhi"],
-  [0x0a80, 0x0aff, "Gujarati"],
-  [0x0b00, 0x0b7f, "Odia"],
-  [0x0b80, 0x0bff, "Tamil"],
-  [0x0c00, 0x0c7f, "Telugu"],
-  [0x0c80, 0x0cff, "Kannada"],
-  [0x0d00, 0x0d7f, "Malayalam"],
-  [0x0d80, 0x0dff, "Sinhala"],
-  [0x0e00, 0x0e7f, "Thai"],
-  [0x0e80, 0x0eff, "Lao"],
-  [0x0f00, 0x0fff, "Tibetan"],
-  [0x1000, 0x109f, "Myanmar"],
-  [0x10a0, 0x10ff, "Georgian"],
-  [0x1100, 0x11ff, "Korean"],
-  [0x1780, 0x17ff, "Khmer"],
-  [0x3040, 0x30ff, "Japanese"],
-  [0x3400, 0x4dbf, "Chinese"],
-  [0x4e00, 0x9fff, "Chinese"],
-  [0xac00, 0xd7af, "Korean"],
-  [0xfb50, 0xfdff, "Arabic"],
-  [0xfe70, 0xfeff, "Arabic"],
-  [0x1f300, 0x1faff, "Emoji"],
-];
-
-/** The name of the script a character belongs to, for the list of what could not be drawn. */
-export function scriptName(code: number): string {
-  for (const [from, to, name] of SCRIPTS) if (code >= from && code <= to) return name;
-  return "Other symbols";
 }
 
 // ---------------------------------------------------------------------------------------------

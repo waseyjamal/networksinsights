@@ -22,6 +22,7 @@ import FileResultList from "./FileResultList.astro";
 import Icon from "./Icon.astro";
 import Input from "./Input.astro";
 import Kbd from "./Kbd.astro";
+import MarkedPage from "./MarkedPage.astro";
 import MatchText from "./MatchText.astro";
 import PageCanvas from "./PageCanvas.astro";
 import Progress from "./Progress.astro";
@@ -43,6 +44,7 @@ import {
   Icon as ReactIcon,
   Input as ReactInput,
   Kbd as ReactKbd,
+  MarkedPage as ReactMarkedPage,
   MatchText as ReactMatchText,
   PageCanvas as ReactPageCanvas,
   Progress as ReactProgress,
@@ -212,6 +214,20 @@ describe("Astro and React components emit the same markup", () => {
     // No `src` here: React adds a preload link for an image when it renders on the server.
     const picture = { id: "p2", label: "Page 2", aspectRatio: 1.5 };
     expect(await astro(PageCanvas, picture)).toBe(react(createElement(ReactPageCanvas, picture)));
+  });
+
+  it("MarkedPage", async () => {
+    const props = {
+      id: "marked",
+      label: "Page 1 of 3",
+      alt: "Page 1 of the older file",
+      aspectRatio: 1.5,
+      marks: [
+        { x: 0.1, y: 0.2, width: 0.3, height: 0.05, tone: "added", active: true },
+        { x: 0.1, y: 0.3, width: 1 / 3, height: 0.05, tone: "removed" },
+      ] as const,
+    };
+    expect(await astro(MarkedPage, props)).toBe(react(createElement(ReactMarkedPage, props)));
   });
 
   it("Textarea", async () => {

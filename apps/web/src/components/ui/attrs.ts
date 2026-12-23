@@ -226,3 +226,14 @@ export const themeOptions = [
   { value: "dark", label: "Dark", icon: "moon" },
   { value: "system", label: "System", icon: "monitor" },
 ] as const satisfies ReadonlyArray<{ value: string; label: string; icon: IconName }>;
+
+/** A highlighted place on a page picture, in fractions of the page from the top left. */
+export interface PageMark {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  tone: "added" | "removed" | "changed";
+  /** The one being looked at: it gets a ring. */
+  active?: boolean;
+}

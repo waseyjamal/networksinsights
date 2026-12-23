@@ -13,7 +13,14 @@
     "./keeps": "./src/keeps.ts",
     "./model-files": "./src/model-files.ts",
     "./zip": "./src/zip.ts",
-    "./xml": "./src/xml.ts"
+    "./xml": "./src/xml.ts",
+    "./diff": "./src/diff.ts",
+    "./office": "./src/office.ts",
+    "./number-format": "./src/number-format.ts",
+    "./pdf-fonts": "./src/pdf-fonts.ts",
+    "./pdf-table": "./src/pdf-table.ts",
+    "./xlsx": "./src/xlsx.ts",
+    "./xlsx-write": "./src/xlsx-write.ts"
   },
   "scripts": {
     "check": "tsc --noEmit"

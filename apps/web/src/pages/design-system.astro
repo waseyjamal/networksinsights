@@ -28,6 +28,7 @@ import Input from "../components/ui/Input.astro";
 import InstallButton from "../components/ui/InstallButton.astro";
 import Kbd from "../components/ui/Kbd.astro";
 import LinkList from "../components/ui/LinkList.astro";
+import MarkedPage from "../components/ui/MarkedPage.astro";
 import MatchText from "../components/ui/MatchText.astro";
 import PageCanvas from "../components/ui/PageCanvas.astro";
 import PageHeader from "../components/ui/PageHeader.astro";
@@ -185,6 +186,17 @@ const themes = ["light", "dark"] as const;
               label="PageCanvas"
               hint="Items on a page: drag them, or move them with the arrow keys."
               aspectRatio={1.6}
+            />
+            <MarkedPage
+              id="ds-markedpage"
+              label="MarkedPage"
+              alt=""
+              aspectRatio={1.6}
+              marks={[
+                { x: 0.1, y: 0.2, width: 0.5, height: 0.12, tone: "removed" },
+                { x: 0.1, y: 0.42, width: 0.6, height: 0.12, tone: "added", active: true },
+                { x: 0.1, y: 0.64, width: 0.3, height: 0.12, tone: "changed" },
+              ]}
             />
             <ClockFace id="ds-clock" label="ClockFace" time="4:59" note="Ends at 16:05">
               <Button variant="secondary" size="sm">Pause</Button>
