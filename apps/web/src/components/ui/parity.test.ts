@@ -12,6 +12,7 @@ import Badge from "./Badge.astro";
 import Button from "./Button.astro";
 import Card from "./Card.astro";
 import Checkbox from "./Checkbox.astro";
+import ClockFace from "./ClockFace.astro";
 import DataTable from "./DataTable.astro";
 import DiffView from "./DiffView.astro";
 import DrawPad from "./DrawPad.astro";
@@ -32,6 +33,7 @@ import {
   Card as ReactCard,
   CardLink as ReactCardLink,
   Checkbox as ReactCheckbox,
+  ClockFace as ReactClockFace,
   DataTable as ReactDataTable,
   DiffView as ReactDiffView,
   DrawPad as ReactDrawPad,
@@ -374,6 +376,17 @@ describe("Astro and React components emit the same markup", () => {
       rows: [["1", "Rent", "100.00"]],
     };
     expect(await astro(DataTable, aligned)).toBe(react(createElement(ReactDataTable, aligned)));
+  });
+
+  it("ClockFace", async () => {
+    const props = { id: "c", label: "Tea", time: "4:59", note: "Ends at 16:05" };
+    const button = '<button type="button">Pause</button>';
+    const child = createElement("button", { type: "button" }, "Pause");
+    expect(await astro(ClockFace, props, { default: button })).toBe(
+      react(createElement(ReactClockFace, props, child)),
+    );
+    const ringing = { id: "c", label: "<b>Tea</b>", time: "0:00", tone: "ringing" as const };
+    expect(await astro(ClockFace, ringing)).toBe(react(createElement(ReactClockFace, ringing)));
   });
 
   it("DiffView", async () => {

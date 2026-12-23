@@ -35,6 +35,7 @@ const description = analytics
 
 // The tools that may ask for the camera, the microphone, the screen or a game controller, read
 // from the same manifests that give their pages their own Permissions-Policy (ADR 0079, ADR 0085).
+// Keeping the screen on reads nothing, so those tools are listed apart (ADR 0088).
 // No other page may ask. The heading and how the visitor is asked follow from the devices granted.
 const devices = {
   camera: { noun: "camera", prompted: true },
@@ -44,15 +45,22 @@ const devices = {
 } as const;
 const listed = (items: readonly string[], last = "and") =>
   items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} ${last} ${items.at(-1)}`;
-const deviceTools = tools
-  .filter((tool) => (tool.manifest.security?.permissions?.length ?? 0) > 0)
-  .map((tool) => ({
-    name: tool.manifest.name,
-    href: tool.href,
-    devices: listed(
-      (tool.manifest.security?.permissions ?? []).map((name) => `your ${devices[name].noun}`),
-    ),
-  }));
+const isDevice = (name: string): name is keyof typeof devices => name in devices;
+const deviceTools = tools.flatMap((tool) => {
+  const names = (tool.manifest.security?.permissions ?? []).filter(isDevice);
+  return names.length > 0
+    ? [
+        {
+          name: tool.manifest.name,
+          href: tool.href,
+          devices: listed(names.map((name) => `your ${devices[name].noun}`)),
+        },
+      ]
+    : [];
+});
+const screenTools = tools.filter((tool) =>
+  tool.manifest.security?.permissions?.includes("screen-wake-lock"),
+);
 const granted = (Object.keys(devices) as (keyof typeof devices)[]).filter((name) =>
   tools.some((tool) => tool.manifest.security?.permissions?.includes(name)),
 );
@@ -235,6 +243,24 @@ const breadcrumbs = [{ label: "Home", href: "/" }, { label: "Privacy" }];
           What these tools see, hear and read stays on your device: nothing is sent to us, and a
           snapshot or a recording exists only when you save it.
         </p>
+      </>
+    )}
+
+    {screenTools.length > 0 && (
+      <>
+        <h2>Keeping the screen on</h2>
+        <p>
+          These tools can keep your screen from switching off while they are counting, so that they
+          can still ring. Your browser does not ask first; each has a switch for it on its page.
+          They learn nothing about you or your device from it, and no other page may do it:
+        </p>
+        <ul>
+          {screenTools.map((tool) => (
+            <li>
+              <a href={tool.href}>{tool.manifest.name}</a>
+            </li>
+          ))}
+        </ul>
       </>
     )}
 

@@ -48,9 +48,12 @@ export interface ToolSecurity {
   crossOriginIsolated?: true | undefined;
   /**
    * Permissions-Policy features allowed for our own origin on this page only (ADR 0079). The
-   * browser still asks the visitor first.
+   * browser still asks the visitor first, except for a gamepad (ADR 0085) and for keeping the
+   * screen on (ADR 0088).
    */
-  permissions?: readonly ("camera" | "display-capture" | "gamepad" | "microphone")[] | undefined;
+  permissions?:
+    | readonly ("camera" | "display-capture" | "gamepad" | "microphone" | "screen-wake-lock")[]
+    | undefined;
   /** Extra https origins, per fetch directive. Never scripts or styles. */
   sources?:
     | Partial<

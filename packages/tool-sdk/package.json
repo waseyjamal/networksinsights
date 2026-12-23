@@ -8,6 +8,7 @@
     "./download": "./src/download.ts",
     "./worker": "./src/worker.ts",
     "./whisper": "./src/whisper.ts",
+    "./clock": "./src/clock.ts",
     "./dns": "./src/dns.ts",
     "./keeps": "./src/keeps.ts",
     "./model-files": "./src/model-files.ts",
