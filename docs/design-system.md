@@ -128,6 +128,9 @@ showcase has a "Download a sample file" button that the E2E tests click in every
 A worker tool also takes `createWorkerClient` and `WorkerJobError` from `@ui`, to send jobs to its
 Web Worker (ADR 0051, docs/tool-contract.md "The worker runtime").
 
+The clock tools share hooks from `@ui` (ADR 0088): `useNow`, `useRinger` (sounds at a set moment, also in a
+background tab), `useScreenOn` (only on a page granted `screen-wake-lock`), `useFullScreen` and `useTabTitle`.
+
 | Component | Astro | React | Notes |
 |---|---|---|---|
 | Button | `Button` | `Button`, `ButtonLink` | `variant` primary, secondary, ghost, danger; `size` sm, md, lg; `loading` |
@@ -135,6 +138,7 @@ Web Worker (ADR 0051, docs/tool-contract.md "The worker runtime").
 | Checkbox, Switch | yes | yes | Native inputs, so keyboard and screen readers work |
 | DrawPad | markup only | `DrawPad` | A sheet to draw on (a signature): ink in the theme's text colour on transparent; a tool colours the shape as it needs. `handle` gives `canvas` and `clear()`; `onChange(hasInk)`. Drawing has no keyboard path: always offer a typed or uploaded option next to it |
 | PageCanvas | markup only | `PageCanvas` | A page picture with items placed over it as fractions of the page (`x`, `y`, `width`, `height` from 0 to 1, top left). Each item is a button: drag it, or move it with the arrow keys (Shift for ten steps) and remove it with Delete or Backspace; `onMove`, `onDelete`, `onSelect`. The page is a size container, so item text sized in `cqw` scales with it. `mode="draw"` reports strokes with `onStroke(points)`; drawing has no keyboard path, so offer other items too. First used by Edit PDF |
+| ClockFace | yes | `ClockFace` | Large mono digits with a label, a note and controls: a countdown, a stopwatch or a clock. The digits scale with the face, also in full screen (`useFullScreen(id)`). `tone="ringing"` when the time is up; say it in `note` too |
 | Badge | yes | yes | `tone` neutral, brand, success, warning, danger, info |
 | Card | `Card` (`href` for a link) | `Card`, `CardLink` | |
 | Tabs | `Tabs` + `TabPanel` | `Tabs` | WAI-ARIA Tabs: arrow keys, Home, End, roving tabindex |

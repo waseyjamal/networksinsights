@@ -1,7 +1,7 @@
 // The per-tool security override (ADR 0047). Every page gets the same strict headers. A tool that
 // genuinely needs more (cross-origin isolation for multi-threaded WebAssembly, one more origin to
-// fetch from, or the camera, the microphone, screen capture or a game controller, ADR 0079 and
-// ADR 0085) says so in its manifest,
+// fetch from, or the camera, the microphone, screen capture, a game controller or keeping the screen
+// on, ADR 0079, ADR 0085 and ADR 0088) says so in its manifest,
 // names the ADR that approved it, and gets it on its own page only. `pnpm check:tools` fails if
 // that ADR is missing or not accepted.
 
@@ -26,13 +26,14 @@ export type ExtendableDirective = (typeof EXTENDABLE_DIRECTIVES)[number];
  * The only Permissions-Policy features an override may allow, and only for our own origin on the
  * tool's own page (ADR 0079). The browser still asks the visitor before it starts the camera, the
  * microphone or screen capture; a game controller is shown to the page only after a button on it is
- * pressed (ADR 0085).
+ * pressed (ADR 0085). Keeping the screen on reads nothing and has no prompt (ADR 0088).
  */
 export const GRANTABLE_PERMISSIONS = [
   "camera",
   "display-capture",
   "gamepad",
   "microphone",
+  "screen-wake-lock",
 ] as const;
 
 export type GrantablePermission = (typeof GRANTABLE_PERMISSIONS)[number];

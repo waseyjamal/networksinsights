@@ -194,14 +194,14 @@ export const categories = [
     id: "date-time",
     name: "Date and time tools",
     slug: "date-time-tools",
-    description: "Zones, durations and calendars.",
+    description: "Timers, alarms, zones and calendars.",
     accent: "cat-date-time",
     icon: "date-time",
     applicationCategory: "UtilitiesApplication",
     intro:
-      "Compare time zones, count the days between two dates, add or subtract durations and find week numbers. Date arithmetic is easy to get wrong by hand, especially across time zones and daylight-saving changes.",
+      "Set a timer or an alarm, time laps with a stopwatch, compare time zones, count the days between two dates, add or subtract durations and find week numbers. Date arithmetic is easy to get wrong by hand, especially across time zones and daylight-saving changes.",
     metaDescription:
-      "Free date and time tools for time zones, date differences, durations and calendars.",
+      "Free date and time tools: timers, a stopwatch, an alarm clock, time zones, date differences and calendars.",
   },
   {
     id: "device-tests",

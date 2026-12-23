@@ -77,7 +77,7 @@ describe("reading a built page", () => {
       permissions: ["display-capture", "microphone"],
     });
     expect(() => readPage("/t/", marker("adr=0079; permissions=camera,geolocation"))).toThrow(
-      /may grant only camera, display-capture, gamepad, microphone, not "geolocation"/,
+      /may grant only camera, display-capture, gamepad, microphone, screen-wake-lock, not "geolocation"/,
     );
   });
 });
@@ -190,13 +190,14 @@ describe("the _headers file", () => {
 });
 
 describe("config/headers.ts", () => {
-  it("denies camera, microphone, screen capture and the gamepad; allows four features on our origin", () => {
+  it("denies camera, microphone, screen capture, the gamepad and the screen lock; allows four features on our origin", () => {
     const policy = permissionsPolicy();
     for (const feature of [
       "camera",
       "microphone",
       "display-capture",
       "gamepad",
+      "screen-wake-lock",
       "geolocation",
       "payment",
     ]) {
@@ -218,6 +219,9 @@ describe("config/headers.ts", () => {
     );
     expect(granted).toContain("camera=()");
     expect(permissionsPolicy(["gamepad"])).toBe(site.replace("gamepad=()", "gamepad=(self)"));
+    expect(permissionsPolicy(["screen-wake-lock"])).toBe(
+      site.replace("screen-wake-lock=()", "screen-wake-lock=(self)"),
+    );
     expect(() => permissionsPolicy(["fullscreen"])).toThrow(/not a denied feature/);
     expect(() => permissionsPolicy(["teleport"])).toThrow(/not a denied feature/);
   });

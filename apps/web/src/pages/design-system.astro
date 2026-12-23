@@ -12,6 +12,7 @@ import Button from "../components/ui/Button.astro";
 import Card from "../components/ui/Card.astro";
 import CategoryTile from "../components/ui/CategoryTile.astro";
 import Checkbox from "../components/ui/Checkbox.astro";
+import ClockFace from "../components/ui/ClockFace.astro";
 import CommandBar from "../components/ui/CommandBar.astro";
 import DataTable from "../components/ui/DataTable.astro";
 import DiffView from "../components/ui/DiffView.astro";
@@ -185,6 +186,9 @@ const themes = ["light", "dark"] as const;
               hint="Items on a page: drag them, or move them with the arrow keys."
               aspectRatio={1.6}
             />
+            <ClockFace id="ds-clock" label="ClockFace" time="4:59" note="Ends at 16:05">
+              <Button variant="secondary" size="sm">Pause</Button>
+            </ClockFace>
             <Select id="ds-select" label="Select">
               <option>Original quality</option>
               <option>High</option>

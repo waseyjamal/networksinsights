@@ -51,12 +51,12 @@ A browser tool that sends what the visitor gives it to another site must say so,
 4. **Test it in the tool's E2E spec** without the live service: answer the requests with `page.route`, and check the page's `Content-Security-Policy` (see `dns-lookup.spec.ts`).
 5. **Verify on the preview, and after the deploy.** `pnpm check:production` reads every override from the manifests and checks that each page's live `connect-src` reaches exactly its services.
 
-## Allow the camera, the microphone, the screen or the gamepad for a tool
+## Allow the camera, the microphone, the screen, the gamepad or the screen lock for a tool
 
-Every page denies all four (ADR 0048). A tool that needs one gets it on its own page only (ADR 0079, ADR 0085).
+Every page denies all five (ADR 0048). A tool that needs one gets it on its own page only (ADR 0079, ADR 0085, ADR 0088).
 
-1. **Check the tables of ADR 0079 and ADR 0085.** If the tool is listed in one with the feature, name that ADR. Otherwise write an ADR (as above) that adds its row: which tool, which feature, why, and that nothing captured leaves the device. The gamepad has no browser prompt, so its ADR also says what the page can read without asking.
-2. **Declare it in the manifest:** `security: { adr: "0079", permissions: ["camera"] }`. Only `camera`, `microphone`, `display-capture` and `gamepad` can be named.
+1. **Check the tables of ADR 0079, ADR 0085 and ADR 0088.** If the tool is listed in one with the feature, name that ADR. Otherwise write an ADR (as above) that adds its row: which tool, which feature, why, and that nothing captured leaves the device. The gamepad has no browser prompt, so its ADR also says what the page can read without asking.
+2. **Declare it in the manifest:** `security: { adr: "0079", permissions: ["camera"] }`. Only `camera`, `microphone`, `display-capture`, `gamepad` and `screen-wake-lock` can be named.
 3. **Build and check.** `dist/_headers` gets a block for `/<tool-id>/` with `! Permissions-Policy`, then the policy with that feature `(self)`. The privacy page lists the tool by itself, from the manifest.
 4. **Test it in the tool's E2E spec** with the fake devices of `e2e/device-capture.ts`, and check that the page's `Permissions-Policy` header grants exactly what the manifest names (see `webcam-test.spec.ts`). Playwright has no fake gamepad: `gamepad-tester.spec.ts` puts a stand-in behind `navigator.getGamepads()`, and checks the policy with the browser's own.
 5. **Verify on the preview, and after the deploy.** `pnpm check:production` (and its `--preview` run on the pull request) reads every manifest that grants a permission and checks that page's live header and marker.

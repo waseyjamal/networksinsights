@@ -115,16 +115,21 @@ Tools:
   `sessionStorage`, `indexedDB` or cookies: the `device-storage` gate fails on them.
 - A tool that needs more than the site-wide security headers sets `security` in its manifest,
   naming an ADR the owner accepted (ADR 0047). Never widen the site-wide policy for one tool.
-  The camera, the microphone, screen capture and the gamepad stay denied site-wide; a tool page gets
+  The camera, the microphone, screen capture, the gamepad and the screen wake lock stay denied site-wide; a tool page gets
   one only through `security.permissions`, which gives that page alone its own `Permissions-Policy`
   with the feature allowed for our origin (ADR 0079: Webcam Test has `camera`, Screen Recorder has
   `display-capture` and `microphone`; ADR 0085: Microphone Test has `microphone`, Gamepad Tester has
-  `gamepad`, which no browser prompt guards). `check:production` checks each such page's live header.
+  `gamepad`, which no browser prompt guards; ADR 0088: Online Timer and Alarm Clock have `screen-wake-lock`). `check:production` checks each such page's live header.
   An override's `connect-src` may name only a listed outside service (`CONNECT_SERVICES` in
   `packages/tool-sdk/src/services.ts`, ADR 0082: Cloudflare DNS and Google Public DNS, for DNS Lookup
   and SPF DKIM DMARC Checker). The privacy line, the badge, the Quick facts and the privacy page then
   say what is sent and to whom, derived, never typed. DNS tools share `@networksinsights/tool-sdk/dns`
   (pure, for `logic.ts`) and `/dns-fetch` (the one fetch, for `ui.tsx`). Adding a service takes an ADR.
+- Online Timer, Stopwatch and Alarm Clock count from the device's clock, never by adding ticks, and share
+  `@networksinsights/tool-sdk/clock` (pure) and the hooks `useNow`, `useRinger`, `useScreenOn`, `useFullScreen` and
+  `useTabTitle` from `@ui` (ADR 0088). Rings are scheduled ahead on the audio clock; sounds are generated, never files.
+  Only `useTabTitle` changes the tab's title, and never with a visitor's words: Umami sends the title, so
+  `niBeforeSend` in `Analytics.astro` puts the page's own back.
 - A `server` runtime tool follows the server contract of ADR 0050: validate with the manifest
   schema, size limits, per-IP rate limit, daily spending cap, no body logging, no stored user data.
 - Test limits, tolerances and timeouts are never loosened to make a test pass. The only exception is a

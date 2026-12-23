@@ -248,6 +248,67 @@
     cursor: pointer;
   }
 
+  /* ClockFace: large digits with their controls. The face is a size container, so eleven mono digits
+     ("99:59:59.99") always fit its width, on a phone and in full screen. */
+  .ni-clock {
+    container-type: inline-size;
+    display: grid;
+    align-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 1.25rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    background: var(--surface-sunken);
+    color: var(--fg);
+    text-align: center;
+  }
+
+  .ni-clock[data-tone="ringing"] {
+    border-color: var(--brand-ui);
+    background: var(--brand-soft);
+    color: var(--brand-soft-fg);
+  }
+
+  .ni-clock__label {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .ni-clock__time {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: min(14cqw, var(--text-display));
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .ni-clock__note {
+    min-height: 1.5em;
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+
+  .ni-clock__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .ni-clock:fullscreen {
+    border: 0;
+    border-radius: 0;
+  }
+
+  .ni-clock:fullscreen .ni-clock__time {
+    font-size: min(14cqw, 55vh);
+  }
+
   /* DrawPad: a sunken sheet; the ink takes the theme's text colour, so it shows in both themes. */
   .ni-drawpad__canvas {
     display: block;

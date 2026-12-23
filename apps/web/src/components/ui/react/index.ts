@@ -6,6 +6,7 @@ export {
 } from "../../../lib/runtime/device-store";
 // The one DNS-over-HTTPS fetch, to a listed service only (ADR 0082).
 export { type AskOptions, askDns } from "../../../lib/runtime/dns-fetch";
+export type { Ring, RingerState } from "../../../lib/runtime/ringer";
 // Helpers every tool uses to give back a file and to render visitor text safely (ADR 0050).
 export { REVOKE_AFTER_MS, type SaveFileOptions, saveFile } from "../../../lib/runtime/save-file";
 export { SAFE_URL_SCHEMES, safeUrl, setText } from "../../../lib/runtime/text";
@@ -20,6 +21,15 @@ export { Badge, type BadgeProps } from "./Badge";
 export { Button, ButtonLink, type ButtonLinkProps, type ButtonProps } from "./Button";
 export { Card, CardLink, type CardLinkProps, type CardProps } from "./Card";
 export { Checkbox, type CheckboxProps } from "./Checkbox";
+export { ClockFace, type ClockFaceProps } from "./ClockFace";
+export {
+  type ScreenState,
+  useFullScreen,
+  useNow,
+  useRinger,
+  useScreenOn,
+  useTabTitle,
+} from "./clock-hooks";
 export { DataTable, type DataTableProps } from "./DataTable";
 export { DiffView, type DiffViewProps } from "./DiffView";
 export { DrawPad, type DrawPadHandle, type DrawPadProps } from "./DrawPad";
