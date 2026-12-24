@@ -119,20 +119,23 @@ test("says what to do when a number is wrong, unknown or gets no answer", async 
   await tryIt("10.1000/broken", "Crossref did not answer");
 });
 
-test("sorts the list, letters the same year, changes style and downloads for Word", async ({
-  page,
-}) => {
+// The list is tested in three short tests: WebKit in CI paints slowly, and as one test they took 20 to
+// 30 seconds there, up to the limit.
+async function add(page: Page, authors: string, year: string, title: string, publisher = "") {
+  await field(page, "authors").fill(authors);
+  await field(page, "year").fill(year);
+  await field(page, "source-title").fill(title);
+  if (publisher) await field(page, "publisher").fill(publisher);
+  await button(page, "Add to list").click();
+}
+const listed = (page: Page) => field(page, "list").locator("li > p:first-child");
+
+test("sorts the list, letters the same year and changes style", async ({ page }) => {
   await openTool(page, PATH);
-  const add = async (authors: string, year: string, title: string) => {
-    await field(page, "authors").fill(authors);
-    await field(page, "year").fill(year);
-    await field(page, "source-title").fill(title);
-    await button(page, "Add to list").click();
-  };
-  await add("Smith, John", "2020", "Zebras");
-  await add("Smith, John", "2020", "Ants");
-  await add("Adams, Eva\nLee, Kim", "2019", "Lakes and rivers");
-  const items = field(page, "list").locator("li > p:first-child");
+  await add(page, "Smith, John", "2020", "Zebras");
+  await add(page, "Smith, John", "2020", "Ants");
+  await add(page, "Adams, Eva\nLee, Kim", "2019", "Lakes and rivers");
+  const items = listed(page);
   await expect(items).toHaveText([
     "Adams, E., & Lee, K. (2019). Lakes and rivers.",
     "Smith, J. (2020a). Ants.",
@@ -146,15 +149,31 @@ test("sorts the list, letters the same year, changes style and downloads for Wor
     "Smith, John. Ants. 2020.",
     "---. Zebras. 2020.",
   ]);
+});
 
+test("puts a source back in the fields to edit it", async ({ page }) => {
+  await openTool(page, PATH);
+  await field(page, "style").selectOption("mla");
+  await add(page, "Smith, John", "2020", "Zebras");
+  await add(page, "Smith, John", "2020", "Ants");
   await page.getByRole("button", { name: "Edit Zebras" }).click();
   await expect(field(page, "source-title")).toHaveValue("Zebras");
   await expect(field(page, "source-title")).toBeFocused();
   await field(page, "publisher").fill("Oxford University Press");
   await button(page, "Save changes").click();
-  await expect(items.nth(2)).toHaveText("---. Zebras. Oxford UP, 2020.");
+  await expect(listed(page)).toHaveText([
+    "Smith, John. Ants. 2020.",
+    "---. Zebras. Oxford UP, 2020.",
+  ]);
+});
+
+test("removes a source and downloads the rest for Word", async ({ page }) => {
+  await openTool(page, PATH);
+  await field(page, "style").selectOption("mla");
+  await add(page, "Smith, John", "2020", "Zebras", "Oxford University Press");
+  await add(page, "Smith, John", "2020", "Ants");
   await page.getByRole("button", { name: "Remove Ants" }).click();
-  await expect(items).toHaveCount(2);
+  await expect(listed(page)).toHaveText(["Smith, John. Zebras. Oxford UP, 2020."]);
 
   const [saved] = await Promise.all([
     page.waitForEvent("download"),
