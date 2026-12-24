@@ -9,8 +9,18 @@ import type { ArchiveLimits } from "@networksinsights/tool-sdk/zip";
 
 export { isTextPart, sniffOffice as sniff } from "@networksinsights/tool-sdk/office";
 
-import type { Skipped } from "./docx";
+import type { Skipped } from "@networksinsights/tool-sdk/docx";
 
+export {
+  type Block,
+  formatNumber,
+  type Paragraph,
+  type ReadResult,
+  readDocument,
+  resolvePath,
+  type Skipped,
+  type WordDocument,
+} from "@networksinsights/tool-sdk/docx";
 export {
   alignGlyphs,
   FONT_FILES,
@@ -21,16 +31,6 @@ export {
   type Measurer,
   scriptName,
 } from "@networksinsights/tool-sdk/pdf-fonts";
-export {
-  type Block,
-  formatNumber,
-  type Paragraph,
-  type ReadResult,
-  readDocument,
-  resolvePath,
-  type Skipped,
-  type WordDocument,
-} from "./docx";
 export {
   fontsNeeded,
   type LaidOutPage,

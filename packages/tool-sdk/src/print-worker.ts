@@ -239,8 +239,11 @@ export function pdfPainter(
             width: mark.width,
             height: mark.height,
           };
+          if (mark.actualText) beginActualText(page, mark.actualText);
           if (image) page.drawImage(image, box);
           else page.drawRectangle({ ...box, color: colorOf("E5E5E5") });
+          if (mark.actualText)
+            page.pushOperators(PDFOperator.of(PDFOperatorNames.EndMarkedContent));
           break;
         }
         case "text": {

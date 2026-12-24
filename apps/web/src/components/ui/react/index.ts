@@ -8,6 +8,8 @@ export {
 } from "../../../lib/runtime/device-store";
 // The one DNS-over-HTTPS fetch, to a listed service only (ADR 0082).
 export { type AskOptions, askDns } from "../../../lib/runtime/dns-fetch";
+// The one look-up of a public record by its number, from a listed service only (ADR 0093).
+export { type LookUpOptions, lookUp } from "../../../lib/runtime/lookup-fetch";
 export type { Ring, RingerState } from "../../../lib/runtime/ringer";
 // Helpers every tool uses to give back a file and to render visitor text safely (ADR 0050).
 export { REVOKE_AFTER_MS, type SaveFileOptions, saveFile } from "../../../lib/runtime/save-file";

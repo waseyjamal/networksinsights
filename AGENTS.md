@@ -73,21 +73,24 @@ Tools:
   tool's `worker.ts`; `logic.ts` takes the library as a parameter and imports nothing (ADR 0062).
   Compress PDF, Unlock PDF and Extract Images from PDF use `@embedpdf/pdfium` 2.15.1 only from `worker.ts` (ADR 0090); its
   wasm is the hashed file Vite emits. FreeType inside it is used under the FTL, never the GPLv2, with its notice in `credits.ts`.
-- Word to PDF Converter, Excel to PDF Converter, Barcode Generator, Address Label Maker, Bulk Certificate Maker and Handwriting
-  Worksheet Maker embed fonts only through `@pdf-lib/fontkit` 1.1.1, with `regenerator-runtime` 0.14.1 imported
-  first, only from their `worker.ts` (ADR 0087, ADR 0090, ADR 0092). Their fonts are the four `@expo-google-fonts` Noto packages 0.4.2
+- Word to PDF Converter, Excel to PDF Converter, Barcode Generator, Address Label Maker, Bulk Certificate Maker, Handwriting
+  Worksheet Maker and WhatsApp Chat to PDF embed fonts only through `@pdf-lib/fontkit` 1.1.1, with `regenerator-runtime` 0.14.1 imported
+  first, only from their `worker.ts` (ADR 0087, ADR 0090, ADR 0092, ADR 0093). Their fonts are the four `@expo-google-fonts` Noto packages 0.4.2
   and Andika, Playwrite IN and Great Vibes 0.4.1, served unmodified from `/vendor/expo-google-fonts-<family>/<version>/` (`apps/web/src/config/fonts.ts`) and padded by
   `alignGlyphs` (`@networksinsights/tool-sdk/pdf-fonts`) before pdf-lib subsets them. Office files are read with
   `@networksinsights/tool-sdk/office` (index checks before unpacking) and `/xml` (a DOCTYPE is always refused).
 - Tools share document code through the SDK, never by copying it or importing another tool's folder (ADR 0090): `/pdf-table`
   (tables in a PDF), `/xlsx` and `/number-format` (reading workbooks), `/xlsx-write` (writing them), `/diff` (matching two
-  lists). They are pure; a library is handed in by the tool's `worker.ts`. Video, audio and image tools share the same way
+  lists), `/docx` (reading a Word document) and `/pdf-lines` (a PDF page's lines in reading order, ADR 0093). They are pure; a library is handed in by the tool's `worker.ts`. Video, audio and image tools share the same way
   (ADR 0091): `/subtitles` (SRT and WebVTT), `/silence`, `/video` (probing, which files a browser can make, 1080p, steady
   sound) and `/canvas-text`; the WebCodecs questions are `codecsFor`, `browserEncoders` and `decodesSound` from `@ui`.
   Tools that print share (ADR 0092): `/csv`, `/lists` and `/list-file` (a visitor's list), `/label-sheets` (only layouts with a
   published source, named in the ADR), `/pdf-marks` (pages as marks) and, for `worker.ts` only, `/print-worker` (fonts, the PDF and
   the preview drawn from the same marks). A preview made while the visitor types uses `usePreview` from `@ui`, never a
   cancelled job. Barcode Generator has its own encoders: no barcode library.
+- Citation styles, syllable rules and the Kruti Dev table are our own code (ADR 0093): never `citeproc`, a CSL file or a GPL
+  converter. ATS Resume Checker never shows a score. Emoji in WhatsApp Chat to PDF are pictures from the device's own font; a
+  script the fonts lack is named before the PDF is made.
 - Text drawn into a video uses only Noto Sans Bold from `/vendor/expo-google-fonts-noto-sans/0.4.2/`, registered in `worker.ts`
   (`TEXT_FONT`, ADR 0091); a script it lacks is refused by name (`missingScripts`). GIF Compressor packs with its own code:
   never gifsicle (GPL).
@@ -135,7 +138,7 @@ Tools:
   `gamepad`, which no browser prompt guards; ADR 0088: Online Timer and Alarm Clock have `screen-wake-lock`). `check:production` checks each such page's live header.
   An override's `connect-src` may name only a listed outside service (`CONNECT_SERVICES` in
   `packages/tool-sdk/src/services.ts`, ADR 0082: Cloudflare DNS and Google Public DNS, for DNS Lookup
-  and SPF DKIM DMARC Checker). The privacy line, the badge, the Quick facts and the privacy page then
+  and SPF DKIM DMARC Checker; ADR 0093: Crossref and Open Library, for Citation Generator, through `lookUp` from `@ui`). The privacy line, the badge, the Quick facts and the privacy page then
   say what is sent and to whom, derived, never typed. DNS tools share `@networksinsights/tool-sdk/dns`
   (pure, for `logic.ts`) and `/dns-fetch` (the one fetch, for `ui.tsx`). Adding a service takes an ADR.
 - Online Timer, Stopwatch and Alarm Clock count from the device's clock, never by adding ticks, and share
