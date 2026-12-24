@@ -71,7 +71,8 @@ export function unpackEntry(
   let out: Uint8Array;
   if (record.method === 0) {
     if (record.compressedSize !== record.uncompressedSize) throw new OfficeError("bomb");
-    out = data;
+    // A copy: pdf-lib reads a JPEG from the start of its buffer, not from where a part of one begins.
+    out = data.slice();
   } else if (record.method === 8) {
     out = new Uint8Array(record.uncompressedSize);
     let produced = 0;

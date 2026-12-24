@@ -71,11 +71,11 @@ Tools:
   `logic.ts` and refuse encrypted, ZIP64 and oversized archives before unpacking anything.
 - Formatter libraries (`yaml` 2.9.1, `xml-formatter` 3.7.0, `sql-formatter` 15.9.0) load only from a
   tool's `worker.ts`; `logic.ts` takes the library as a parameter and imports nothing (ADR 0062).
-  Compress PDF, Unlock PDF and Extract Images from PDF use `@embedpdf/pdfium` 2.15.1 only from `worker.ts` (ADR 0090); its
+  Compress PDF, Unlock PDF, Protect PDF with Password and Extract Images from PDF use `@embedpdf/pdfium` 2.15.1 only from `worker.ts` (ADR 0090, ADR 0094); its
   wasm is the hashed file Vite emits. FreeType inside it is used under the FTL, never the GPLv2, with its notice in `credits.ts`.
 - Word to PDF Converter, Excel to PDF Converter, Barcode Generator, Address Label Maker, Bulk Certificate Maker, Handwriting
-  Worksheet Maker and WhatsApp Chat to PDF embed fonts only through `@pdf-lib/fontkit` 1.1.1, with `regenerator-runtime` 0.14.1 imported
-  first, only from their `worker.ts` (ADR 0087, ADR 0090, ADR 0092, ADR 0093). Their fonts are the four `@expo-google-fonts` Noto packages 0.4.2
+  Worksheet Maker, WhatsApp Chat to PDF, EPUB to PDF, Fillable PDF Form Creator and Outlook MSG and EML Viewer embed fonts only through
+  `@pdf-lib/fontkit` 1.1.1, with `regenerator-runtime` 0.14.1 imported first, only from their `worker.ts` (ADR 0087, ADR 0090, ADR 0092 to 0094). Their fonts are the four `@expo-google-fonts` Noto packages 0.4.2
   and Andika, Playwrite IN and Great Vibes 0.4.1, served unmodified from `/vendor/expo-google-fonts-<family>/<version>/` (`apps/web/src/config/fonts.ts`) and padded by
   `alignGlyphs` (`@networksinsights/tool-sdk/pdf-fonts`) before pdf-lib subsets them. Office files are read with
   `@networksinsights/tool-sdk/office` (index checks before unpacking) and `/xml` (a DOCTYPE is always refused).
@@ -88,6 +88,14 @@ Tools:
   published source, named in the ADR), `/pdf-marks` (pages as marks) and, for `worker.ts` only, `/print-worker` (fonts, the PDF and
   the preview drawn from the same marks). A preview made while the visitor types uses `usePreview` from `@ui`, never a
   cancelled job. Barcode Generator has its own encoders: no barcode library.
+- Documents share more (ADR 0094): `/html` and `/css` (our own forgiving readers: never `DOMParser`, never a library), `/html-doc` (HTML as
+  the blocks of a document), `/doc-layout` (those blocks as pages, Word to PDF's own engine) and, for `worker.ts` only, `/doc-worker` (the
+  PDF), `/pdfjs-worker` (how a worker opens, draws and reads a PDF) and `/pdfium-worker`. `/pdf-page` turns places on a page as seen into
+  the PDF's own, `/page-list` reads "1, 3-4", `/picture-facts` sizes a picture. A new PDF tool uses them; it never copies an older tool.
+- Mail and books are hostile input (ADR 0094): nothing in them is ever fetched, only listed elements and styles are drawn, as React
+  elements, and a link shows where it really leads. Outlook MSG and EML Viewer has its own `.msg` and `.eml` readers: no library.
+- Protect PDF with Password sets AES-256 only, keeps no password, says a lost one cannot be recovered, and gives a copy back only after
+  PDFium and PDF.js have read it again. A PDF that is locked already is refused, never opened.
 - Citation styles, syllable rules and the Kruti Dev table are our own code (ADR 0093): never `citeproc`, a CSL file or a GPL
   converter. ATS Resume Checker never shows a score. Emoji in WhatsApp Chat to PDF are pictures from the device's own font; a
   script the fonts lack is named before the PDF is made.

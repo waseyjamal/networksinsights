@@ -1,6 +1,6 @@
 // Pure logic of "Word to PDF Converter": the file rules, the checks on the .docx package before
 // anything is unpacked, the fonts and their addresses, and the notes the page shows about what
-// the PDF could not hold. Reading the document is docx.ts, placing it on pages is layout.ts;
+// the PDF could not hold. Reading the document is the SDK's docx.ts, placing it on pages its doc-layout.ts;
 // worker.ts unpacks the parts with fflate (ADR 0064), loads the fonts and draws the pages with
 // pdf-lib and fontkit (ADR 0057, ADR 0087).
 
@@ -11,6 +11,13 @@ export { isTextPart, sniffOffice as sniff } from "@networksinsights/tool-sdk/off
 
 import type { Skipped } from "@networksinsights/tool-sdk/docx";
 
+export {
+  fontsNeeded,
+  type LaidOutPage,
+  type LayoutResult,
+  layoutDocument,
+  type Mark,
+} from "@networksinsights/tool-sdk/doc-layout";
 export {
   type Block,
   formatNumber,
@@ -31,13 +38,6 @@ export {
   type Measurer,
   scriptName,
 } from "@networksinsights/tool-sdk/pdf-fonts";
-export {
-  fontsNeeded,
-  type LaidOutPage,
-  type LayoutResult,
-  layoutDocument,
-  type Mark,
-} from "./layout";
 
 export const LIMITS = {
   /** 50 MB, one document at a time. */

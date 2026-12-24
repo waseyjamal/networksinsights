@@ -13,6 +13,40 @@ export interface FontInfo {
   mono: boolean;
 }
 
+/** Names of the standard PDF fonts, as the fonts Word users know. */
+const STANDARD_FAMILIES: Record<string, string> = {
+  helvetica: "Arial",
+  arial: "Arial",
+  times: "Times New Roman",
+  "times new roman": "Times New Roman",
+  courier: "Courier New",
+  "courier new": "Courier New",
+  symbol: "Symbol",
+  "zapf dingbats": "Zapf Dingbats",
+};
+
+/**
+ * The family of a PDF font name: the subset tag ("ABCDEF+") and the style ("-BoldItalic",
+ * ",Bold") go, "MT" and "PS" endings go, and CamelCase becomes words: "ABCDEF+TimesNewRomanPS-BoldMT"
+ * → "Times New Roman".
+ */
+export function familyOf(font: FontInfo): string {
+  let name = font.name.replace(/^[A-Z]{6}\+/, "");
+  name = name.split(/[-,]/)[0] ?? name;
+  name = name.replace(/(PSMT|PS|MT)$/, "");
+  name = name.replace(/([a-z])([A-Z])/g, "$1 $2").trim();
+  const known = STANDARD_FAMILIES[name.toLowerCase()];
+  if (known) return known;
+  if (name === "" || /^(g_|f\d|font\d|T\d|C\d_)/i.test(name))
+    return font.mono ? "Courier New" : font.serif ? "Times New Roman" : "Arial";
+  return name;
+}
+
+/** Whether a font is bold or italic, by what PDF.js knows of it or by its name. */
+export const isBold = (font: FontInfo) =>
+  font.bold || /bold|black|heavy|semibold|demibold|demi\b/i.test(font.name);
+export const isItalic = (font: FontInfo) => font.italic || /italic|oblique/i.test(font.name);
+
 /** One piece of text on a page as shown: top left at 0, y going down, in points. */
 export interface TextPiece {
   text: string;
@@ -69,7 +103,7 @@ export function groupLines(pieces: readonly TextPiece[]): Line[] {
 }
 
 /** Runs of pieces with no wide gap between them: a line of a table or two columns splits here. */
-function segments(line: Line): TextPiece[][] {
+export function segments(line: Line): TextPiece[][] {
   const found: TextPiece[][] = [];
   let current: TextPiece[] = [];
   let end = Number.NEGATIVE_INFINITY;

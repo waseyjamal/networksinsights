@@ -41,6 +41,8 @@ export interface RunStyle {
   csSize: number | null;
   caps: boolean;
   vertAlign: "baseline" | "superscript" | "subscript";
+  /** Where the words lead: "#…" is a place in the document, anything else an address (ADR 0094). */
+  link?: string | undefined;
 }
 
 export type Inline =
@@ -74,6 +76,8 @@ export interface ParagraphStyle {
   tabs: number[];
   shading: string | null;
   contextualSpacing: boolean;
+  /** Its shading also fills the space after a paragraph above with the same shading (ADR 0094). */
+  joinShading?: boolean;
 }
 
 export interface Label {
@@ -91,6 +95,8 @@ export interface Paragraph {
   /** The run style of the paragraph mark: an empty paragraph's height comes from it. */
   markStyle: RunStyle;
   label: Label | null;
+  /** The places links can go to that start here (ADR 0094). */
+  places?: readonly string[];
 }
 
 export interface Border {
