@@ -34,7 +34,8 @@ The owner approved five tools as one pull request on 2026-12-24: Burn Subtitles 
 
 - A fix to the subtitle reader, the silence finder or the browser questions reaches every tool that uses it, and a change to one of these modules runs the full test suite (ADR 0054).
 - Upgrading the Noto Sans package now means running the specs of the two video tools as well as those of the PDF tools.
-- The E2E specs open the finished videos in the browser's own player and compare pictures and sound with clips whose grey level and tones tell the time (`e2e/playback.ts`, `e2e/timeline.ts`), so a cut or a subtitle that is late fails.
+- The E2E specs open the finished videos in the browser's own player and compare pictures and sound with clips whose growing bar and tones tell the time (`e2e/playback.ts`, `e2e/timeline.ts`), so a cut or a subtitle that is late fails.
+- Resize Video never asks a decoded frame for a part of itself: WebKit ignores the part and squeezes the whole frame in (CI, 2026-12-24). It draws the frame whole on a canvas and takes the part from there, as its preview does.
 - Browsers without WebCodecs video encoding get a message instead of a result, before any work.
 
 ## Revisit when

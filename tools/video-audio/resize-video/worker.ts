@@ -45,15 +45,35 @@ function canvasOf(width: number, height: number): [OffscreenCanvas, Context] {
   return [canvas, context];
 }
 
-/** Draws a part of the original picture somewhere: a decoded frame or a canvas. */
-type Draw = (context: Context, placement: Placement) => void;
+/**
+ * Draws a part of the original picture, held whole on a canvas. Parts are never taken from a decoded
+ * frame itself: WebKit ignores the part asked for and squeezes the whole frame in.
+ */
+const partOf =
+  (whole: OffscreenCanvas, source: Size) =>
+  (context: Context, { from, to }: Placement) => {
+    // The canvas may hold the picture smaller than it is.
+    const scale = whole.width / source.width;
+    context.drawImage(
+      whole,
+      from.x * scale,
+      from.y * scale,
+      from.width * scale,
+      from.height * scale,
+      to.x,
+      to.y,
+      to.width,
+      to.height,
+    );
+  };
 
 /**
  * Draws a picture in the new shape. The blurred background is the picture shrunk to a few dozen
  * pixels and enlarged again in two steps, which every browser does the same way and quickly;
  * canvas filters are missing in Safari.
  */
-function createStage(source: Size, size: Size, look: Look) {
+function createStage(whole: OffscreenCanvas, source: Size, size: Size, look: Look) {
+  const draw = partOf(whole, source);
   const [canvas, context] = canvasOf(size.width, size.height);
   const main = look.fill === "crop" ? cover(source, size, look.position) : contain(source, size);
   const covers = main.to.width >= size.width && main.to.height >= size.height;
@@ -69,7 +89,7 @@ function createStage(source: Size, size: Size, look: Look) {
   const behind = cover(source, { width: tiny.width, height: tiny.height });
   return {
     canvas,
-    paint(draw: Draw) {
+    paint() {
       if (!covers && look.fill === "blur") {
         draw(tinyContext, behind);
         middleContext.drawImage(tiny, 0, 0, middle.width, middle.height);
@@ -87,7 +107,7 @@ function createStage(source: Size, size: Size, look: Look) {
 }
 
 /** The last frame decoded for the preview, so a new look needs no decoding. */
-let last: { key: string; canvas: OffscreenCanvas; scale: number } | null = null;
+let last: { key: string; canvas: OffscreenCanvas } | null = null;
 
 async function frame(job: Extract<Job, { kind: "frame" }>): Promise<ImageBitmap> {
   const key = `${job.id} ${job.at}`;
@@ -105,23 +125,10 @@ async function frame(job: Extract<Job, { kind: "frame" }>): Promise<ImageBitmap>
     } finally {
       input.dispose();
     }
-    last = { key, canvas, scale: small.width / job.source.width };
+    last = { key, canvas };
   }
-  const { canvas, scale } = last;
-  const stage = createStage(job.source, job.size, job.look);
-  stage.paint((context, { from, to }) =>
-    context.drawImage(
-      canvas,
-      from.x * scale,
-      from.y * scale,
-      from.width * scale,
-      from.height * scale,
-      to.x,
-      to.y,
-      to.width,
-      to.height,
-    ),
-  );
+  const stage = createStage(last.canvas, job.source, job.size, job.look);
+  stage.paint();
   return stage.canvas.transferToImageBitmap();
 }
 
@@ -141,7 +148,8 @@ defineWorker<Job, JobResult>(
 
     const { source, size, look, offer } = job;
     progress({ done: 0, total: 1000, stage: "Reading the video" });
-    const stage = createStage(source, size, look);
+    const [whole, wholeContext] = canvasOf(source.width, source.height);
+    const stage = createStage(whole, source, size, look);
     const input = fresh(job.file);
     try {
       const output = new Output({
@@ -169,19 +177,8 @@ defineWorker<Job, JobResult>(
                 processedWidth: size.width,
                 processedHeight: size.height,
                 process: (sample) => {
-                  stage.paint((context, { from, to }) =>
-                    sample.draw(
-                      context,
-                      from.x,
-                      from.y,
-                      from.width,
-                      from.height,
-                      to.x,
-                      to.y,
-                      to.width,
-                      to.height,
-                    ),
-                  );
+                  sample.draw(wholeContext, 0, 0, source.width, source.height);
+                  stage.paint();
                   return stage.canvas;
                 },
               },
