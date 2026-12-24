@@ -1,0 +1,43 @@
+GIF Compressor makes an animated GIF smaller in your browser and plays the new one next to the original, so you can judge the difference yourself. It helps when a chat app, a forum or an email refuses a GIF for its size, or when a page with animations loads slowly. Pick one of three levels, name the size you need, or set the loss, colours, width and frames on your own.
+
+## How to use
+
+1. Drop a GIF on the box, or click it to choose one. The page shows its size, its dimensions, how many frames it has and how long it plays.
+2. Under How much smaller, start with Medium. Light can hardly be told from the original, Strong shows grain.
+3. For an upload limit, choose Aim for a file size and type the limit in KB. The tool tries gentle settings first and stops at the first that fit.
+4. Choose My own settings to set the loss, the number of colours, a smaller width, or to keep only every second, third or fourth frame.
+5. Press Compress GIF, compare the two animations, then download the new one.
+
+## Examples
+
+A test GIF of our own, 480 × 270 with 16 frames of a grainy, photo-like picture that partly moves, was 1,079 KB:
+
+| Level | New size | What you see |
+| --- | --- | --- |
+| Light | 762 KB | No difference at normal size |
+| Medium | 495 KB | A little more grain |
+| Strong | 396 KB | Clearly rougher |
+
+A drawing or a screen recording behaves differently: large flat areas already pack well, so most of the saving there comes from writing only the part of each frame that changed. With My own settings and a loss of 0, every pixel stays exactly as it was as long as the GIF uses no more than 255 colours in all.
+
+## Limits
+
+One GIF at a time, up to 50 MB, 3,000 frames and 16 million pixels a frame. A GIF can never be enlarged here, only kept or made smaller. If nothing smaller comes out, the tool says so and offers no file. A size that is far too small for the animation may not be reached; you then get the smallest result, with a note. Comments and other hidden text in the file are left out. Long or large animations take a while, and other formats, such as animated WebP, are not read.
+
+## FAQ
+
+### How does lossy GIF compression work?
+
+A GIF stores runs of pixels it has already seen as one short code. The lossy setting lets a run continue when the next colour is only close to the expected one, so runs get longer and fewer codes are needed. The price is a fine grain, strongest in soft gradients.
+
+### Which setting should I change first?
+
+Width. Half the width means a quarter of the pixels in every frame, and a chat window shows a small animation anyway. After that try fewer frames, then more loss. Going below 64 colours tends to show as bands in skies and faces.
+
+### Does the animation play at the same speed afterwards?
+
+Yes. When frames are left out or two neighbours look the same, their time is added to the frame before, so the whole loop lasts just as long. How often the animation repeats is kept too.
+
+### Would a video be smaller than a GIF?
+
+Usually, and by a lot, because video formats describe movement and GIF does not. Use a GIF where only pictures are allowed, and a short MP4 or WebM video wherever the app accepts one.
