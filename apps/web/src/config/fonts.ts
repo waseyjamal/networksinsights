@@ -1,4 +1,5 @@
-// Where the Noto fonts Word to PDF embeds are served on this site (ADR 0087). The route
+// Where the Noto fonts the PDF converters embed (ADR 0087, ADR 0090), and the video tools draw with
+// (ADR 0091), are served on this site. The route
 // `pages/vendor/[font]/[...path].ts` copies them, unmodified, from the installed
 // `@expo-google-fonts/*` packages, which publish Google Fonts' TTF builds of Noto under the OFL.
 // Each package has its own folder named after it and its exact version, so a folder never changes

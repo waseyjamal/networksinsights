@@ -19,7 +19,7 @@ export default defineTool({
     mode: z.enum(["copy", "wav"]),
   }),
   limits: { maxInputBytes: LIMITS.maxInputBytes, maxFiles: LIMITS.maxFiles },
-  related: ["video-trimmer", "audio-converter", "audio-to-mp3", "video-to-audio"],
+  related: ["video-trimmer", "audio-converter", "audio-to-mp3", "video-to-audio", "audio-to-video"],
   added: "2026-10-06",
   updated: "2026-10-06",
 });

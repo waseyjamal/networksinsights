@@ -80,7 +80,12 @@ Tools:
   `@networksinsights/tool-sdk/office` (index checks before unpacking) and `/xml` (a DOCTYPE is always refused).
 - Tools share document code through the SDK, never by copying it or importing another tool's folder (ADR 0090): `/pdf-table`
   (tables in a PDF), `/xlsx` and `/number-format` (reading workbooks), `/xlsx-write` (writing them), `/diff` (matching two
-  lists). They are pure; a library is handed in by the tool's `worker.ts`.
+  lists). They are pure; a library is handed in by the tool's `worker.ts`. Video, audio and image tools share the same way
+  (ADR 0091): `/subtitles` (SRT and WebVTT), `/silence`, `/video` (probing, which files a browser can make, 1080p, steady
+  sound) and `/canvas-text`; the WebCodecs questions are `codecsFor`, `browserEncoders` and `decodesSound` from `@ui`.
+- Text drawn into a video uses only Noto Sans Bold from `/vendor/expo-google-fonts-noto-sans/0.4.2/`, registered in `worker.ts`
+  (`TEXT_FONT`, ADR 0091); a script it lacks is refused by name (`missingScripts`). GIF Compressor packs with its own code:
+  never gifsicle (GPL).
 - AI models run with `onnxruntime-web` 1.30.0 (MIT), plain wasm backend on one thread, only from a tool's
   `worker.ts`, importing `onnxruntime-web/wasm` (ADR 0066). Its wasm is served unmodified from
   `/vendor/onnxruntime-web/<version>/`; `pnpm check:budgets` fails if any other page can load it. Each model is

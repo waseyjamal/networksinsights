@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { TEXT_FONT_URL } from "../../../../packages/tool-sdk/src/canvas-text";
 import { LIBHEIF_ASSETS } from "../../../../tools/image/heic-to-jpg/logic";
 import {
   PDFJS_ASSETS as OCR_PDFJS_ASSETS,
@@ -68,6 +69,10 @@ describe("credits", () => {
 
   it("serves every font Word to PDF Converter loads, from the folder of its package (ADR 0087)", () => {
     for (const url of Object.values(FONT_FILES)) expect(FONT_URLS, url).toContain(url);
+  });
+
+  it("serves the font the video tools draw with (ADR 0091)", () => {
+    expect(FONT_URLS).toContain(TEXT_FONT_URL);
   });
 
   it("credits exifr and imagetracerjs at the versions installed (ADR 0069)", () => {

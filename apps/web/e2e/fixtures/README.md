@@ -24,6 +24,8 @@ real person and a speech model needs a real voice. They are dedicated to the pub
 | `portrait-matte.png` | 512 × 640 greyscale, MODNet's matte for `portrait.png` from onnxruntime 1.23.0 | `background-remover.spec.ts` |
 | `speech-13s.wav` | 13 s of English speech, the opening sentence of the Gettysburg Address, 24 kHz mono 16-bit PCM | `speech-to-text.spec.ts`, `subtitle-generator.spec.ts` |
 | `speech-70s.wav` | 70 s of the same reading from the same point, 16 kHz mono 16-bit PCM: three 30-second windows | `speech-to-text.spec.ts`, `subtitle-generator.spec.ts` |
+| `timeline-10s-h264-aac.mp4` | 10 s, 320 × 180, 30 fps: the upper half is dark with a white bar that grows from the left and tells the time (32 pixels a second), the lower half is red, green and blue from left to right; a 440 Hz tone sounds from 1 to 3, 4.5 to 6.5 and 6.8 to 8 s. H.264 and stereo AAC | `burn-subtitles-into-video.spec.ts`, `resize-video.spec.ts`, `auto-jump-cut.spec.ts` |
+| `timeline-10s-vp9-opus.webm` | The same clip as VP9 and Opus in WebM | the same three specs |
 | `speech-13s-vp9-opus.webm` | `speech-13s.wav` as the sound of a 13 s, 64 × 48, 4 fps test pattern: VP9 and mono Opus at 48 kHz in WebM, 63 KB | `subtitle-generator.spec.ts` |
 
 ## How they were made (2026-10-04)
@@ -80,6 +82,16 @@ ffmpeg -f lavfi -i "testsrc2=size=480x270:rate=24:duration=8" -f lavfi -i "sine=
 A1="sine=frequency=440:sample_rate=48000:duration=1"
 ffmpeg -f lavfi -i "$A1" -ac 2 -c:a aac -b:a 64k -map_metadata -1 -fflags +bitexact -movflags +faststart tone-aac.m4a
 ffmpeg -f lavfi -i "$A1" -ac 2 -c:a libopus -b:a 64k -map_metadata -1 -fflags +bitexact tone-opus.ogg
+```
+
+The two timeline clips (2026-12-24), with the same encoders:
+
+```bash
+G="if(lt(Y,90),if(lt(X,32*T),235,20)"
+V="color=c=black:s=320x180:r=30:d=10,format=rgb24,geq=r='$G,if(lt(X,107),220,0))':g='$G,if(between(X,107,212),200,0))':b='$G,if(gt(X,212),220,0))'"
+A="aevalsrc='0.4*sin(2*PI*440*t)*(between(t,1,3)+between(t,4.5,6.5)+between(t,6.8,8))':s=48000:d=10"
+ffmpeg -f lavfi -i "$V" -f lavfi -i "$A" -c:v libopenh264 -b:v 300k -pix_fmt yuv420p -c:a aac -b:a 64k -ac 2 -map_metadata -1 -movflags +faststart -fflags +bitexact timeline-10s-h264-aac.mp4
+ffmpeg -f lavfi -i "$V" -f lavfi -i "$A" -c:v libvpx-vp9 -pix_fmt yuv420p -crf 24 -b:v 0 -g 60 -row-mt 1 -cpu-used 5 -c:a libopus -b:a 48k -ac 2 -map_metadata -1 -fflags +bitexact timeline-10s-vp9-opus.webm
 ```
 
 PDFs for the OCR tests are written at run time by `support/test-pdf.ts`, and files over a size

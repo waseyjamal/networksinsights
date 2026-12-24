@@ -20,7 +20,13 @@ export default defineTool({
     reencode: z.boolean(),
   }),
   limits: { maxInputBytes: LIMITS.maxInputBytes, maxFiles: LIMITS.maxFiles },
-  related: ["video-trimmer", "video-speed-changer", "video-compressor", "rotate-pdf"],
+  related: [
+    "video-trimmer",
+    "video-speed-changer",
+    "video-compressor",
+    "rotate-pdf",
+    "resize-video",
+  ],
   added: "2026-12-15",
   updated: "2026-12-15",
 });

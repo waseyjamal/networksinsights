@@ -214,7 +214,8 @@ export const credits: readonly Credit[] = [
     version: "1.0.3",
     license: "MIT",
     url: "https://github.com/mattdesl/gifenc",
-    usedFor: "Choosing the colours of each frame and writing the GIF in Video to GIF",
+    usedFor:
+      "Choosing the colours of each frame in Video to GIF, Images to GIF and GIF Compressor, and writing the GIF in the first two",
     notice: `Copyright (c) 2017 Matt DesLauriers. ${MIT_TERMS}`,
   },
   {
@@ -391,7 +392,7 @@ export const credits: readonly Credit[] = [
     version: "0.4.2",
     license: "OFL-1.1",
     url: "https://github.com/notofonts/latin-greek-cyrillic",
-    usedFor: `The font Word to PDF Converter and Excel to PDF Converter embed for Latin, Greek and Cyrillic text in a sans-serif typeface, served unmodified from ${fontBase(FONT_PACKAGES[0])} (ADR 0087, ADR 0090)`,
+    usedFor: `The font Word to PDF Converter and Excel to PDF Converter embed for Latin, Greek and Cyrillic text in a sans-serif typeface, and the font Burn Subtitles into Video and Audio to Video with Waveform draw with, served unmodified from ${fontBase(FONT_PACKAGES[0])} (ADR 0087, ADR 0090, ADR 0091)`,
     licenseFiles: [`${fontBase(FONT_PACKAGES[0])}OFL.txt`],
     sourceUrls: [
       "https://github.com/notofonts/latin-greek-cyrillic",
