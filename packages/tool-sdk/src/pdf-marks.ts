@@ -33,7 +33,8 @@ export type Mark =
       color: string;
       dash: "solid" | "dashed" | "dotted";
     }
-  | ({ kind: "image"; path: string } & Box)
+  /** `actualText` is what a picture of a character says, such as an emoji, for copying (ADR 0093). */
+  | ({ kind: "image"; path: string; actualText?: string } & Box)
   | {
       kind: "text";
       x: number;

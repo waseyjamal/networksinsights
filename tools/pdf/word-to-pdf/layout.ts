@@ -5,15 +5,6 @@
 // pictures) per page that worker.ts draws with pdf-lib. Coordinates are points from the page's
 // top left corner.
 
-import {
-  type FontKey,
-  familyClass,
-  isDevanagari,
-  joins,
-  type Measurer,
-  monoSymbol,
-  scriptName,
-} from "@networksinsights/tool-sdk/pdf-fonts";
 import type {
   Block,
   Cell,
@@ -24,7 +15,16 @@ import type {
   Section,
   Table,
   WordDocument,
-} from "./docx";
+} from "@networksinsights/tool-sdk/docx";
+import {
+  type FontKey,
+  familyClass,
+  isDevanagari,
+  joins,
+  type Measurer,
+  monoSymbol,
+  scriptName,
+} from "@networksinsights/tool-sdk/pdf-fonts";
 
 // ---------------------------------------------------------------------------------------------
 // Fonts

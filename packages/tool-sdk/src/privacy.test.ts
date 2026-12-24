@@ -39,6 +39,20 @@ describe("privacyStatement", () => {
       );
     });
 
+    it("names Crossref and Open Library for a tool that looks up sources (ADR 0093)", () => {
+      expect(
+        privacyStatement("client", dns("https://api.crossref.org", "https://openlibrary.org")).text,
+      ).toBe(
+        "Runs in your browser — the DOIs and ISBNs you look up are sent to Crossref or Open Library",
+      );
+    });
+
+    it("refuses services that would receive different things", () => {
+      expect(() =>
+        privacyStatement("client", dns("https://api.crossref.org", "https://dns.google")),
+      ).toThrow(/must all receive the same thing/);
+    });
+
     it("keeps the on-device sentence when nothing is sent elsewhere", () => {
       expect(privacyStatement("client", {}).text).toBe(privacyStatements.onDevice);
       expect(privacyStatement("worker", { sources: {} }).onDevice).toBe(true);

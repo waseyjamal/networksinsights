@@ -1,15 +1,10 @@
-// The reading half of "Word to PDF Converter": the parts of a .docx (WordprocessingML, ECMA-376)
-// become a plain document model, with every style already resolved. Pure: it takes the parts'
-// text and parses it with the tool SDK's XML reader, which refuses a DOCTYPE and so any entity
-// expansion. layout.ts places the model on pages.
+// Reading a Word document (ADR 0087, ADR 0093): the parts of a .docx (WordprocessingML, ECMA-376)
+// become a plain document model, with every style already resolved. Word to PDF Converter lays the
+// model out, ATS Resume Checker reads its text, and Kruti Dev to Unicode Converter asks which font
+// each run is really set in (`openStyles`, `eachRun`). Pure: it takes the parts' text and parses it
+// with the SDK's XML reader, which refuses a DOCTYPE and so any entity expansion.
 
-import {
-  attribute,
-  childElement,
-  childElements,
-  parseXml,
-  type XmlElement,
-} from "@networksinsights/tool-sdk/xml";
+import { attribute, childElement, childElements, parseXml, type XmlElement } from "./xml";
 
 export const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 const R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
@@ -1364,4 +1359,65 @@ export function readDocument(part: (path: string) => string | null, fileTitle: s
   const titleEl = core ? findDeep(core, "http://purl.org/dc/elements/1.1/", "title") : null;
   const title = (titleEl ? textOf(titleEl).trim() : "") || fileTitle;
   return { ok: true, document: { sections, defaultTab, title, skipped, images: [...images] } };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Runs, for a tool that changes a document instead of drawing it
+
+/** What `eachRun` needs to resolve styles, and the path of the main part. Null: not a Word file. */
+export function openStyles(
+  part: (path: string) => string | null,
+): { mainPath: string; context: Context } | null {
+  const mainPath = mainPartPath(part("_rels/.rels"));
+  const mainRels = readRels(part(relsPathOf(mainPath)), mainPath);
+  const optional = (kind: string) => {
+    const target = [...mainRels.values()].find((rel) => rel.type === REL_TYPE + kind)?.target;
+    const root = target ? parsed(part(target)) : null;
+    return root === "bad" ? null : root;
+  };
+  const main = parsed(part(mainPath));
+  if (main === null || main === "bad" || main.ns !== W || main.local !== "document") return null;
+  const theme = readTheme(optional("theme"));
+  return {
+    mainPath,
+    context: {
+      theme,
+      styles: readStyles(optional("styles"), theme),
+      numbering: { lists: new Map() },
+      rels: new Map(),
+      skipped: { shapes: 0, equations: 0, pictures: 0 },
+      images: new Set(),
+      counters: new Map(),
+      tableStyle: null,
+    },
+  };
+}
+
+/**
+ * Every run of a part (a body, header, footer, note or comment) in document order, with the style it
+ * is really shown in and the paragraph it belongs to, inside tables and text boxes too.
+ */
+export function eachRun(
+  root: XmlElement,
+  context: Context,
+  visit: (run: XmlElement, style: RunStyle, paragraph: XmlElement) => void,
+): void {
+  const walk = (
+    el: XmlElement,
+    ctx: Context,
+    paragraph: { element: XmlElement; base: RunStyle } | null,
+  ) => {
+    let around = paragraph;
+    let inner = ctx;
+    if (el.ns === W && el.local === "p") {
+      around = { element: el, base: paragraphStyles(w(el, "pPr"), ctx).run };
+    } else if (el.ns === W && el.local === "tbl") {
+      const tableStyle = val(w(w(el, "tblPr"), "tblStyle")) ?? ctx.styles.defaultTable;
+      inner = { ...ctx, tableStyle };
+    } else if (el.ns === W && el.local === "r" && around) {
+      visit(el, runStyleOf(around.base, w(el, "rPr"), ctx).style, around.element);
+    }
+    for (const child of el.children) if (typeof child !== "string") walk(child, inner, around);
+  };
+  walk(root, context, null);
 }

@@ -1,10 +1,10 @@
 import "regenerator-runtime/runtime.js";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import type { Paragraph, Table } from "@networksinsights/tool-sdk/docx";
 import fontkit from "@pdf-lib/fontkit";
 import { decodePDFRawStream, PDFDict, PDFDocument, PDFName, type PDFRawStream } from "pdf-lib";
 import { describe, expect, it } from "vitest";
-import type { Paragraph, Table } from "./docx";
 import {
   alignGlyphs,
   checkFile,
