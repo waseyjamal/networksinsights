@@ -1,0 +1,37 @@
+Auto Jump Cut finds the silent pauses in a talking video and cuts them out of the picture and the sound together. You see every cut on a waveform, play the result before making it, and untick any pause you want to keep. The video stays on your device, because your browser does the listening and the cutting.
+
+## How to use
+
+1. Drop a video with speech on the box. The tool listens to all of it and picks a pause level that suits the recording.
+2. Look at the waveform: shaded parts will go. The figures below give the new length and the number of cuts.
+3. Press play. The player jumps over each cut, so you hear what the new video will sound like.
+4. Change the settings if needed. A higher level finds more pauses, a longer shortest pause leaves natural breaths alone, and more time at each side protects the start and the end of words.
+5. Untick a pause that should stay, press Make the jump cuts, and download the new video.
+
+## Examples
+
+- **A lesson with long thinking breaks.** Leave the settings as they are: silences of half a second or more go, with a little over a tenth of a second kept at each side, so sentences do not run into each other.
+- **A noisy room.** A fan hides the pauses and few cuts are found. Raise the pause level from -40 to -30 dB and watch the shaded parts grow.
+- **A pause for effect.** Find it in the list by its time, untick it, and every other cut stays as it was.
+
+## Limits
+
+- The tool hears loudness, not words. It cannot find filler words such as um, and it takes a quiet scene without speech for a pause.
+- Music under the voice leaves no silence to find. Cut the pauses first and add the music afterwards.
+- Videos up to 500 MB and 10 minutes, with sound. Anything larger than 1080p is made smaller to fit it.
+- Picture and sound are both encoded again, so your browser must be able to write H.264 or VP9 video with sound. Where it cannot, the page says so after reading the file. A slow computer or phone needs several times as long as the video plays.
+- In the player on this page a jump may take a moment to load. In the finished file each cut is immediate.
+
+## FAQ
+
+### What is a jump cut?
+
+A cut inside one shot, where the same person suddenly sits a little differently because the time between was taken out. Editors once avoided it. In lessons, vlogs and product videos it is now the usual way to keep the pace up, and viewers hardly notice it when only silence is missing.
+
+### Will my words be clipped?
+
+The tool keeps a short stretch on both sides of every cut, 0.12 seconds at first. If soft endings such as a final s disappear, raise that number to 0.2, or lower the pause level by a few dB. Listen to a few cuts in the player before you make the file.
+
+### Do picture and sound stay in step after many cuts?
+
+Yes. Both are cut at the same times, and the place of each piece is worked out from the start of the new video rather than from the piece before it, so small rounding errors do not add up. At each join the sound fades for 5 thousandths of a second, which prevents a click.
