@@ -3,6 +3,25 @@
 // with no DOM, no network and no top-level statements (docs/tool-contract.md). worker.ts decodes and
 // encodes with Mediabunny and the browser's WebCodecs (ADR 0061).
 
+import {
+  CONTAINERS,
+  type Container,
+  type DecoderConfigLike,
+} from "@networksinsights/tool-sdk/video";
+
+export {
+  AUDIO_BITRATE,
+  AUDIO_CHANNELS,
+  AUDIO_RATE,
+  CONTAINERS,
+  type Container,
+  createResampler,
+  type DecoderConfigLike,
+  framesFor,
+  planar,
+  toStereo,
+} from "@networksinsights/tool-sdk/video";
+
 /** The limits the manifest declares and the page enforces: one source for both. Our own choices. */
 export const LIMITS = {
   /** 500 MB per clip, read in pieces. */
@@ -18,48 +37,9 @@ export const LIMITS = {
   maxShortSide: 1080,
 } as const;
 
-/** The sound of the joined video: 48 kHz stereo, whatever each clip had. */
-export const AUDIO_RATE = 48_000;
-export const AUDIO_CHANNELS = 2;
-export const AUDIO_BITRATE = 128_000;
-
-export const CONTAINERS = {
-  mp4: {
-    label: "MP4 (H.264 and AAC)",
-    extension: "mp4",
-    mime: "video/mp4",
-    audio: { codec: "aac", webcodecs: "mp4a.40.2" },
-    video: [
-      { codec: "avc", webcodecs: "avc1.640028" },
-      { codec: "avc", webcodecs: "avc1.4d0028" },
-      { codec: "avc", webcodecs: "avc1.42e028" },
-    ],
-  },
-  webm: {
-    label: "WebM (VP9 or VP8, and Opus)",
-    extension: "webm",
-    mime: "video/webm",
-    audio: { codec: "opus", webcodecs: "opus" },
-    video: [
-      { codec: "vp9", webcodecs: "vp09.00.40.08" },
-      { codec: "vp8", webcodecs: "vp8" },
-    ],
-  },
-} as const;
-
-export type Container = keyof typeof CONTAINERS;
-
 /** Kept for the manifest's input schema: the choice a visitor makes. */
 export interface Input {
   container: Container;
-}
-
-/** The part of a WebCodecs decoder config the page passes back to the browser. */
-export interface DecoderConfigLike {
-  codec: string;
-  description?: unknown;
-  sampleRate?: number;
-  numberOfChannels?: number;
 }
 
 /** What the worker found in one clip. */
@@ -170,60 +150,6 @@ export function outputSize(width: number, height: number): { width: number; heig
   const scale = Math.min(1, maxWidth / width, maxHeight / height);
   const even = (value: number) => Math.max(2, Math.floor((value * scale) / 2) * 2);
   return { width: even(width), height: even(height) };
-}
-
-/** Mixes any number of channels to stereo: mono is copied to both sides, extra channels dropped. */
-export function toStereo(planes: readonly Float32Array[]): [Float32Array, Float32Array] {
-  const left = planes[0] ?? new Float32Array(0);
-  const right = planes[1] ?? left;
-  return [left, right];
-}
-
-/**
- * A linear resampler that keeps its place between pieces, so pieces played back to back join
- * without a gap. Each call takes one piece of stereo sound at `from` Hz and gives it at `to` Hz.
- */
-export function createResampler(from: number, to: number) {
-  const step = from / to;
-  // The position of the next output sample, in input samples from the start of the next piece.
-  // Between -1 and 0 it falls between the last sample of the previous piece and the first of this.
-  let position = 0;
-  let last: [number, number] = [0, 0];
-  return (planes: readonly [Float32Array, Float32Array]): [Float32Array, Float32Array] => {
-    const [left, right] = planes;
-    const length = left.length;
-    if (length === 0) return [new Float32Array(0), new Float32Array(0)];
-    const count = Math.max(0, Math.ceil((length - 1 - position) / step));
-    const outLeft = new Float32Array(count);
-    const outRight = new Float32Array(count);
-    for (let index = 0; index < count; index++) {
-      const at = position + index * step;
-      const whole = Math.floor(at);
-      const fraction = at - whole;
-      const leftA = whole < 0 ? last[0] : (left[whole] ?? 0);
-      const rightA = whole < 0 ? last[1] : (right[whole] ?? 0);
-      const leftB = left[whole + 1] ?? leftA;
-      const rightB = right[whole + 1] ?? rightA;
-      outLeft[index] = leftA + (leftB - leftA) * fraction;
-      outRight[index] = rightA + (rightB - rightA) * fraction;
-    }
-    position += count * step - length;
-    last = [left[length - 1] ?? 0, right[length - 1] ?? 0];
-    return [outLeft, outRight];
-  };
-}
-
-/** Stereo planes as one buffer, left then right, as an "f32-planar" audio sample holds them. */
-export function planar(left: Float32Array, right: Float32Array): Float32Array {
-  const out = new Float32Array(left.length + right.length);
-  out.set(left, 0);
-  out.set(right, left.length);
-  return out;
-}
-
-/** The sound frames a clip of `seconds` takes at the output rate. */
-export function framesFor(seconds: number): number {
-  return Math.round(seconds * AUDIO_RATE);
 }
 
 /** `holiday.mov` becomes `holiday-joined.mp4`. */

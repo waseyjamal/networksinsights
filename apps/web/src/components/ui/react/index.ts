@@ -1,5 +1,7 @@
 // React entry point of the design system. Styles come from src/styles/components.css.
 
+// What this browser decodes and encodes, for the video tools (ADR 0091).
+export { browserEncoders, codecsFor, decodesSound } from "../../../lib/runtime/codecs";
 export {
   type DeviceStore,
   openDeviceStore,
