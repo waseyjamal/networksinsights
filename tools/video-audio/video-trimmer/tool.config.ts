@@ -19,7 +19,13 @@ export default defineTool({
     mode: z.enum(["fast", "exact"]),
   }),
   limits: { maxInputBytes: LIMITS.maxInputBytes, maxFiles: LIMITS.maxFiles },
-  related: ["video-compressor", "video-to-gif", "video-to-audio", "audio-converter"],
+  related: [
+    "video-compressor",
+    "video-to-gif",
+    "video-to-audio",
+    "audio-converter",
+    "auto-jump-cut",
+  ],
   added: "2026-10-05",
   updated: "2026-10-05",
 });

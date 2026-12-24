@@ -22,7 +22,7 @@ export default defineTool({
     shift: z.number(),
   }),
   limits: { maxInputBytes: LIMITS.maxInputBytes, maxFiles: LIMITS.maxFiles },
-  related: ["subtitle-generator", "video-trimmer"],
+  related: ["subtitle-generator", "resize-video", "auto-jump-cut", "video-trimmer"],
   added: "2026-12-24",
   updated: "2026-12-24",
 });

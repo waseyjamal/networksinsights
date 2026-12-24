@@ -23,7 +23,7 @@ export default defineTool({
     position: z.number().min(0).max(100),
   }),
   limits: { maxInputBytes: LIMITS.maxInputBytes, maxFiles: LIMITS.maxFiles },
-  related: ["burn-subtitles-into-video", "video-compressor", "rotate-flip-video"],
+  related: ["burn-subtitles-into-video", "video-compressor", "rotate-flip-video", "auto-jump-cut"],
   added: "2026-12-24",
   updated: "2026-12-24",
 });

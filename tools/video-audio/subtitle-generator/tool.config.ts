@@ -16,12 +16,12 @@ export default defineTool({
   input: z.object({}),
   limits: { maxInputBytes: LIMITS.maxInputBytes, maxFiles: 1 },
   related: [
+    "burn-subtitles-into-video",
     "speech-to-text",
-    "video-to-audio",
     "video-trimmer",
     "audio-cutter",
     "video-compressor",
   ],
   added: "2026-12-12",
-  updated: "2026-12-12",
+  updated: "2026-12-24",
 });
