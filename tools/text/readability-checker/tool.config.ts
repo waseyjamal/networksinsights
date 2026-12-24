@@ -11,7 +11,7 @@ export default defineTool({
   runtime: "client",
   status: "beta",
   input: z.object({ text: z.string() }),
-  related: ["word-counter", "diff-checker", "case-converter"],
+  related: ["word-counter", "ats-resume-checker", "diff-checker", "case-converter"],
   added: "2026-12-24",
   updated: "2026-12-24",
 });
