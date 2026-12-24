@@ -74,7 +74,8 @@ test("turns a ZIP with a photo into a PDF with names, days, Hindi and the photo"
   await expect(at(page, "missing")).toHaveCount(0);
 
   const { name, bytes } = await download(page);
-  expect(name).toBe("WhatsApp chat with Ravi.pdf");
+  // WebKit on Linux (CI) writes the spaces of a download name as underscores.
+  expect(name).toMatch(/^WhatsApp[ _]chat[ _]with[ _]Ravi\.pdf$/);
   const [text = ""] = await pdfTexts(bytes);
   for (const words of [
     "5 March 2026",
