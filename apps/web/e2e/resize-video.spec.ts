@@ -3,7 +3,7 @@ import manifest from "../../../tools/video-audio/resize-video/tool.config";
 import { edgeURL } from "./edge";
 import { collectErrors } from "./helpers";
 import { expectProbeSane, hideFromPage, readMedia, recordPath } from "./media";
-import { canvasPicture, downloaded, greyTime, picturesAt, soundsIn } from "./playback";
+import { barTime, canvasPicture, downloaded, picturesAt, soundsIn } from "./playback";
 import { silentClip, TIMELINE_MP4, TIMELINE_WEBM, workable } from "./timeline";
 import {
   expectNoAxeViolations,
@@ -15,7 +15,7 @@ import {
 } from "./tool-page";
 
 // Resize Video for Reels, Shorts & YouTube against `wrangler dev` (real CSP and headers). The
-// clip's upper half is a grey that tells the time and its lower half is red, green and blue from
+// clip's upper half has a bar that tells the time and its lower half is red, green and blue from
 // left to right, so the pictures of the new video show what was kept, where, and when.
 
 test.use({ baseURL: edgeURL });
@@ -68,14 +68,20 @@ test("puts a landscape video on a tall blurred canvas, whole, in time, with its 
   const pictures = await picturesAt(page, file, clip.mime, times);
   pictures?.forEach((one, i) => {
     const time = times[i] ?? 0;
-    // The whole picture is a band 405 pixels high in the middle: grey above, three colours below.
-    expect(Math.abs(greyTime(one.mean(0.1, 0.37, 0.8, 0.1)[0]) - time)).toBeLessThan(0.15);
+    // The whole picture is a band 405 pixels high in the middle: the bar above, three colours below.
+    expect(Math.abs(barTime(one, 0.38, 0.08) - time)).toBeLessThan(0.1);
     expect([0.05, 0.4, 0.75].map((x) => strongest(one.mean(x, 0.55, 0.2, 0.08)))).toEqual([
       0, 1, 2,
     ]);
-    // Behind it the same picture, larger, blurred and darker: grey at the top, green below.
-    expect(one.mean(0.1, 0.02, 0.8, 0.1)[0]).toBeCloseTo((20 + 22 * time) * 0.75, -1);
-    expect(strongest(one.mean(0.4, 0.85, 0.2, 0.1))).toBe(1);
+    // Behind it the same picture, larger, blurred and darker. Its bar passes between 3.4 and 6.6
+    // seconds, so the top is dark in the first picture and white, a quarter darker, in the last.
+    if (i === 0) expect(one.mean(0.1, 0.02, 0.8, 0.1)[0]).toBeLessThan(40);
+    if (i === 2) {
+      expect(one.mean(0.1, 0.02, 0.8, 0.1)[0]).toBeGreaterThan(150);
+      expect(one.mean(0.1, 0.02, 0.8, 0.1)[0]).toBeLessThan(200);
+    }
+    // Only the middle third of the clip, which is green, is wide enough for so tall a shape.
+    expect([0.02, 0.4, 0.88].map((x) => strongest(one.mean(x, 0.85, 0.1, 0.1)))).toEqual([1, 1, 1]);
   });
   const sounds = await soundsIn(page, file);
   if (sounds) {
@@ -121,7 +127,7 @@ test("crops to the chosen side, or fills with a colour, as the preview shows", a
   await drawn(page, '"position":100}');
   expect(await lower()).toBe(2);
 
-  // A small own size, cropped to the right: the file itself is all grey and blue.
+  // A small own size, cropped to the right: the file itself is its right third, blue below the bar.
   await page.locator("#resize-video-shape").selectOption("custom");
   await page.locator("#resize-video-width").fill("100");
   await expect(page.getByText("Type whole numbers from 128 to 1920.")).toBeVisible();
@@ -131,10 +137,13 @@ test("crops to the chosen side, or fills with a colour, as the preview shows", a
   await page.locator("#resize-video-container").selectOption(clip.container);
   await resize(page).click();
   const file = await downloaded(page, `talk-180x320.${clip.container}`);
-  const pictures = await picturesAt(page, file, clip.mime, [5]);
+  const pictures = await picturesAt(page, file, clip.mime, [8.5]);
   if (pictures?.[0]) {
     expect(strongest(pictures[0].mean(0.1, 0.6, 0.8, 0.3))).toBe(2);
-    expect(Math.abs(greyTime(pictures[0].mean(0.1, 0.1, 0.8, 0.3)[0]) - 5)).toBeLessThan(0.15);
+    // A crop to the right shows the last 101 of the clip's 320 columns.
+    expect(
+      Math.abs(barTime(pictures[0], 0.1, 0.3, 1 - 101.25 / 320, 101.25 / 320) - 8.5),
+    ).toBeLessThan(0.1);
   }
   recordPath(testInfo, `cropped as ${clip.container}`, "real");
 });

@@ -4,7 +4,7 @@ import manifest from "../../../tools/video-audio/auto-jump-cut/tool.config";
 import { edgeURL } from "./edge";
 import { collectErrors } from "./helpers";
 import { expectProbeSane, hideFromPage, readMedia, recordPath } from "./media";
-import { downloaded, greyTime, picturesAt, soundsIn } from "./playback";
+import { barTime, downloaded, picturesAt, soundsIn } from "./playback";
 import { silentClip, TIMELINE_MP4, TIMELINE_WEBM, workable } from "./timeline";
 import {
   expectNoAxeViolations,
@@ -16,7 +16,7 @@ import {
 } from "./tool-page";
 
 // Auto Jump Cut against `wrangler dev` (real CSP and headers). The clip has tones from 1 to 3, 4.5
-// to 6.5 and 6.8 to 8 seconds, and a grey that tells the time of every picture. So after the cuts
+// to 6.5 and 6.8 to 8 seconds, and a bar that tells the time of every picture. So after the cuts
 // the spec knows which moment of the original each picture must show and when each tone must sound:
 // picture and sound are checked against the same list of cuts, to a few hundredths of a second.
 
@@ -72,8 +72,8 @@ test("cuts three pauses out of picture and sound together", async ({ page }, tes
   const pictures = await picturesAt(page, file, clip.mime, times);
   pictures?.forEach((one, i) => {
     const time = times[i] ?? 0;
-    const shown = greyTime(one.mean(0.05, 0.1, 0.9, 0.3)[0]);
-    expect(Math.abs(shown - source(time)), `picture at ${time} s`).toBeLessThan(0.15);
+    const shown = barTime(one, 0.1, 0.3);
+    expect(Math.abs(shown - source(time)), `picture at ${time} s`).toBeLessThan(0.1);
   });
   const sounds = await soundsIn(page, file);
   if (sounds) {

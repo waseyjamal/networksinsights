@@ -148,8 +148,14 @@ export async function soundsIn(page: Page, file: Buffer): Promise<[number, numbe
   }
 }
 
-/** The fixtures `timeline-10s-*` show their time as a grey: 20 at 0 s, and 22 more each second. */
-export const greyTime = (grey: number) => (grey - 20) / 22;
+/**
+ * The time a picture of the timeline clips shows. Their upper half holds a white bar that grows
+ * from the left, over the whole width in 10 seconds, so the time is a position: browsers shift
+ * colours by a few percent, and that must not read as lateness. `y` and `height` say where in the
+ * picture to look; `left` and `width` which part of the clip's width the picture shows.
+ */
+export const barTime = (picture: Picture, y: number, height: number, left = 0, width = 1) =>
+  10 * (left + width * picture.share(0, y, 1, height, (r, g, b) => r + g + b > 384));
 
 /** What a canvas on the page shows, in full size. */
 export async function canvasPicture(page: Page, selector: string): Promise<Picture> {

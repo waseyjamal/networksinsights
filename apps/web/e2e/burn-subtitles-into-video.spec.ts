@@ -4,7 +4,7 @@ import manifest from "../../../tools/video-audio/burn-subtitles-into-video/tool.
 import { edgeURL } from "./edge";
 import { collectErrors } from "./helpers";
 import { expectProbeSane, hideFromPage, readMedia, recordPath } from "./media";
-import { canvasPicture, downloaded, greyTime, picturesAt, soundsIn } from "./playback";
+import { barTime, canvasPicture, downloaded, picturesAt, soundsIn } from "./playback";
 import { silentClip, TIMELINE_MP4, TIMELINE_WEBM, workable } from "./timeline";
 import {
   expectNoAxeViolations,
@@ -17,7 +17,7 @@ import {
 
 // Burn Subtitles into Video against `wrangler dev` (real CSP and headers). The new video is opened
 // in an empty page and its pictures are read: the clip's lower half is pure red, green and blue, so
-// a white pixel there can only be a letter. The clip's grey tells the time of each picture, so the
+// a white pixel there can only be a letter. The clip's bar tells the time of each picture, so the
 // spec sees that the words come at the right moment, and its tones that the sound kept its place.
 
 test.use({ baseURL: edgeURL });
@@ -80,7 +80,7 @@ test("draws English and Hindi lines into the picture, at their times, and keeps 
   await drawn(page, '"Hello there",{"size":"huge"');
   const first = await canvasPicture(page, preview);
   expect(first.share(0, 0.75, 1, 0.25, white)).toBeGreaterThan(0.02);
-  expect(greyTime(first.mean(0.02, 0.1, 0.1, 0.2)[0])).toBeCloseTo(3, 0);
+  expect(Math.abs(barTime(first, 0.1, 0.2) - 3)).toBeLessThan(0.1);
   await page.getByRole("button", { name: "Next line" }).click();
   await drawn(page, "हिंदी");
   expect((await canvasPicture(page, preview)).share(0, 0.75, 1, 0.25, white)).toBeGreaterThan(
@@ -111,9 +111,8 @@ test("draws English and Hindi lines into the picture, at their times, and keeps 
     ]);
     expect((seen[0] ?? 1) + (seen[3] ?? 1) + (seen[6] ?? 1)).toBe(0);
     pictures.forEach((one, i) => {
-      expect(Math.abs(greyTime(one.mean(0.02, 0.1, 0.9, 0.2)[0]) - (times[i] ?? 0))).toBeLessThan(
-        0.15,
-      );
+      const shown = barTime(one, 0.1, 0.2);
+      expect(Math.abs(shown - (times[i] ?? 0))).toBeLessThan(0.1);
     });
   }
   const sounds = await soundsIn(page, file);
@@ -162,7 +161,7 @@ test("typed lines, colour, box, place and a shift change the picture", async ({
   await page.locator("#burn-subtitles-shift").fill("5");
   await drawn(page, "[7,");
   const later = await canvasPicture(page, preview);
-  expect(greyTime(later.mean(0.02, 0.35, 0.9, 0.1)[0])).toBeCloseTo(7, 0);
+  expect(Math.abs(barTime(later, 0.35, 0.1) - 7)).toBeLessThan(0.1);
   await page.locator("#burn-subtitles-shift").fill("60");
   await expect(page.locator("#burn-subtitles-status")).toHaveText(MESSAGES.allAfterEnd);
   await expect(burn(page)).toBeDisabled();
