@@ -131,6 +131,10 @@ Web Worker (ADR 0051, docs/tool-contract.md "The worker runtime").
 The clock tools share hooks from `@ui` (ADR 0088): `useNow`, `useRinger` (sounds at a set moment, also in a
 background tab), `useScreenOn` (only on a page granted `screen-wake-lock`), `useFullScreen` and `useTabTitle`.
 
+A preview that a worker makes while the visitor types uses `usePreview(run, input, deps)` and `useObjectUrl(picture)`
+from `@ui` (ADR 0092). Never cancel the last preview for a new one: a worker still loading its fonts does not answer
+in time, is terminated, and the new preview stops with it.
+
 | Component | Astro | React | Notes |
 |---|---|---|---|
 | Button | `Button` | `Button`, `ButtonLink` | `variant` primary, secondary, ghost, danger; `size` sm, md, lg; `loading` |
@@ -146,6 +150,8 @@ background tab), `useScreenOn` (only on a page granted `screen-wake-lock`), `use
 | Tooltip | yes | yes | The trigger must carry `aria-describedby={id}`. Esc dismisses |
 | Kbd, Alert, Progress, Skeleton | yes | yes | Progress needs a `label` |
 | Dropzone | yes | yes | The file input of a tool. The real `<input type="file">` keeps it keyboard accessible. The React version takes dropped and picked files and calls `onFiles(files)`; it shows `active` while files are dragged over it. It never reads or checks the files: the tool does, against its manifest limits. `id` names the input |
+| ListInput | markup only | `ListInput` with `useListInput` | A list from the visitor: pasted text, or an Excel or CSV file. `useListInput({ open, parse })` gives `rows` (without the headings), `names` (one for each column) and the `state` to hand to `ListInput`; `open` reads the file in the tool's worker with `@networksinsights/tool-sdk/list-file`, `parse` turns pasted text into rows. First used by Barcode Generator |
+| LabelSheetFields | no | `LabelSheetFields` | Which sheet of labels to print on: a listed one or typed measurements, the label to start at, and a shift in millimetres. A form of the components above with no style of its own. The state is a `SheetChoice` of `@networksinsights/tool-sdk/label-sheets` (`firstChoice`, `resolveSheet`, `testPage`). First used by Barcode Generator |
 | ThemeToggle | yes | no | Uses the head script |
 | Icon | yes | yes | Decorative (`aria-hidden`). Put the meaning in text |
 | ToolWorkspace | yes | yes | Glow border, dropzone, actions, result, privacy badge. The actions and result areas render only when something fills them, so a tool page can use the card as a shell around its island. `privacy` and `privacyOnDevice` come from the tool's runtime and are never written by hand (ADR 0034); the default is the on-device statement. `tool` (the tool's id, set by the tool page) marks the card for the one tool-used analytics event (ADR 0051) |

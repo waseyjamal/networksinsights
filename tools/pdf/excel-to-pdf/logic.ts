@@ -7,7 +7,6 @@ import type { Region } from "@networksinsights/tool-sdk/number-format";
 import type { OfficeProblem } from "@networksinsights/tool-sdk/office";
 import type { Fit, Orientation, PaperName, Tally } from "./layout";
 
-export { alignGlyphs, FONT_FILES, type FontKey } from "@networksinsights/tool-sdk/pdf-fonts";
 export {
   drawPage,
   type Fit,
@@ -71,7 +70,6 @@ export const MESSAGES = {
   tooManyCells:
     "A sheet in this workbook has more than 600,000 filled cells, too many to draw here.",
   tooLarge: (limit: string) => `This file is larger than ${limit}.`,
-  noFonts: "The fonts could not be loaded. Check the connection and try again.",
   noSheets: "Tick at least one sheet.",
   empty: "The sheets you chose have nothing in them to print.",
   failed: "This workbook could not be converted.",

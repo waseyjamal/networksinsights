@@ -2,6 +2,7 @@
 import "regenerator-runtime/runtime.js";
 import { OfficeError, type OfficePackage, openOffice } from "@networksinsights/tool-sdk/office";
 import { measurerFor } from "@networksinsights/tool-sdk/pdf-fonts";
+import { embedFonts, pdfPainter } from "@networksinsights/tool-sdk/print-worker";
 import { defineWorker, ToolError } from "@networksinsights/tool-sdk/worker";
 import { openWorkbook, readSheet, type Workbook, XlsxError } from "@networksinsights/tool-sdk/xlsx";
 import fontkit from "@pdf-lib/fontkit";
@@ -9,27 +10,23 @@ import { Inflate } from "fflate";
 import {
   clip,
   degrees,
+  drawText,
   endPath,
+  LineCapStyle,
   PDFDocument,
-  type PDFFont,
   PDFHexString,
   type PDFImage,
   PDFName,
   PDFOperator,
   PDFOperatorNames,
-  type PDFPage,
   popGraphicsState,
   pushGraphicsState,
   rectangle,
   rgb,
-  drawText as textOperators,
 } from "pdf-lib";
 import {
   ARCHIVE_LIMITS,
-  alignGlyphs,
   drawPage,
-  FONT_FILES,
-  type FontKey,
   fontsNeeded,
   type Job,
   type JobResult,
@@ -40,7 +37,6 @@ import {
   notesFor,
   officeMessage,
   type PagePlan,
-  type PdfPage,
   placeGrid,
   planPages,
   titleOf,
@@ -95,145 +91,21 @@ async function embedPicture(document: PDFDocument, bytes: Uint8Array): Promise<P
   }
 }
 
-async function loadFonts(document: PDFDocument, keys: readonly FontKey[]) {
-  const fonts = new Map<FontKey, PDFFont>();
-  await Promise.all(
-    keys.map(async (key) => {
-      let bytes: ArrayBuffer;
-      try {
-        const response = await fetch(new URL(FONT_FILES[key], self.location.origin));
-        if (!response.ok) throw new Error(String(response.status));
-        bytes = await response.arrayBuffer();
-      } catch {
-        throw new ToolError(MESSAGES.noFonts);
-      }
-      // Padded first, or fontkit's subset of the Latin fonts loses glyphs (pdf-fonts.ts).
-      fonts.set(
-        key,
-        await document.embedFont(alignGlyphs(new Uint8Array(bytes)), { subset: true }),
-      );
-    }),
-  );
-  return fonts;
-}
-
-const DASHES = { solid: null, dashed: [3, 2], dotted: [0.8, 1.6] } as const;
-
-/** Draws the marks of one page. Shaped words and colours are kept: a sheet repeats them. */
-function painter(pdf: PDFDocument, fonts: ReadonlyMap<FontKey, PDFFont>) {
-  const encoded = new Map<string, PDFHexString>();
-  const colors = new Map<string, ReturnType<typeof rgb>>();
-  const colorOf = (hex: string) => {
-    let color = colors.get(hex);
-    if (!color) {
-      const value = Number.parseInt(hex, 16);
-      color = rgb(((value >> 16) & 255) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255);
-      colors.set(hex, color);
-    }
-    return color;
-  };
-  const encode = (key: FontKey, font: PDFFont, text: string) => {
-    const id = `${key}\u0000${text}`;
-    let hex = encoded.get(id);
-    if (!hex) {
-      hex = font.encodeText(text) as PDFHexString;
-      encoded.set(id, hex);
-    }
-    return hex;
-  };
-  /** Begins a marked span whose ActualText is the text in typed order, for copying and search. */
-  const beginActualText = (page: PDFPage, text: string) => {
-    // BDC takes an inline property dictionary (ISO 32000-1, 14.6.2); pdf-lib's operator type does
-    // not list PDFDict, but writes it as `<< … >>` like any other operand.
-    const operand = pdf.context.obj({ ActualText: PDFHexString.fromText(text) });
-    page.pushOperators(
-      PDFOperator.of(PDFOperatorNames.BeginMarkedContentSequence, [
-        PDFName.of("Span"),
-        operand as unknown as PDFName,
-      ]),
-    );
-  };
-
-  return (laid: PdfPage, images: ReadonlyMap<string, PDFImage | null>) => {
-    const page = pdf.addPage([laid.width, laid.height]);
-    const flip = (y: number) => laid.height - y;
-    const fontNames = new Map<FontKey, PDFName>();
-    for (const mark of laid.marks) {
-      switch (mark.kind) {
-        case "clip":
-          page.pushOperators(
-            pushGraphicsState(),
-            rectangle(mark.x, flip(mark.y + mark.height), mark.width, mark.height),
-            clip(),
-            endPath(),
-          );
-          break;
-        case "unclip":
-          page.pushOperators(popGraphicsState());
-          break;
-        case "rect":
-          page.drawRectangle({
-            x: mark.x,
-            y: flip(mark.y + mark.height),
-            width: mark.width,
-            height: mark.height,
-            color: colorOf(mark.color),
-          });
-          break;
-        case "line": {
-          const dash = DASHES[mark.dash];
-          page.drawLine({
-            start: { x: mark.x1, y: flip(mark.y1) },
-            end: { x: mark.x2, y: flip(mark.y2) },
-            thickness: mark.width,
-            color: colorOf(mark.color),
-            ...(dash ? { dashArray: [...dash] } : {}),
-          });
-          break;
-        }
-        case "image": {
-          const image = images.get(mark.path);
-          const box = {
-            x: mark.x,
-            y: flip(mark.y + mark.height),
-            width: mark.width,
-            height: mark.height,
-          };
-          if (image) page.drawImage(image, box);
-          else page.drawRectangle({ ...box, color: colorOf("E5E5E5") });
-          break;
-        }
-        case "text": {
-          const key: FontKey = fonts.has(mark.font) ? mark.font : "sans";
-          const font = fonts.get(key);
-          if (!font) break;
-          let name = fontNames.get(key);
-          if (!name) {
-            name = page.node.newFontDictionary(font.name, font.ref);
-            fontNames.set(key, name);
-          }
-          if (mark.actualText) beginActualText(page, mark.text);
-          page.pushOperators(
-            ...textOperators(encode(key, font, mark.text), {
-              x: mark.x,
-              y: flip(mark.y),
-              size: mark.size,
-              font: name,
-              color: colorOf(mark.color),
-              rotate: degrees(mark.angle),
-              xSkew: degrees(0),
-              // A font with no italic of its own is slanted 12 degrees (the text matrix's c term).
-              ySkew: degrees(mark.skew ? 12 : 0),
-            }),
-          );
-          if (mark.actualText)
-            page.pushOperators(PDFOperator.of(PDFOperatorNames.EndMarkedContent));
-          break;
-        }
-      }
-    }
-  };
-}
+const PDF_TOOLS = {
+  clip,
+  degrees,
+  drawText,
+  endPath,
+  LineCapStyle,
+  PDFHexString,
+  PDFName,
+  PDFOperator,
+  PDFOperatorNames,
+  popGraphicsState,
+  pushGraphicsState,
+  rectangle,
+  rgb,
+};
 
 defineWorker<Job, JobResult>(async (job, { progress, signal }) => {
   const { office, book } = await openBook(job.file);
@@ -247,7 +119,7 @@ defineWorker<Job, JobResult>(async (job, { progress, signal }) => {
   progress({ done: 0, total: 1, stage: "Loading the fonts" });
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
-  const fonts = await loadFonts(pdf, fontsNeeded(book, sheets));
+  const fonts = await embedFonts(pdf, fontsNeeded(book, sheets));
   signal.throwIfAborted();
 
   progress({ done: 0, total: 1, stage: "Laying out the pages" });
@@ -304,7 +176,7 @@ defineWorker<Job, JobResult>(async (job, { progress, signal }) => {
   const pages = plans.slice(0, LIMITS.maxPages);
   left.scale = Math.min(...pages.map((plan) => plan.scale));
 
-  const paint = painter(pdf, fonts);
+  const paint = pdfPainter(PDF_TOOLS, pdf, fonts);
   for (const [index, plan] of pages.entries()) {
     signal.throwIfAborted();
     if (index % 5 === 0)

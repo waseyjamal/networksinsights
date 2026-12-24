@@ -28,6 +28,7 @@ import Input from "../components/ui/Input.astro";
 import InstallButton from "../components/ui/InstallButton.astro";
 import Kbd from "../components/ui/Kbd.astro";
 import LinkList from "../components/ui/LinkList.astro";
+import ListInput from "../components/ui/ListInput.astro";
 import MarkedPage from "../components/ui/MarkedPage.astro";
 import MatchText from "../components/ui/MatchText.astro";
 import PageCanvas from "../components/ui/PageCanvas.astro";
@@ -181,6 +182,7 @@ const themes = ["light", "dark"] as const;
               hint="Draw with a mouse, a finger or a pen. Offer a typed or uploaded option too."
               height={120}
             />
+            <ListInput id="ds-listinput" label="ListInput" hint="One entry a line." rows={3} />
             <PageCanvas
               id="ds-pagecanvas"
               label="PageCanvas"

@@ -1,0 +1,38 @@
+---
+// A list from the visitor: pasted, or read from an Excel or CSV file. The React version
+// (react/ListInput.tsx), which a tool island uses, takes the list; this version renders the same
+// markup while it is empty, for the design-system page and the parity test.
+import Dropzone from "./Dropzone.astro";
+import Textarea from "./Textarea.astro";
+
+interface Props {
+  id: string;
+  label: string;
+  hint?: string | undefined;
+  placeholder?: string | undefined;
+  rows?: number | undefined;
+  fileTitle?: string | undefined;
+  class?: string | undefined;
+}
+
+const {
+  id,
+  label,
+  hint,
+  placeholder,
+  rows = 6,
+  fileTitle = "Or choose an Excel or CSV file",
+  class: className,
+} = Astro.props;
+---
+
+<div class:list={["grid gap-4", className]}>
+  <Textarea id={id} label={label} hint={hint} placeholder={placeholder} rows={rows} />
+  <Dropzone
+    id={`${id}-file`}
+    accept=".xlsx,.xlsm,.csv,.tsv,.txt"
+    multiple={false}
+    title={fileTitle}
+    hint=".xlsx, .xlsm, .csv or .txt, up to 25 MB"
+  />
+</div>
