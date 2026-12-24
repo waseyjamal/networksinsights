@@ -121,13 +121,19 @@ test.describe("security headers on every response", () => {
     );
   });
 
-  test("exactly the two DNS tools may reach anything more, and only their two services", () => {
+  test("exactly three tools may reach anything more, and each only its two services", () => {
     const own = everyPath.filter((path) => policyOf(path) !== expectedPolicy);
-    expect(own.sort()).toEqual(["/dns-lookup/", "/spf-dkim-dmarc-checker/"]);
+    const dns = ["https://cloudflare-dns.com", "https://dns.google"];
+    const services: Record<string, string[]> = {
+      "/citation-generator/": ["https://api.crossref.org", "https://openlibrary.org"],
+      "/dns-lookup/": dns,
+      "/spf-dkim-dmarc-checker/": dns,
+    };
+    expect(own.sort()).toEqual(Object.keys(services));
     const site = connectOf(expectedPolicy);
     for (const path of own) {
       const extra = connectOf(policyOf(path)).filter((source) => !site.includes(source));
-      expect(extra, path).toEqual(["https://cloudflare-dns.com", "https://dns.google"]);
+      expect(extra, path).toEqual(services[path]);
     }
   });
 
