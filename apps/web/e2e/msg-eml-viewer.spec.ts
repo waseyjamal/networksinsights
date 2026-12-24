@@ -118,7 +118,8 @@ test("opens an Outlook message with its picture, attachments and the email insid
     page.waitForEvent("download", { timeout: 60_000 }),
     page.getByRole("button", { name: "Save as PDF" }).click(),
   ]);
-  expect(pdf.suggestedFilename()).toBe("Rent for March.pdf");
+  // WebKit on Linux writes a space in a file name as an underscore.
+  expect(pdf.suggestedFilename()).toMatch(/^Rent[ _]for[ _]March\.pdf$/);
   const bytes = readFileSync((await pdf.path()) ?? "");
   const words = (await pdfTexts(bytes)).join(" ");
   for (const wanted of ["Rent for March", "asha@example.com", "receipt.txt", "12,000"])
