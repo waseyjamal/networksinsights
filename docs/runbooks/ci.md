@@ -17,7 +17,7 @@ A shared spec is a spec in `apps/web/e2e/` that is not named after a tool id (`s
 
 ## E2E jobs
 
-A full run splits each browser into 3 Playwright shards: `e2e-chromium-1` to `e2e-webkit-3`, 9 jobs, each `--shard=<n>/3` (ADR 0058). A scoped run is 1 job per browser: `e2e-chromium-1`, `e2e-firefox-1`, `e2e-webkit-1`. The shard count comes from `scope`'s `e2e_mode`; when `scope` fails, the run is full, in 3 shards. Every job has a 40-minute timeout as a backstop. The `e2e` job is the gate: it passes only when every job that ran passed, and then uploads `e2e-passed-full-<tree>` or `e2e-passed-scoped-<tree>`.
+A full run splits Chromium and Firefox into 3 Playwright shards each, `--shard=<n>/3` (ADR 0058), and WebKit into 4, `--shard=<n>/4` (ADR 0095): `e2e-chromium-1` to `e2e-webkit-4`, 10 jobs. A scoped run is 1 job per browser: `e2e-chromium-1`, `e2e-firefox-1`, `e2e-webkit-1`. The shard count comes from `scope`'s `e2e_mode`; when `scope` fails, the run is full, in all shards. Every job has a 40-minute timeout as a backstop. The `e2e` job is the gate: it passes only when every job that ran passed, and then uploads `e2e-passed-full-<tree>` or `e2e-passed-scoped-<tree>`.
 
 To check locally that the shards cover every test once: `pnpm --filter web exec playwright test --list --project=chromium --shard=1/3` (then 2/3 and 3/3) and compare with the list without `--shard`.
 
@@ -26,6 +26,10 @@ On `main`:
 - a full run is skipped only for a `full` artifact of the same tree;
 - a scoped run is skipped for a `scoped` or a `full` artifact of the same tree;
 - `deploy` accepts a skipped `e2e` only when `scope` succeeded and said so.
+
+MEASURED at 156 to 161 tools (runs 51509904159, 51544245649 and 51623417567, 3 shards per browser): Chromium 6 to 9 minutes a shard, Firefox 8 to 12, WebKit 15 to 24. WebKit has 4 shards since ADR 0095.
+
+The browsers are installed by `scripts/install-browsers.sh`: an install that hangs is stopped after 5 minutes and started again, at most 3 times (ADR 0095). It normally takes 17 to 73 seconds.
 
 **Rule:** when any measured E2E job, sharded or scoped, passes 25 minutes, add one shard to that run type (a new ADR). The durations are on the run page of the Actions tab.
 
