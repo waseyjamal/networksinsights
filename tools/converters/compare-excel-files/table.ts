@@ -1,6 +1,7 @@
 // The reading half of "Compare Two Excel Files": a sheet of a workbook, or a CSV file, becomes rows
 // of cells that each hold what is shown and what is compared. Pure: worker.ts unpacks the files.
 
+import { csvRows, findDelimiter } from "@networksinsights/tool-sdk/csv";
 import {
   type FormatOptions,
   formatNumber,
@@ -13,6 +14,8 @@ import {
   showValue,
   type Workbook,
 } from "@networksinsights/tool-sdk/xlsx";
+
+export { decodeText as decodeCsv, findDelimiter } from "@networksinsights/tool-sdk/csv";
 
 /** One cell. Two cells are the same when their keys are, whatever their number formats. */
 export interface Cell {
@@ -128,105 +131,23 @@ export function findHeader(rows: Table["rows"]): number {
 
 // ---- CSV --------------------------------------------------------------------------------------
 
-/** The text of a CSV file: UTF-8, UTF-16 with a byte order mark, or else Windows-1252. */
-export function decodeCsv(bytes: Uint8Array): string {
-  if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder("utf-16le").decode(bytes);
-  if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder("utf-16be").decode(bytes);
-  try {
-    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-  } catch {
-    return new TextDecoder("windows-1252").decode(bytes);
-  }
-}
-
-/** The character between the fields: the one the first lines hold most evenly, outside quotes. */
-export function findDelimiter(text: string): string {
-  const lines: Record<string, number>[] = [{}];
-  let quoted = false;
-  for (let i = 0; i < Math.min(text.length, 20_000) && lines.length <= 10; i++) {
-    const char = text[i] as string;
-    if (char === '"') quoted = !quoted;
-    else if (quoted) continue;
-    else if (char === "\n") lines.push({});
-    else if (",;\t|".includes(char)) {
-      const line = lines[lines.length - 1] as Record<string, number>;
-      line[char] = (line[char] ?? 0) + 1;
-    }
-  }
-  const full = lines.filter((line) => Object.keys(line).length > 0);
-  let best = ",";
-  let most = 0;
-  for (const char of [",", ";", "\t", "|"]) {
-    const counts = full.map((line) => line[char] ?? 0);
-    const lowest = Math.min(...counts);
-    const score = counts.length === 0 ? 0 : lowest + (counts.every((n) => n === lowest) ? 0.5 : 0);
-    if (lowest > 0 && score > most) {
-      best = char;
-      most = score;
-    }
-  }
-  return best;
-}
-
 /** A CSV file as a table (RFC 4180: quoted fields hold delimiters, line breaks and "" for a quote). */
 export function csvTable(name: string, source: string): Table | "tooManyCells" {
   const text = source.replace(/^\uFEFF/, "");
-  const delimiter = findDelimiter(text);
   const rows: Table["rows"] = [];
-  let cells: (Cell | undefined)[] = [];
-  let column = 0;
-  let row = 1;
   let width = 0;
   let count = 0;
-  let at = 0;
-  const add = (value: string) => {
-    const key = textKey(value);
-    if (key !== "") {
+  for (const values of csvRows(text, findDelimiter(text))) {
+    const cells: (Cell | undefined)[] = [];
+    for (const [column, value] of values.entries()) {
+      const key = textKey(value);
+      if (key === "") continue;
       cells[column] = { text: value.trim(), key };
       width = Math.max(width, column + 1);
       count++;
     }
-    column++;
-  };
-  const endRow = () => {
-    rows.push({ row, cells });
-    cells = [];
-    column = 0;
-    row++;
-  };
-  while (at < text.length) {
-    let value: string;
-    if (text[at] === '"') {
-      value = "";
-      at++;
-      for (;;) {
-        const quote = text.indexOf('"', at);
-        if (quote === -1) {
-          value += text.slice(at);
-          at = text.length;
-          break;
-        }
-        value += text.slice(at, quote);
-        at = quote + 1;
-        if (text[at] !== '"') break;
-        value += '"';
-        at++;
-      }
-    } else value = "";
-    const start = at;
-    while (at < text.length && text[at] !== delimiter && text[at] !== "\n" && text[at] !== "\r")
-      at++;
-    add(value + text.slice(start, at));
     if (count > MAX_SHEET_CELLS) return "tooManyCells";
-    if (text[at] === delimiter) {
-      at++;
-      if (at === text.length) add("");
-      continue;
-    }
-    if (text[at] === "\r" && text[at + 1] === "\n") at++;
-    at++;
-    endRow();
+    rows.push({ row: rows.length + 1, cells });
   }
-  if (column > 0) endRow();
   return finish(name, rows, width);
 }

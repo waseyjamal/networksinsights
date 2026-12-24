@@ -10,8 +10,13 @@
     "./whisper": "./src/whisper.ts",
     "./canvas-text": "./src/canvas-text.ts",
     "./clock": "./src/clock.ts",
+    "./csv": "./src/csv.ts",
     "./dns": "./src/dns.ts",
+    "./glyph-outlines": "./src/glyph-outlines.ts",
     "./keeps": "./src/keeps.ts",
+    "./label-sheets": "./src/label-sheets.ts",
+    "./list-file": "./src/list-file.ts",
+    "./lists": "./src/lists.ts",
     "./model-files": "./src/model-files.ts",
     "./zip": "./src/zip.ts",
     "./xml": "./src/xml.ts",
@@ -19,7 +24,9 @@
     "./office": "./src/office.ts",
     "./number-format": "./src/number-format.ts",
     "./pdf-fonts": "./src/pdf-fonts.ts",
+    "./pdf-marks": "./src/pdf-marks.ts",
     "./pdf-table": "./src/pdf-table.ts",
+    "./print-worker": "./src/print-worker.ts",
     "./silence": "./src/silence.ts",
     "./subtitles": "./src/subtitles.ts",
     "./video": "./src/video.ts",
@@ -33,6 +40,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "pdf-lib": "1.17.1",
     "typescript": "6.0.3"
   }
 }

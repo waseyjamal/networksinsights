@@ -1,11 +1,11 @@
-// The Noto fonts the tools that draw text in a PDF embed, and what choosing between them takes
-// (ADR 0087, ADR 0090): the files and their addresses, which family stands in for a font named in an
+// The fonts the tools that draw text in a PDF embed, and what choosing between them takes (ADR 0087,
+// ADR 0090, ADR 0092): the files and their addresses, which family stands in for a font named in an
 // Office file, which characters are Devanagari, and the names of the scripts no font covers. Word to
-// PDF Converter and Excel to PDF Converter share it. pdf-lib and fontkit stay in each tool's
-// worker.ts; this file is pure: no DOM, no Node, no network.
+// PDF Converter, Excel to PDF Converter and the print tools share it. pdf-lib and fontkit stay in each
+// tool's worker.ts; this file is pure: no DOM, no Node, no network.
 
 /**
- * The Noto font files on this site, by the font they stand for. The folders are the npm packages
+ * The font files on this site, by the font they stand for. The folders are the npm packages
  * of apps/web/src/config/fonts.ts, unmodified, so each is cached for a year (ADR 0087).
  */
 export const FONT_FILES: Readonly<Record<FontKey, string>> = {
@@ -22,9 +22,10 @@ export const FONT_FILES: Readonly<Record<FontKey, string>> = {
   deva: "/vendor/expo-google-fonts-noto-sans-devanagari/0.4.2/NotoSansDevanagari_400Regular.ttf",
   "deva-bold":
     "/vendor/expo-google-fonts-noto-sans-devanagari/0.4.2/NotoSansDevanagari_700Bold.ttf",
+  script: "/vendor/expo-google-fonts-great-vibes/0.4.1/GreatVibes_400Regular.ttf",
 };
 
-/** The Noto fonts a PDF tool can use (apps/web/src/config/fonts.ts serves them). */
+/** The fonts a PDF tool can use (apps/web/src/config/fonts.ts serves them). */
 export type FontKey =
   | "sans"
   | "sans-bold"
@@ -37,7 +38,9 @@ export type FontKey =
   | "mono"
   | "mono-bold"
   | "deva"
-  | "deva-bold";
+  | "deva-bold"
+  /** Great Vibes, a flowing hand for names on certificates (ADR 0092). */
+  | "script";
 
 export interface Measurer {
   /** The advance width of the text, shaped, in points. */

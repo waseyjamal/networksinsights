@@ -32,10 +32,13 @@ updates:
     # still fails on any advisory in them.
     ignore:
       - dependency-name: "@embedpdf/pdfium"
+      - dependency-name: "@expo-google-fonts/andika"
+      - dependency-name: "@expo-google-fonts/great-vibes"
       - dependency-name: "@expo-google-fonts/noto-sans"
       - dependency-name: "@expo-google-fonts/noto-sans-devanagari"
       - dependency-name: "@expo-google-fonts/noto-sans-mono"
       - dependency-name: "@expo-google-fonts/noto-serif"
+      - dependency-name: "@expo-google-fonts/playwrite-in"
       - dependency-name: "@mediabunny/flac-encoder"
       - dependency-name: "@pdf-lib/fontkit"
       - dependency-name: "@shiguredo/rnnoise-wasm"

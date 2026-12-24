@@ -374,7 +374,7 @@ export const credits: readonly Credit[] = [
     license: "MIT AND Apache-2.0",
     url: "https://github.com/Hopding/fontkit",
     usedFor:
-      "Reading the Noto fonts in Word to PDF Converter and Excel to PDF Converter and shaping text with them, so that Hindi letters join as they should, as part of pdf-lib (ADR 0087, ADR 0090)",
+      "Reading the fonts in Word to PDF Converter, Excel to PDF Converter, Address Label Maker, Bulk Certificate Maker, Barcode Generator and Handwriting Worksheet Maker and shaping text with them, so that Hindi letters join as they should, as part of pdf-lib (ADR 0087, ADR 0090, ADR 0092)",
     sourceUrls: ["https://github.com/Hopding/fontkit", "https://github.com/foliojs/fontkit"],
     notice: `fontkit is by Devon Govett; @pdf-lib/fontkit is Andrew Dillon's build of it for pdf-lib. Both are published under the MIT License. ${MIT_TERMS} The build bundles: the Brotli decoder, Copyright 2013 Google Inc., under the Apache License 2.0 (${APACHE_TERMS}); base64-arraybuffer, Copyright (c) 2012 Niklas von Hertzen, under the MIT License; and code from Node.js, Copyright Joyent, Inc. and other Node contributors, under the MIT License.`,
   },
@@ -384,7 +384,7 @@ export const credits: readonly Credit[] = [
     license: "MIT",
     url: "https://github.com/facebook/regenerator/tree/main/packages/runtime",
     usedFor:
-      "Running the part of @pdf-lib/fontkit that shapes Hindi text in Word to PDF Converter and Excel to PDF Converter, which expects it to be loaded (ADR 0087, ADR 0090)",
+      "Running the part of @pdf-lib/fontkit that shapes Hindi text in Word to PDF Converter, Excel to PDF Converter, Address Label Maker, Bulk Certificate Maker, Barcode Generator and Handwriting Worksheet Maker, which expects it to be loaded (ADR 0087, ADR 0090, ADR 0092)",
     notice: `Copyright (c) 2014-present, Facebook, Inc. ${MIT_TERMS}`,
   },
   {
@@ -392,7 +392,7 @@ export const credits: readonly Credit[] = [
     version: "0.4.2",
     license: "OFL-1.1",
     url: "https://github.com/notofonts/latin-greek-cyrillic",
-    usedFor: `The font Word to PDF Converter and Excel to PDF Converter embed for Latin, Greek and Cyrillic text in a sans-serif typeface, and the font Burn Subtitles into Video and Audio to Video with Waveform draw with, served unmodified from ${fontBase(FONT_PACKAGES[0])} (ADR 0087, ADR 0090, ADR 0091)`,
+    usedFor: `The font Word to PDF Converter, Excel to PDF Converter, Address Label Maker, Bulk Certificate Maker, Barcode Generator and Handwriting Worksheet Maker use for Latin, Greek and Cyrillic text in a sans-serif typeface, and the font Burn Subtitles into Video and Audio to Video with Waveform draw with, served unmodified from ${fontBase(FONT_PACKAGES[0])} (ADR 0087, ADR 0090, ADR 0091, ADR 0092)`,
     licenseFiles: [`${fontBase(FONT_PACKAGES[0])}OFL.txt`],
     sourceUrls: [
       "https://github.com/notofonts/latin-greek-cyrillic",
@@ -406,7 +406,7 @@ export const credits: readonly Credit[] = [
     version: "0.4.2",
     license: "OFL-1.1",
     url: "https://github.com/notofonts/latin-greek-cyrillic",
-    usedFor: `The font Word to PDF Converter and Excel to PDF Converter embed for Latin, Greek and Cyrillic text in a serif typeface, served unmodified from ${fontBase(FONT_PACKAGES[1])} (ADR 0087, ADR 0090)`,
+    usedFor: `The font Word to PDF Converter, Excel to PDF Converter, Address Label Maker and Bulk Certificate Maker embed for Latin, Greek and Cyrillic text in a serif typeface, served unmodified from ${fontBase(FONT_PACKAGES[1])} (ADR 0087, ADR 0090, ADR 0092)`,
     licenseFiles: [`${fontBase(FONT_PACKAGES[1])}OFL.txt`],
     sourceUrls: [
       "https://github.com/notofonts/latin-greek-cyrillic",
@@ -434,10 +434,49 @@ export const credits: readonly Credit[] = [
     version: "0.4.2",
     license: "OFL-1.1",
     url: "https://github.com/notofonts/devanagari",
-    usedFor: `The font Word to PDF Converter and Excel to PDF Converter embed for Hindi, Marathi and other Devanagari text, served unmodified from ${fontBase(FONT_PACKAGES[3])} (ADR 0087, ADR 0090)`,
+    usedFor: `The font Word to PDF Converter, Excel to PDF Converter, Address Label Maker, Bulk Certificate Maker, Barcode Generator and Handwriting Worksheet Maker use for Hindi, Marathi and other Devanagari text, served unmodified from ${fontBase(FONT_PACKAGES[3])} (ADR 0087, ADR 0090, ADR 0092)`,
     licenseFiles: [`${fontBase(FONT_PACKAGES[3])}OFL.txt`],
     sourceUrls: ["https://github.com/notofonts/devanagari", "https://github.com/expo/google-fonts"],
     notice:
       "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/devanagari). This Font Software is licensed under the SIL Open Font License, Version 1.1. The font files are Google Fonts' builds, as published in @expo-google-fonts/noto-sans-devanagari, and are served unmodified.",
+  },
+  {
+    name: "Andika (@expo-google-fonts/andika)",
+    version: "0.4.1",
+    license: "OFL-1.1",
+    url: "https://github.com/silnrsi/font-andika",
+    usedFor: `The print letters of Handwriting Worksheet Maker, from which it works out the lines to trace, served unmodified from ${fontBase(FONT_PACKAGES[4])} (ADR 0092)`,
+    licenseFiles: [`${fontBase(FONT_PACKAGES[4])}OFL.txt`],
+    sourceUrls: ["https://github.com/silnrsi/font-andika", "https://github.com/expo/google-fonts"],
+    notice:
+      'Copyright (c) 2004-2022 SIL International (http://www.sil.org/) with Reserved Font Names "Andika" and "SIL". This Font Software is licensed under the SIL Open Font License, Version 1.1. The font files are Google Fonts\' builds, as published in @expo-google-fonts/andika, and are served unmodified.',
+  },
+  {
+    name: "Playwrite India (@expo-google-fonts/playwrite-in)",
+    version: "0.4.1",
+    license: "OFL-1.1",
+    url: "https://github.com/TypeTogether/Playwrite",
+    usedFor: `The joined letters of Handwriting Worksheet Maker, from which it works out the lines to trace, served unmodified from ${fontBase(FONT_PACKAGES[5])} (ADR 0092)`,
+    licenseFiles: [`${fontBase(FONT_PACKAGES[5])}OFL.txt`],
+    sourceUrls: [
+      "https://github.com/TypeTogether/Playwrite",
+      "https://github.com/expo/google-fonts",
+    ],
+    notice:
+      "Copyright 2023 The Playwrite Project Authors (https://github.com/TypeTogether/Playwrite). This Font Software is licensed under the SIL Open Font License, Version 1.1. The font files are Google Fonts' builds, as published in @expo-google-fonts/playwrite-in, and are served unmodified.",
+  },
+  {
+    name: "Great Vibes (@expo-google-fonts/great-vibes)",
+    version: "0.4.1",
+    license: "OFL-1.1",
+    url: "https://github.com/googlefonts/great-vibes",
+    usedFor: `The flowing hand Bulk Certificate Maker offers for names, served unmodified from ${fontBase(FONT_PACKAGES[6])} (ADR 0092)`,
+    licenseFiles: [`${fontBase(FONT_PACKAGES[6])}OFL.txt`],
+    sourceUrls: [
+      "https://github.com/googlefonts/great-vibes",
+      "https://github.com/expo/google-fonts",
+    ],
+    notice:
+      "Copyright 2015 The Great Vibes Pro Project Authors (https://github.com/googlefonts/great-vibes). This Font Software is licensed under the SIL Open Font License, Version 1.1. The font files are Google Fonts' builds, as published in @expo-google-fonts/great-vibes, and are served unmodified.",
   },
 ];

@@ -10,11 +10,21 @@ import {
   type FontKey,
   familyClass,
   isDevanagari,
-  joins,
   type Measurer,
   monoSymbol,
-  scriptName,
 } from "@networksinsights/tool-sdk/pdf-fonts";
+import {
+  type Box,
+  clusters,
+  cutPieces,
+  drawPieces,
+  type Look,
+  type Mark,
+  type PdfPage,
+  type Piece,
+  widthOf,
+  wrapPieces,
+} from "@networksinsights/tool-sdk/pdf-marks";
 import {
   type BorderLine,
   type CellStyle,
@@ -29,50 +39,7 @@ import {
   type Workbook,
 } from "@networksinsights/tool-sdk/xlsx";
 
-export interface Box {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-/** One thing to draw. Points from the top left corner of the page; text by its baseline. */
-export type Mark =
-  | ({ kind: "rect"; color: string } & Box)
-  | {
-      kind: "line";
-      x1: number;
-      y1: number;
-      x2: number;
-      y2: number;
-      width: number;
-      color: string;
-      dash: "solid" | "dashed" | "dotted";
-    }
-  | ({ kind: "image"; path: string } & Box)
-  | {
-      kind: "text";
-      x: number;
-      y: number;
-      text: string;
-      font: FontKey;
-      size: number;
-      color: string;
-      /** Slanted by the drawer: the font has no italic of its own. */
-      skew: boolean;
-      /** Shaped text whose typed order is worth keeping for copying. */
-      actualText: boolean;
-      /** Degrees counter-clockwise around the start of the baseline. */
-      angle: number;
-    }
-  | ({ kind: "clip" } & Box)
-  | { kind: "unclip" };
-
-export interface PdfPage {
-  width: number;
-  height: number;
-  marks: Mark[];
-}
+export type { Mark, PdfPage };
 
 export type Fit = "width" | "file" | "actual";
 export type PaperName = "auto" | "a4" | "a3" | "letter" | "legal";
@@ -136,150 +103,26 @@ function fontKey(family: Family, bold: boolean, italic: boolean): { key: FontKey
   return { key: `${family}${look}` as FontKey, skew: false };
 }
 
-interface Piece {
-  text: string;
-  key: FontKey;
-  skew: boolean;
-  size: number;
-  color: string;
-  underline: boolean;
-  strike: boolean;
-  shaped: boolean;
-  width: number;
-}
-
 interface Env {
   measurer: Measurer;
   tally: Tally;
 }
 
-/** A text of one look, cut where the font has to change. */
+/** A text in a font of the workbook, cut where the font has to change. */
 function piecesOf(text: string, font: Font, color: string, env: Env): Piece[] {
   const family = familyClass(font.name);
-  const size = font.size * sizeFactor(font.name, family);
-  const own = fontKey(family, font.bold, font.italic);
-  const deva: FontKey = font.bold ? "deva-bold" : "deva";
-  const pieces: Piece[] = [];
-  for (const char of text) {
-    const code = char.codePointAt(0) ?? 0;
-    if (code < 32) continue;
-    const last = pieces.at(-1);
-    let key = own.key;
-    let skew = own.skew;
-    if (last && joins(code)) {
-      key = last.key;
-      skew = last.skew;
-    } else if (isDevanagari(code)) {
-      key = deva;
-      skew = font.italic;
-    } else if (!env.measurer.has(code, own.key)) {
-      const spare: FontKey = font.bold ? "mono-bold" : "mono";
-      if (monoSymbol(code) && env.measurer.has(code, spare)) key = spare;
-      else if (env.measurer.has(code, "sans")) key = "sans";
-      else {
-        const script = scriptName(code);
-        env.tally.missing[script] = (env.tally.missing[script] ?? 0) + 1;
-      }
-    }
-    if (last && last.key === key && last.skew === skew) last.text += char;
-    else
-      pieces.push({
-        text: char,
-        key,
-        skew,
-        size,
-        color,
-        underline: font.underline,
-        strike: font.strike,
-        shaped: key === "deva" || key === "deva-bold",
-        width: 0,
-      });
-  }
-  for (const piece of pieces) piece.width = env.measurer.width(piece.text, piece.key, size);
-  return pieces;
-}
-
-const widthOf = (pieces: readonly Piece[]) => pieces.reduce((sum, piece) => sum + piece.width, 0);
-
-/** The lines of a wrapped text: broken at spaces, and inside a word only when it is too long. */
-function wrap(pieces: readonly Piece[], width: number, env: Env): Piece[][] {
-  const lines: Piece[][] = [];
-  let line: Piece[] = [];
-  let used = 0;
-  const flush = () => {
-    const last = line.at(-1);
-    if (last) {
-      const trimmed = last.text.trimEnd();
-      if (trimmed === "" && line.length > 1) line.pop();
-      else if (trimmed !== last.text)
-        line[line.length - 1] = {
-          ...last,
-          text: trimmed,
-          width: env.measurer.width(trimmed, last.key, last.size),
-        };
-    }
-    lines.push(line);
-    line = [];
-    used = 0;
+  const { key, skew } = fontKey(family, font.bold, font.italic);
+  const look: Look = {
+    key,
+    skew,
+    bold: font.bold,
+    slantDevanagari: font.italic,
+    size: font.size * sizeFactor(font.name, family),
+    color,
+    underline: font.underline,
+    strike: font.strike,
   };
-  const put = (piece: Piece, text: string, wide: number) => {
-    const last = line.at(-1);
-    // Pieces of one look go on in one mark, so words stay together when the text is copied.
-    if (
-      last &&
-      last.key === piece.key &&
-      last.color === piece.color &&
-      last.size === piece.size &&
-      last.underline === piece.underline &&
-      last.strike === piece.strike &&
-      last.skew === piece.skew
-    ) {
-      last.text += text;
-      last.width += wide;
-    } else line.push({ ...piece, text, width: wide });
-    used += wide;
-  };
-  for (const piece of pieces) {
-    for (const word of piece.text.match(/\S+\s*|\s+/g) ?? []) {
-      const bare = env.measurer.width(word.trimEnd(), piece.key, piece.size);
-      const full = env.measurer.width(word, piece.key, piece.size);
-      if (used > 0 && used + bare > width) flush();
-      if (bare <= width) {
-        put(piece, word, full);
-        continue;
-      }
-      // Longer than a whole line: cut it between letters, never before a joined mark.
-      let part = "";
-      let wide = 0;
-      for (const cluster of clusters(word)) {
-        const next = env.measurer.width(cluster, piece.key, piece.size);
-        if (part !== "" && used + wide + next > width) {
-          put(piece, part, wide);
-          flush();
-          part = "";
-          wide = 0;
-        }
-        part += cluster;
-        wide += next;
-      }
-      put(piece, part, wide);
-    }
-  }
-  if (line.length > 0 || lines.length === 0) flush();
-  return lines;
-}
-
-/** Letters with the marks that belong to them, so a break never lands inside one. */
-function clusters(word: string): string[] {
-  const out: string[] = [];
-  for (const char of word) {
-    const last = out.at(-1);
-    const before = last?.codePointAt(last.length - 1);
-    if (last && (/\p{M}/u.test(char) || joins(char.codePointAt(0) ?? 0) || before === 0x94d))
-      out[out.length - 1] = last + char;
-    else out.push(char);
-  }
-  return out;
+  return cutPieces(text, look, env);
 }
 
 // ---- Places -----------------------------------------------------------------------------------
@@ -551,7 +394,7 @@ function cellLines(
     }
   }
   if (width === null) return lines;
-  return lines.flatMap((line) => wrap(line, width, env));
+  return lines.flatMap((line) => wrapPieces(line, width, env));
 }
 
 interface TableColors {
@@ -849,7 +692,7 @@ function drawText(
       });
     // The baseline: about four fifths down the line, for all of these fonts.
     const base = box.y + y + high * 0.79;
-    drawLine(line, px(start), py(base), scale * shrink, 0, marks);
+    drawPieces(line, px(start), py(base), scale * shrink, 0, marks);
     if (clipped) marks.push({ kind: "unclip" });
     y += high;
   }
@@ -874,58 +717,6 @@ function spill(grid: Grid, row: number, col: number, box: Box, wide: number, ali
   for (let c = col - 1; c >= range.left && left > box.x - toLeft && free(c); c--)
     left = grid.x[c - range.left] ?? left;
   return { ...box, x: left, width: right - left };
-}
-
-/** One line of pieces from (x, y) of the page, along a baseline turned by `angle`. */
-function drawLine(
-  line: readonly Piece[],
-  x: number,
-  y: number,
-  scale: number,
-  angle: number,
-  marks: Mark[],
-): void {
-  const [cos, sin] = [Math.cos((angle * Math.PI) / 180), Math.sin((angle * Math.PI) / 180)];
-  let along = 0;
-  /** The page point `along` the baseline and `up` from it. */
-  const point = (forward: number, up: number) => ({
-    x: x + forward * cos - up * sin,
-    y: y - forward * sin - up * cos,
-  });
-  for (const piece of line) {
-    const size = piece.size * scale;
-    const wide = piece.width * scale;
-    if (piece.text.trim() !== "")
-      marks.push({
-        kind: "text",
-        ...point(along, 0),
-        text: piece.text,
-        font: piece.key,
-        size,
-        color: piece.color,
-        skew: piece.skew,
-        actualText: piece.shaped,
-        angle,
-      });
-    for (const up of [
-      ...(piece.underline ? [-0.12 * size] : []),
-      ...(piece.strike ? [0.28 * size] : []),
-    ]) {
-      const from = point(along, up);
-      const to = point(along + wide, up);
-      marks.push({
-        kind: "line",
-        x1: from.x,
-        y1: from.y,
-        x2: to.x,
-        y2: to.y,
-        width: Math.max(0.3, size * 0.055),
-        color: piece.color,
-        dash: "solid",
-      });
-    }
-    along += wide;
-  }
 }
 
 function rotated(
@@ -958,7 +749,7 @@ function rotated(
         : box.y + box.height - 2 - up;
   const x = left + (sin > 0 ? size * sin : 0);
   const y = sin > 0 ? top + up : top + size * cos;
-  drawLine(line, px(x), py(y), scale, angle, marks);
+  drawPieces(line, px(x), py(y), scale, angle, marks);
 }
 
 /** Letters one under another, each turned upright. */
@@ -981,7 +772,7 @@ function stacked(
   let y = box.y + Math.max(0, (box.height - letters.length * high) / 2);
   for (const letter of letters) {
     const x = box.x + (box.width - letter.width) / 2;
-    drawLine([letter], px(x), py(y + high * 0.79), scale, 0, marks);
+    drawPieces([letter], px(x), py(y + high * 0.79), scale, 0, marks);
     y += high;
   }
 }
@@ -1108,7 +899,7 @@ export function drawPage(
             : side === 1
               ? (plan.width - width) / 2
               : plan.width - margins.right - width;
-        drawLine(pieces, x, y, 1, 0, marks);
+        drawPieces(pieces, x, y, 1, 0, marks);
         y += high;
       }
     }

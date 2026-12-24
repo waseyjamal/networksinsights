@@ -22,6 +22,7 @@ import FileResultList from "./FileResultList.astro";
 import Icon from "./Icon.astro";
 import Input from "./Input.astro";
 import Kbd from "./Kbd.astro";
+import ListInput from "./ListInput.astro";
 import MarkedPage from "./MarkedPage.astro";
 import MatchText from "./MatchText.astro";
 import PageCanvas from "./PageCanvas.astro";
@@ -44,6 +45,7 @@ import {
   Icon as ReactIcon,
   Input as ReactInput,
   Kbd as ReactKbd,
+  ListInput as ReactListInput,
   MarkedPage as ReactMarkedPage,
   MatchText as ReactMatchText,
   PageCanvas as ReactPageCanvas,
@@ -214,6 +216,11 @@ describe("Astro and React components emit the same markup", () => {
     // No `src` here: React adds a preload link for an image when it renders on the server.
     const picture = { id: "p2", label: "Page 2", aspectRatio: 1.5 };
     expect(await astro(PageCanvas, picture)).toBe(react(createElement(ReactPageCanvas, picture)));
+  });
+
+  it("ListInput", async () => {
+    const props = { id: "l", label: "Names", hint: "One a line", placeholder: "Asha Rao", rows: 4 };
+    expect(await astro(ListInput, props)).toBe(react(createElement(ReactListInput, props)));
   });
 
   it("MarkedPage", async () => {

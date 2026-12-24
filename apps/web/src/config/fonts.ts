@@ -1,7 +1,7 @@
-// Where the Noto fonts the PDF converters embed (ADR 0087, ADR 0090), and the video tools draw with
-// (ADR 0091), are served on this site. The route
+// Where the fonts the PDF converters embed (ADR 0087, ADR 0090), the video tools draw with
+// (ADR 0091) and the print tools use (ADR 0092) are served on this site. The route
 // `pages/vendor/[font]/[...path].ts` copies them, unmodified, from the installed
-// `@expo-google-fonts/*` packages, which publish Google Fonts' TTF builds of Noto under the OFL.
+// `@expo-google-fonts/*` packages, which publish Google Fonts' TTF builds under the OFL.
 // Each package has its own folder named after it and its exact version, so a folder never changes
 // (ADR 0061), and each folder serves the font licence next to the fonts, as the OFL asks.
 
@@ -53,8 +53,33 @@ export const FONT_PACKAGES = [
     name: "@expo-google-fonts/noto-sans-devanagari",
     version: "0.4.2",
     files: {
+      "100Thin/NotoSansDevanagari_100Thin.ttf": "NotoSansDevanagari_100Thin.ttf",
       "400Regular/NotoSansDevanagari_400Regular.ttf": "NotoSansDevanagari_400Regular.ttf",
       "700Bold/NotoSansDevanagari_700Bold.ttf": "NotoSansDevanagari_700Bold.ttf",
+      ...LICENSE,
+    },
+  },
+  {
+    name: "@expo-google-fonts/andika",
+    version: "0.4.1",
+    files: {
+      "400Regular/Andika_400Regular.ttf": "Andika_400Regular.ttf",
+      ...LICENSE,
+    },
+  },
+  {
+    name: "@expo-google-fonts/playwrite-in",
+    version: "0.4.1",
+    files: {
+      "100Thin/PlaywriteIN_100Thin.ttf": "PlaywriteIN_100Thin.ttf",
+      ...LICENSE,
+    },
+  },
+  {
+    name: "@expo-google-fonts/great-vibes",
+    version: "0.4.1",
+    files: {
+      "400Regular/GreatVibes_400Regular.ttf": "GreatVibes_400Regular.ttf",
       ...LICENSE,
     },
   },

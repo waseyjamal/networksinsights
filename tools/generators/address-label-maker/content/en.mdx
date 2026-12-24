@@ -1,0 +1,41 @@
+Address Label Maker turns a list of addresses into a PDF that prints exactly on a sheet of sticky labels. Paste the addresses or open an Excel or CSV file, pick the sheet you bought, and print. An address that is too long gets smaller letters, and one that still does not fit is named, never cut off. Hindi addresses work too.
+
+## How to use
+
+1. Paste your addresses with an empty line between them, copy cells from a spreadsheet, or choose an Excel or CSV file.
+2. For a file, look at the lines of each label. Every column has its name in braces, so you can move columns, join two on one line, or add your own words, such as a country.
+3. Choose the label sheet. The size and the number of labels are printed on the pack. If your sheet is not listed, type its measurements.
+4. If some labels of the sheet are already used, give the number of the first free one.
+5. Print the test page on plain paper, hold it against the sheet, and shift the print by a millimetre or two if it needs it. Then print the labels at 100%, with no scaling.
+
+## Examples
+
+- A shop exports 180 orders to Excel, with the columns Name, Address 1, Address 2, City, State and PIN code. The labels get the name in bold, the address below it, and the city, state and PIN on one line. On sheets of 21 they take 9 sheets.
+- A family pastes one return address and leaves the number of labels empty. The whole sheet is filled with it.
+- An office has a sheet with 5 labels gone. It starts at label 6, and nothing is printed on the empty places.
+
+## Limits
+
+- Up to 5,000 addresses and 5,000 labels at a time, and files up to 25 MB.
+- Old .xls files and workbooks with a password cannot be opened. Save them as .xlsx without a password first.
+- The letters cover Latin, Greek, Cyrillic and Hindi. Addresses in Tamil, Bengali, Urdu or Chinese, for example, are listed as left out.
+- Nothing is printed smaller than 6 points.
+- Addresses are not checked against a postal directory.
+
+## FAQ
+
+### Why do my labels print a little off?
+
+Mostly because the print dialog scales the page. Choose 100% or actual size, not fit to page. If the print is still off by the same distance everywhere, the printer feeds the paper a little to one side: measure the distance on the test page and type it as a shift.
+
+### Which label sheet do I have?
+
+Look at the pack for the size of one label and the number on a sheet, such as 21 labels of 63.5 by 38.1 mm. Sheets of the same size and count mostly share one layout, whoever makes them, and the test page shows it before you use a sheet. When nothing matches, measure the sheet with a ruler and type the numbers.
+
+### Can I print the same address on every label?
+
+Yes. Give one address only and leave the number of labels empty. The rest of the sheet is filled with it, which is handy for return addresses.
+
+### Does the order of my list stay the same?
+
+Yes. Labels follow the list, along the rows of the sheet from the top left. Sort the list in Excel first if you want the labels by PIN code or by name.
