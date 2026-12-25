@@ -11,6 +11,8 @@ import Breadcrumbs from "../components/ui/Breadcrumbs.astro";
 import Button from "../components/ui/Button.astro";
 import Card from "../components/ui/Card.astro";
 import CategoryTile from "../components/ui/CategoryTile.astro";
+import CellGrid from "../components/ui/CellGrid.astro";
+import ChartView from "../components/ui/ChartView.astro";
 import Checkbox from "../components/ui/Checkbox.astro";
 import ClockFace from "../components/ui/ClockFace.astro";
 import CommandBar from "../components/ui/CommandBar.astro";
@@ -198,6 +200,41 @@ const themes = ["light", "dark"] as const;
                 { x: 0.1, y: 0.2, width: 0.5, height: 0.12, tone: "removed" },
                 { x: 0.1, y: 0.42, width: 0.6, height: 0.12, tone: "added", active: true },
                 { x: 0.1, y: 0.64, width: 0.3, height: 0.12, tone: "changed" },
+              ]}
+            />
+            <ChartView
+              id="ds-chartview"
+              label="ChartView"
+              hint="A chart to zoom and move around in; its boxes are buttons."
+              width={480}
+              height={160}
+            />
+            <CellGrid
+              id="ds-cellgrid"
+              label="CellGrid"
+              corner="Period"
+              columns={["Monday", "Tuesday"]}
+              rows={[
+                {
+                  name: "1",
+                  note: "9:00 to 9:40",
+                  cells: [
+                    { title: "Maths", lines: ["Ms Rao"], label: "Monday, 1: Maths, Ms Rao" },
+                    {
+                      title: "Hindi",
+                      lines: ["Mr Khan"],
+                      label: "Tuesday, 1: Hindi, Mr Khan. Clash",
+                      warning: true,
+                    },
+                  ],
+                },
+                {
+                  name: "Break",
+                  cells: [
+                    { title: "Break", label: "", fixed: true },
+                    { title: "Break", label: "", fixed: true },
+                  ],
+                },
               ]}
             />
             <ClockFace id="ds-clock" label="ClockFace" time="4:59" note="Ends at 16:05">

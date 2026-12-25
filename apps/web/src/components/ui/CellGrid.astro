@@ -1,0 +1,62 @@
+---
+// A table whose cells are chosen, such as the lessons of a week. Choosing is done by the React version
+// (react/CellGrid.tsx), which a tool island uses; this version renders the same markup with nothing
+// chosen, for the design-system page and the parity test.
+import type { GridCell } from "./attrs";
+
+interface Props {
+  id: string;
+  label: string;
+  corner: string;
+  columns: readonly string[];
+  rows: readonly { name: string; note?: string | undefined; cells: readonly GridCell[] }[];
+}
+
+const { id, label, corner, columns, rows } = Astro.props;
+const first = rows
+  .flatMap((row, r) => row.cells.map((cell, c) => ({ cell, at: `${r}-${c}` })))
+  .find(({ cell }) => !cell.fixed)?.at;
+---
+
+<section class="ni-cellgrid" aria-label={label} tabindex={0}>
+  <table class="ni-cellgrid__table" id={id}>
+    <thead>
+      <tr>
+        <th scope="col">{corner}</th>
+        {columns.map((column) => <th scope="col">{column}</th>)}
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((row, r) => (
+        <tr>
+          <th scope="row">
+            {row.name}
+            {row.note && <span class="ni-cellgrid__note">{row.note}</span>}
+          </th>
+          {row.cells.map((cell, c) => (
+            <td>
+              {cell.fixed ? (
+                <span class="ni-cellgrid__fixed">{cell.title}</span>
+              ) : (
+                <button
+                  type="button"
+                  class="ni-cellgrid__cell"
+                  data-cell={`${r}-${c}`}
+                  data-warning={cell.warning ? "true" : undefined}
+                  aria-label={cell.label}
+                  aria-pressed="false"
+                  tabindex={first === `${r}-${c}` ? 0 : -1}
+                >
+                  <span class="ni-cellgrid__title">{cell.title}</span>
+                  {cell.lines?.map((line) => (
+                    <span class="ni-cellgrid__line">{` ${line}`}</span>
+                  ))}
+                </button>
+              )}
+            </td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</section>

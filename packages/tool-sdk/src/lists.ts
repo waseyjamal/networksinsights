@@ -92,11 +92,17 @@ export function pastedBlocks(text: string): string[][] {
 const HEADINGS =
   /^(?:(?:first|last|full|student|company|customer|product|item)?[ _]?names?|address(?:es)?(?:[ _]?(?:line)?[ _]?\d)?|street|area|city|town|district|state|county|country|pin(?:[ _-]?code)?|zip(?:[ _-]?code)?|post(?:al)?[ _-]?code|phone|mobile|e-?mail|course|class|grade|date|rank|position|roll[ _]?(?:no\.?|number)?|s\.?[ _]?no\.?|no\.?|#|codes?|barcodes?|bar[ _]codes?|ean(?:-?13|-?8)?|upc(?:-?a|-?e)?|isbn|gtin|sku|price|mrp|title|text|label|quantity|qty|नाम|पता|शहर|राज्य|जिला|पिन(?: ?कोड)?|कक्षा|तारीख|दिनांक)$/i;
 
-/** True when the first row looks like the names of the columns rather than a line of the list. */
-export function looksLikeHeadings(rows: readonly (readonly string[])[]): boolean {
+/**
+ * True when the first row looks like the names of the columns rather than a line of the list. A tool
+ * adds the names of its own columns with `isHeading`, such as "Manager" for an organization chart.
+ */
+export function looksLikeHeadings(
+  rows: readonly (readonly string[])[],
+  isHeading: (cell: string) => boolean = () => false,
+): boolean {
   const first = rows[0]?.filter((cell) => cell !== "") ?? [];
   if (rows.length < 2 || first.length === 0) return false;
-  const known = first.filter((cell) => HEADINGS.test(cell)).length;
+  const known = first.filter((cell) => HEADINGS.test(cell) || isHeading(cell)).length;
   return known > 0 && known >= first.length / 3 && first.every((cell) => cell.length <= 40);
 }
 

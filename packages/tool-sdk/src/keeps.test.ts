@@ -24,5 +24,8 @@ describe("keeps (ADR 0086)", () => {
     expect(keptSentence({ what: "your notes" })).toBe(
       "Your notes, in this browser only, until you delete them",
     );
+    expect(keptSentence({ what: "your family tree" })).toBe(
+      "Your family tree, in this browser only, until you delete it",
+    );
   });
 });
