@@ -374,7 +374,7 @@ export const credits: readonly Credit[] = [
     license: "MIT AND Apache-2.0",
     url: "https://github.com/Hopding/fontkit",
     usedFor:
-      "Reading the fonts in Word to PDF Converter, Excel to PDF Converter, Address Label Maker, Bulk Certificate Maker, Barcode Generator, Handwriting Worksheet Maker, WhatsApp Chat to PDF, EPUB to PDF, Fillable PDF Form Creator and Outlook MSG and EML Viewer and shaping text with them, so that Hindi letters join as they should, as part of pdf-lib (ADR 0087, ADR 0090, ADR 0092, ADR 0093, ADR 0094)",
+      "Reading the fonts in Word to PDF Converter, Excel to PDF Converter, Address Label Maker, Bulk Certificate Maker, Barcode Generator, Handwriting Worksheet Maker, WhatsApp Chat to PDF, EPUB to PDF, Fillable PDF Form Creator, Outlook MSG and EML Viewer, Org Chart Maker, Family Tree Maker, Gantt Chart Maker, School Timetable Maker, Tournament Bracket Maker and Seating Chart Planner and shaping text with them, so that Hindi letters join as they should, as part of pdf-lib (ADR 0087, ADR 0090, ADR 0092, ADR 0093, ADR 0094, ADR 0096)",
     sourceUrls: ["https://github.com/Hopding/fontkit", "https://github.com/foliojs/fontkit"],
     notice: `fontkit is by Devon Govett; @pdf-lib/fontkit is Andrew Dillon's build of it for pdf-lib. Both are published under the MIT License. ${MIT_TERMS} The build bundles: the Brotli decoder, Copyright 2013 Google Inc., under the Apache License 2.0 (${APACHE_TERMS}); base64-arraybuffer, Copyright (c) 2012 Niklas von Hertzen, under the MIT License; and code from Node.js, Copyright Joyent, Inc. and other Node contributors, under the MIT License.`,
   },
@@ -384,7 +384,7 @@ export const credits: readonly Credit[] = [
     license: "MIT",
     url: "https://github.com/facebook/regenerator/tree/main/packages/runtime",
     usedFor:
-      "Running the part of @pdf-lib/fontkit that shapes Hindi text in Word to PDF Converter, Excel to PDF Converter, Address Label Maker, Bulk Certificate Maker, Barcode Generator, Handwriting Worksheet Maker, WhatsApp Chat to PDF, EPUB to PDF, Fillable PDF Form Creator and Outlook MSG and EML Viewer, which expects it to be loaded (ADR 0087, ADR 0090, ADR 0092, ADR 0093, ADR 0094)",
+      "Running the part of @pdf-lib/fontkit that shapes Hindi text in Word to PDF Converter, Excel to PDF Converter, Address Label Maker, Bulk Certificate Maker, Barcode Generator, Handwriting Worksheet Maker, WhatsApp Chat to PDF, EPUB to PDF, Fillable PDF Form Creator, Outlook MSG and EML Viewer, Org Chart Maker, Family Tree Maker, Gantt Chart Maker, School Timetable Maker, Tournament Bracket Maker and Seating Chart Planner, which expects it to be loaded (ADR 0087, ADR 0090, ADR 0092, ADR 0093, ADR 0094, ADR 0096)",
     notice: `Copyright (c) 2014-present, Facebook, Inc. ${MIT_TERMS}`,
   },
   {
@@ -392,7 +392,7 @@ export const credits: readonly Credit[] = [
     version: "0.4.2",
     license: "OFL-1.1",
     url: "https://github.com/notofonts/latin-greek-cyrillic",
-    usedFor: `The font Word to PDF Converter, Excel to PDF Converter, Address Label Maker, Bulk Certificate Maker, Barcode Generator, Handwriting Worksheet Maker, WhatsApp Chat to PDF, EPUB to PDF, Fillable PDF Form Creator and Outlook MSG and EML Viewer use for Latin, Greek and Cyrillic text in a sans-serif typeface, and the font Burn Subtitles into Video and Audio to Video with Waveform draw with, served unmodified from ${fontBase(FONT_PACKAGES[0])} (ADR 0087, ADR 0090, ADR 0091, ADR 0092, ADR 0093, ADR 0094)`,
+    usedFor: `The font Word to PDF Converter, Excel to PDF Converter, Address Label Maker, Bulk Certificate Maker, Barcode Generator, Handwriting Worksheet Maker, WhatsApp Chat to PDF, EPUB to PDF, Fillable PDF Form Creator, Outlook MSG and EML Viewer, Org Chart Maker, Family Tree Maker, Gantt Chart Maker, School Timetable Maker, Tournament Bracket Maker and Seating Chart Planner use for Latin, Greek and Cyrillic text in a sans-serif typeface, and the font Burn Subtitles into Video and Audio to Video with Waveform draw with, served unmodified from ${fontBase(FONT_PACKAGES[0])} (ADR 0087, ADR 0090, ADR 0091, ADR 0092, ADR 0093, ADR 0094, ADR 0096)`,
     licenseFiles: [`${fontBase(FONT_PACKAGES[0])}OFL.txt`],
     sourceUrls: [
       "https://github.com/notofonts/latin-greek-cyrillic",
@@ -434,7 +434,7 @@ export const credits: readonly Credit[] = [
     version: "0.4.2",
     license: "OFL-1.1",
     url: "https://github.com/notofonts/devanagari",
-    usedFor: `The font Word to PDF Converter, Excel to PDF Converter, Address Label Maker, Bulk Certificate Maker, Barcode Generator, Handwriting Worksheet Maker, WhatsApp Chat to PDF, EPUB to PDF, Fillable PDF Form Creator and Outlook MSG and EML Viewer use for Hindi, Marathi and other Devanagari text, served unmodified from ${fontBase(FONT_PACKAGES[3])} (ADR 0087, ADR 0090, ADR 0092, ADR 0093, ADR 0094)`,
+    usedFor: `The font Word to PDF Converter, Excel to PDF Converter, Address Label Maker, Bulk Certificate Maker, Barcode Generator, Handwriting Worksheet Maker, WhatsApp Chat to PDF, EPUB to PDF, Fillable PDF Form Creator, Outlook MSG and EML Viewer, Org Chart Maker, Family Tree Maker, Gantt Chart Maker, School Timetable Maker, Tournament Bracket Maker and Seating Chart Planner use for Hindi, Marathi and other Devanagari text, served unmodified from ${fontBase(FONT_PACKAGES[3])} (ADR 0087, ADR 0090, ADR 0092, ADR 0093, ADR 0094, ADR 0096)`,
     licenseFiles: [`${fontBase(FONT_PACKAGES[3])}OFL.txt`],
     sourceUrls: ["https://github.com/notofonts/devanagari", "https://github.com/expo/google-fonts"],
     notice:

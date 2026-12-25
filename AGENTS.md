@@ -74,8 +74,9 @@ Tools:
   Compress PDF, Unlock PDF, Protect PDF with Password and Extract Images from PDF use `@embedpdf/pdfium` 2.15.1 only from `worker.ts` (ADR 0090, ADR 0094); its
   wasm is the hashed file Vite emits. FreeType inside it is used under the FTL, never the GPLv2, with its notice in `credits.ts`.
 - Word to PDF Converter, Excel to PDF Converter, Barcode Generator, Address Label Maker, Bulk Certificate Maker, Handwriting
-  Worksheet Maker, WhatsApp Chat to PDF, EPUB to PDF, Fillable PDF Form Creator and Outlook MSG and EML Viewer embed fonts only through
-  `@pdf-lib/fontkit` 1.1.1, with `regenerator-runtime` 0.14.1 imported first, only from their `worker.ts` (ADR 0087, ADR 0090, ADR 0092 to 0094). Their fonts are the four `@expo-google-fonts` Noto packages 0.4.2
+  Worksheet Maker, WhatsApp Chat to PDF, EPUB to PDF, Fillable PDF Form Creator, Outlook MSG and EML Viewer and the six chart tools
+  of ADR 0096 embed fonts only through
+  `@pdf-lib/fontkit` 1.1.1, with `regenerator-runtime` 0.14.1 imported first, only from their `worker.ts` (ADR 0087, ADR 0090, ADR 0092 to 0094, ADR 0096). Their fonts are the four `@expo-google-fonts` Noto packages 0.4.2
   and Andika, Playwrite IN and Great Vibes 0.4.1, served unmodified from `/vendor/expo-google-fonts-<family>/<version>/` (`apps/web/src/config/fonts.ts`) and padded by
   `alignGlyphs` (`@networksinsights/tool-sdk/pdf-fonts`) before pdf-lib subsets them. Office files are read with
   `@networksinsights/tool-sdk/office` (index checks before unpacking) and `/xml` (a DOCTYPE is always refused).
@@ -92,6 +93,12 @@ Tools:
   the blocks of a document), `/doc-layout` (those blocks as pages, Word to PDF's own engine) and, for `worker.ts` only, `/doc-worker` (the
   PDF), `/pdfjs-worker` (how a worker opens, draws and reads a PDF) and `/pdfium-worker`. `/pdf-page` turns places on a page as seen into
   the PDF's own, `/page-list` reads "1, 3-4", `/picture-facts` sizes a picture. A new PDF tool uses them; it never copies an older tool.
+- Charts and planners share (ADR 0096): `/chart` (boxes, lines and text as marks, fitted to one page from A4 to A0), `/tree-layout`,
+  `/saved-work` (a versioned file, its strict reading, undo) and, for `worker.ts` only, `/chart-worker`; in `@ui`, `ChartView`, `CellGrid`,
+  `useSavedWork` with `SavedWorkBar`, `useChartFiles`, `PaperFields` and `ChartButtons`. The picture, the PNG and the PDF come from the same marks. A saved
+  file and what the browser kept are read with the same checks, and refused whole when anything in them is wrong. No chart, diagram or GEDCOM library.
+- Planners say what is wrong and never hide it: Seating Chart Planner never breaks a rule by itself and names who found no seat, School
+  Timetable Maker warns of clashes and makes no timetable by itself, and Family Tree Maker refuses a GEDCOM file whose letters it cannot read.
 - Mail and books are hostile input (ADR 0094): nothing in them is ever fetched, only listed elements and styles are drawn, as React
   elements, and a link shows where it really leads. Outlook MSG and EML Viewer has its own `.msg` and `.eml` readers: no library.
 - Protect PDF with Password sets AES-256 only, keeps no password, says a lost one cannot be recovered, and gives a copy back only after

@@ -136,12 +136,14 @@ export interface ListInputOptions {
   parse: (text: string) => string[][];
   /** Whether pasted text has columns that a first row could name. Left out, it always does. */
   hasColumns?: (text: string) => boolean;
+  /** Whether a cell is the name of a column this tool knows, besides the usual ones. */
+  isHeading?: (cell: string) => boolean;
 }
 
 const READ_FAILED = "This file could not be read. Try another one.";
 
 /** The state of a ListInput, and the list in it: its rows without the headings, and its columns. */
-export function useListInput({ open, parse, hasColumns }: ListInputOptions): {
+export function useListInput({ open, parse, hasColumns, isHeading }: ListInputOptions): {
   rows: string[][];
   names: string[];
   state: ListInputState;
@@ -160,7 +162,7 @@ export function useListInput({ open, parse, hasColumns }: ListInputOptions): {
     [file, sheet, text],
   );
   const columns = file !== null || (hasColumns?.(text) ?? true);
-  const headings = columns && (chosen ?? looksLikeHeadings(all));
+  const headings = columns && (chosen ?? looksLikeHeadings(all, isHeading));
   const rows = useMemo(() => (headings ? all.slice(1) : all), [all, headings]);
   const names = useMemo(() => columnNames(all, headings), [all, headings]);
 

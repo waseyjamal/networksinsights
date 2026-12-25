@@ -11,6 +11,8 @@ import type { DiffRow } from "./attrs";
 import Badge from "./Badge.astro";
 import Button from "./Button.astro";
 import Card from "./Card.astro";
+import CellGrid from "./CellGrid.astro";
+import ChartView from "./ChartView.astro";
 import Checkbox from "./Checkbox.astro";
 import ClockFace from "./ClockFace.astro";
 import DataTable from "./DataTable.astro";
@@ -34,6 +36,8 @@ import {
   ButtonLink as ReactButtonLink,
   Card as ReactCard,
   CardLink as ReactCardLink,
+  CellGrid as ReactCellGrid,
+  ChartView as ReactChartView,
   Checkbox as ReactCheckbox,
   ClockFace as ReactClockFace,
   DataTable as ReactDataTable,
@@ -216,6 +220,38 @@ describe("Astro and React components emit the same markup", () => {
     // No `src` here: React adds a preload link for an image when it renders on the server.
     const picture = { id: "p2", label: "Page 2", aspectRatio: 1.5 };
     expect(await astro(PageCanvas, picture)).toBe(react(createElement(ReactPageCanvas, picture)));
+  });
+
+  it("ChartView", async () => {
+    const props = { id: "chart", label: "Our team", hint: "Choose a box", width: 800, height: 300 };
+    expect(await astro(ChartView, props)).toBe(react(createElement(ReactChartView, props)));
+  });
+
+  it("CellGrid", async () => {
+    const props = {
+      id: "week",
+      label: "Class 5A",
+      corner: "Period",
+      columns: ["Monday", "Tuesday"],
+      rows: [
+        {
+          name: "Break",
+          cells: [
+            { title: "Break", label: "", fixed: true },
+            { title: "Break", label: "", fixed: true },
+          ],
+        },
+        {
+          name: "1",
+          note: "9:00 to 9:40",
+          cells: [
+            { title: "Maths", label: "Monday, 1: Maths, clash", lines: ["Ms Rao"], warning: true },
+            { title: "", label: "Tuesday, 1: empty" },
+          ],
+        },
+      ],
+    };
+    expect(await astro(CellGrid, props)).toBe(react(createElement(ReactCellGrid, props)));
   });
 
   it("ListInput", async () => {

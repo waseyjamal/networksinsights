@@ -410,6 +410,167 @@
     pointer-events: none;
   }
 
+  /* ChartView: a chart on white paper that scrolls when it is zoomed; its boxes are see-through
+     buttons over the picture (ADR 0096). */
+  .ni-chart__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .ni-chart__zoom {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .ni-chart__view {
+    max-height: min(40rem, 80vh);
+    overflow: auto;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--surface-sunken);
+    overscroll-behavior: contain;
+  }
+
+  .ni-chart__view:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .ni-chart__sheet {
+    position: relative;
+    margin-inline: auto;
+    background: var(--paper);
+  }
+
+  .ni-chart__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    user-select: none;
+  }
+
+  .ni-chart__box {
+    position: absolute;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .ni-chart__box:hover {
+    outline: 1px solid var(--paper-ink);
+    outline-offset: 1px;
+  }
+
+  /* The sheet is white in both themes, so the ring is the one that shows on white. */
+  .ni-chart__box[aria-pressed="true"],
+  .ni-chart__box:focus-visible {
+    outline: 3px solid var(--paper-ink);
+    outline-offset: 2px;
+  }
+
+  /* CellGrid: a table whose cells are buttons that fill them. */
+  .ni-cellgrid {
+    overflow: auto;
+    max-height: min(48rem, 90vh);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--surface-raised);
+  }
+
+  .ni-cellgrid:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .ni-cellgrid__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+    line-height: 1.35;
+  }
+
+  .ni-cellgrid__table th,
+  .ni-cellgrid__table td {
+    border: 1px solid var(--border);
+    color: var(--fg);
+  }
+
+  .ni-cellgrid__table th {
+    padding: 0.375rem 0.625rem;
+    background: var(--surface-sunken);
+    font-weight: 600;
+    text-align: left;
+  }
+
+  .ni-cellgrid__table td {
+    height: 3.25rem;
+    min-width: 6.5rem;
+    padding: 0;
+  }
+
+  .ni-cellgrid__note {
+    display: block;
+    color: var(--fg-muted);
+    font-size: var(--text-xs);
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  .ni-cellgrid__cell {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 3.25rem;
+    margin: 0;
+    padding: 0.25rem 0.5rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  .ni-cellgrid__cell:hover {
+    background: var(--surface-sunken);
+  }
+
+  .ni-cellgrid__cell[data-warning="true"] {
+    background: var(--warning-soft);
+    box-shadow: inset 4px 0 0 var(--warning);
+    color: var(--warning-text);
+  }
+
+  .ni-cellgrid__cell[aria-pressed="true"],
+  .ni-cellgrid__cell:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  .ni-cellgrid__title {
+    display: block;
+    font-weight: 600;
+  }
+
+  .ni-cellgrid__line {
+    display: block;
+    font-size: var(--text-xs);
+  }
+
+  .ni-cellgrid__fixed {
+    display: block;
+    padding: 0.25rem 0.5rem;
+    color: var(--fg-muted);
+    font-size: var(--text-xs);
+  }
+
   @media (hover: hover) {
     .ni-input:hover:not(:disabled),
     .ni-textarea:hover:not(:disabled),

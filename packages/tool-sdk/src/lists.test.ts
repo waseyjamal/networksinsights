@@ -72,6 +72,13 @@ describe("headings", () => {
       ]),
     ).toBe(false);
     expect(looksLikeHeadings([["Name"]])).toBe(false);
+    // A tool knows names of its own.
+    const rows = [
+      ["Task", "Owner"],
+      ["Paint", "Tom"],
+    ];
+    expect(looksLikeHeadings(rows)).toBe(false);
+    expect(looksLikeHeadings(rows, (cell) => cell === "Task")).toBe(true);
   });
 
   it("name every column once, without braces", () => {

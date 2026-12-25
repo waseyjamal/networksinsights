@@ -26,5 +26,7 @@ export function deviceStoreKey(id: string): string {
 
 /** "Your notes, in this browser only, until you delete them": the Quick fact's value. */
 export function keptSentence(keeps: ToolKeeps): string {
-  return `${keeps.what.charAt(0).toUpperCase()}${keeps.what.slice(1)}, in this browser only, until you delete them`;
+  // "your notes" are deleted, "your family tree" is.
+  const it = keeps.what.endsWith("s") ? "them" : "it";
+  return `${keeps.what.charAt(0).toUpperCase()}${keeps.what.slice(1)}, in this browser only, until you delete ${it}`;
 }

@@ -24,6 +24,17 @@ export { Alert, type AlertProps } from "./Alert";
 export { Badge, type BadgeProps } from "./Badge";
 export { Button, ButtonLink, type ButtonLinkProps, type ButtonProps } from "./Button";
 export { Card, CardLink, type CardLinkProps, type CardProps } from "./Card";
+export { CellGrid, type CellGridProps } from "./CellGrid";
+export {
+  ChartButtons,
+  type ChartButtonsProps,
+  type ChartFile,
+  type ChartFiles,
+  PaperFields,
+  type PaperFieldsProps,
+  useChartFiles,
+} from "./ChartOutput";
+export { ChartView, type ChartViewProps } from "./ChartView";
 export { Checkbox, type CheckboxProps } from "./Checkbox";
 export { ClockFace, type ClockFaceProps } from "./ClockFace";
 export {
@@ -67,6 +78,13 @@ export {
 } from "./PageCanvas";
 export { Progress, type ProgressProps } from "./Progress";
 export { type PreviewState, useObjectUrl, usePreview } from "./preview-hooks";
+export {
+  type SavedWork,
+  SavedWorkBar,
+  type SavedWorkBarProps,
+  type SavedWorkState,
+  useSavedWork,
+} from "./SavedWork";
 export { Select, type SelectProps } from "./Select";
 export { Skeleton, type SkeletonProps } from "./Skeleton";
 export { StatGrid, type StatGridProps } from "./StatGrid";
