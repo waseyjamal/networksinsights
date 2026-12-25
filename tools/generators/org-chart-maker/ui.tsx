@@ -120,7 +120,7 @@ export default function ToolUi() {
   return (
     <>
       <SavedWorkBar id="org-chart-maker-work" what="org chart" state={bar} />
-      <details open={ready && work.people.length === 0}>
+      <details open={work.people.length === 0}>
         <summary className="cursor-pointer font-medium">Make the chart from a list</summary>
         <div className="grid gap-4 pt-3">
           <ListInput

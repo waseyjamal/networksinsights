@@ -246,7 +246,7 @@ export default function ToolUi() {
     <>
       <SavedWorkBar id="seating-chart-planner-work" what="seating plan" state={bar} />
 
-      <details open={ready && tables.length === 0}>
+      <details open={tables.length === 0}>
         <summary className="cursor-pointer font-medium">Set up the tables</summary>
         <div className="grid gap-4 pt-3">
           <div className="grid items-start gap-4 sm:grid-cols-2">
@@ -306,7 +306,7 @@ export default function ToolUi() {
         </div>
       </details>
 
-      <details open={ready && guests.length === 0}>
+      <details open={guests.length === 0}>
         <summary className="cursor-pointer font-medium">Bring the guest list</summary>
         <div className="grid gap-4 pt-3">
           <ListInput

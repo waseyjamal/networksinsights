@@ -206,9 +206,11 @@ export function SavedWorkBar({ id, what, state }: SavedWorkBarProps) {
   const [sure, setSure] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
   const loading = state.status === "loading";
+  const first = `Your ${what} will be kept in this browser as you work. Nothing is uploaded.`;
   const words: Record<WorkStatus, string> = {
-    loading: "",
-    new: `Your ${what} will be kept in this browser as you work. Nothing is uploaded.`,
+    // Said from the start: a line that comes later would push the page down.
+    loading: first,
+    new: first,
     kept: `Your ${what} is kept in this browser, on this device only.`,
     refused: `Not kept: this browser has no room or does not allow it. Save your ${what} to a file.`,
     deleted: `Your ${what} was deleted from this browser.`,

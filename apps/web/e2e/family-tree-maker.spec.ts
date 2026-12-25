@@ -45,6 +45,51 @@ async function make(page: Page) {
   await people(page, 4);
 }
 
+const gedcom = (buffer: Buffer) => ({ name: "family.ged", mimeType: "text/plain", buffer });
+
+/** The same family from a file: quicker than typing it, for tests about something else. */
+const FAMILY = `0 HEAD
+1 GEDC
+2 VERS 5.5.1
+1 CHAR UTF-8
+0 @I1@ INDI
+1 NAME Asha /Rao/
+1 SEX F
+1 BIRT
+2 DATE 12 JAN 1950
+1 FAMC @F1@
+1 FAMS @F2@
+0 @I2@ INDI
+1 NAME कमल /राव/
+1 SEX M
+1 BIRT
+2 DATE 1920
+1 FAMS @F1@
+0 @I3@ INDI
+1 NAME Tom /Hill/
+1 SEX M
+1 BIRT
+2 DATE 1948
+1 FAMS @F2@
+0 @I4@ INDI
+1 NAME Maya /Hill/
+1 BIRT
+2 DATE 3 MAR 1975
+1 FAMC @F2@
+0 @F1@ FAM
+1 HUSB @I2@
+1 CHIL @I1@
+0 @F2@ FAM
+1 HUSB @I3@
+1 WIFE @I1@
+1 CHIL @I4@
+0 TRLR
+`;
+async function open(page: Page) {
+  await at(page, "gedcom").setInputFiles(gedcom(Buffer.from(FAMILY)));
+  await people(page, 4);
+}
+
 test("draws three generations, and the PDF puts parents above their children", async ({ page }) => {
   const errors = collectErrors(page);
   const violations = await watchViolations(page);
@@ -77,25 +122,29 @@ test("a GEDCOM file goes out and brings the same family back", async ({ page }) 
   expect(text).toContain("1 CHAR UTF-8");
   expect(text).toContain("2 DATE 12 JAN 1950");
   await page.locator("summary", { hasText: "Open a GEDCOM file" }).click();
-  const file = (buffer: Buffer) => ({ name: "family.ged", mimeType: "text/plain", buffer });
-  await at(page, "gedcom").setInputFiles(file(bytes));
+  await at(page, "gedcom").setInputFiles(gedcom(bytes));
   await expect(at(page, "notes")).toBeVisible();
   await people(page, 4);
   await expect(chart(page).getByRole("button", { name: /कमल राव/ })).toBeVisible();
+});
 
-  // Letters that would come out wrong are refused, and the tree stays as it is.
+test("a GEDCOM file whose letters would come out wrong is refused, and the tree stays", async ({
+  page,
+}) => {
+  await openTool(page, PATH);
+  await open(page);
   const old = Buffer.from(
     "0 HEAD\n1 CHAR ANSEL\n0 @I1@ INDI\n1 NAME Jos\xe2e /Diaz/\n0 TRLR\n",
     "latin1",
   );
-  await at(page, "gedcom").setInputFiles(file(old));
+  await at(page, "gedcom").setInputFiles(gedcom(old));
   await expect(page.getByText("old ANSEL letters")).toBeVisible();
   await people(page, 4);
 });
 
 test("details of people who may be alive can be left out", async ({ page }) => {
   await openTool(page, PATH);
-  await make(page);
+  await open(page);
   await at(page, "hideLiving").check();
   const texts = (await pdfPlaces((await save(page, "Download PDF")).bytes))[0]?.texts
     .map((one) => one.text)
@@ -109,7 +158,7 @@ test("the tree is kept until it is deleted, and travels in a file", async ({ pag
   await expectKeptWork(
     page,
     ID,
-    () => make(page),
+    () => open(page),
     () => people(page, 4),
   );
 });

@@ -369,7 +369,7 @@ export default function ToolUi() {
         </div>
       )}
 
-      <details open={ready && work.tasks.length === 0}>
+      <details open={work.tasks.length === 0}>
         <summary className="cursor-pointer font-medium">Bring tasks from a spreadsheet</summary>
         <div className="grid gap-4 pt-3">
           <ListInput

@@ -707,7 +707,7 @@ export default function ToolUi() {
         </>
       )}
 
-      <details open={ready && work.people.length === 0}>
+      <details open={work.people.length === 0}>
         <summary className="cursor-pointer font-medium">Open a GEDCOM file</summary>
         <div className="grid gap-3 pt-3">
           <Dropzone
