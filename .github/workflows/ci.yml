@@ -185,10 +185,10 @@ jobs:
       matrix:
         browser: [chromium, firefox, webkit]
         shard: ${{ fromJSON(needs.scope.outputs.e2e_mode == 'scoped' && '[1]' || '[1,2,3]') }}
-        # WebKit is the slowest browser: a full run gives it a fourth shard (ADR 0095).
-        include: ${{ fromJSON(needs.scope.outputs.e2e_mode == 'scoped' && '[]' || '[{"browser":"webkit","shard":4}]') }}
+        # WebKit is the slowest browser: a full run gives it a fourth and a fifth shard (ADR 0095, ADR 0097).
+        include: ${{ fromJSON(needs.scope.outputs.e2e_mode == 'scoped' && '[]' || '[{"browser":"webkit","shard":4},{"browser":"webkit","shard":5}]') }}
     env:
-      SHARDS: ${{ needs.scope.outputs.e2e_mode == 'scoped' && '1' || (matrix.browser == 'webkit' && '4' || '3') }}
+      SHARDS: ${{ needs.scope.outputs.e2e_mode == 'scoped' && '1' || (matrix.browser == 'webkit' && '5' || '3') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
