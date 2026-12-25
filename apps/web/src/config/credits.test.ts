@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { TEXT_FONT_URL } from "../../../../packages/tool-sdk/src/canvas-text";
+import { PDFJS_ASSETS as SHARED_PDFJS_ASSETS } from "../../../../packages/tool-sdk/src/pdfjs-worker";
 import { LIBHEIF_ASSETS } from "../../../../tools/image/heic-to-jpg/logic";
 import {
   PDFJS_ASSETS as OCR_PDFJS_ASSETS,
@@ -36,6 +37,7 @@ describe("credits", () => {
     // PDF to JPG fetches the data files from the path this site serves them at.
     expect(PDFJS_ASSETS).toBe(PDFJS_BASE);
     expect(OCR_PDFJS_ASSETS).toBe(PDFJS_BASE);
+    expect(SHARED_PDFJS_ASSETS).toBe(PDFJS_BASE);
     expect(version("libheif-js")).toBe(toolsPackage.dependencies["libheif-js"]);
     expect(LIBHEIF_VERSION).toBe(toolsPackage.dependencies["libheif-js"]);
     expect(LIBHEIF_ASSETS).toBe(LIBHEIF_BASE);

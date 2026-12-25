@@ -133,12 +133,19 @@ const DASHES = { solid: null, dashed: [3, 2], dotted: [0.8, 1.6] } as const;
 /** A font with no italic of its own is slanted by this many degrees. */
 const SLANT = 12;
 
-/** Draws pages of marks into a PDF. Shaped words and colours are kept: pages repeat them. */
+/**
+ * Draws pages of marks into a PDF, each on a new page or, when one is given, over that page (ADR 0094).
+ * Shaped words and colours are kept: pages repeat them.
+ */
 export function pdfPainter(
   lib: PdfTools,
   pdf: PdfDocument,
   fonts: ReadonlyMap<FontKey, PdfFont>,
-): (laid: PdfPage, images: ReadonlyMap<string, PdfImage | null>) => PdfLib.PDFPage {
+): (
+  laid: PdfPage,
+  images: ReadonlyMap<string, PdfImage | null>,
+  over?: PdfLib.PDFPage,
+) => PdfLib.PDFPage {
   const { PDFHexString, PDFName, PDFOperator, PDFOperatorNames, degrees } = lib;
   const encoded = new Map<string, PdfLib.PDFHexString>();
   const colors = new Map<string, PdfLib.RGB>();
@@ -173,8 +180,8 @@ export function pdfPainter(
     );
   };
 
-  return (laid, images) => {
-    const page = pdf.addPage([laid.width, laid.height]);
+  return (laid, images, over) => {
+    const page = over ?? pdf.addPage([laid.width, laid.height]);
     const flip = (y: number) => laid.height - y;
     const fontNames = new Map<FontKey, PdfLib.PDFName>();
     for (const mark of laid.marks) {

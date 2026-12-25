@@ -375,6 +375,25 @@
     outline-offset: 2px;
   }
 
+  /* The corner that resizes the selected item: a small square in a target a finger can hit. */
+  .ni-pagecanvas__handle {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    transform: translate(-50%, -50%);
+    cursor: nwse-resize;
+    touch-action: none;
+  }
+
+  .ni-pagecanvas__handle::after {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border: 1px solid var(--paper);
+    border-radius: 2px;
+    background: var(--brand-ui);
+  }
+
   .ni-pagecanvas__page[data-mode="draw"] .ni-pagecanvas__item {
     pointer-events: none;
   }

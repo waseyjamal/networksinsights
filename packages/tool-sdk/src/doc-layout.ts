@@ -1,4 +1,5 @@
-// The layout half of "Word to PDF Converter": places the document model from docx.ts on pages.
+// Places the document model of docx.ts on pages (ADR 0087, ADR 0094). Word to PDF Converter makes that
+// model from a Word file; EPUB to PDF and Outlook MSG and EML Viewer make it from HTML (html-doc.ts).
 // Lines are broken and justified, paragraphs paginated, tables measured, headers and footers
 // repeated with their page numbers. Pure: text is measured by a Measurer that worker.ts makes
 // from the fonts it loaded, and the result is a list of marks (text, rectangles, lines,
@@ -15,7 +16,7 @@ import type {
   Section,
   Table,
   WordDocument,
-} from "@networksinsights/tool-sdk/docx";
+} from "./docx";
 import {
   type FontKey,
   familyClass,
@@ -24,7 +25,8 @@ import {
   type Measurer,
   monoSymbol,
   scriptName,
-} from "@networksinsights/tool-sdk/pdf-fonts";
+} from "./pdf-fonts";
+import type { PdfPage } from "./pdf-marks";
 
 // ---------------------------------------------------------------------------------------------
 // Fonts
@@ -113,7 +115,11 @@ export type Mark =
     }
   | { kind: "rect"; x: number; y: number; width: number; height: number; color: string }
   | { kind: "line"; x1: number; y1: number; x2: number; y2: number; width: number; color: string }
-  | { kind: "image"; x: number; y: number; width: number; height: number; target: string };
+  | { kind: "image"; x: number; y: number; width: number; height: number; target: string }
+  /** Words that lead somewhere: "#…" is a place in the document, anything else an address. */
+  | { kind: "link"; x: number; y: number; width: number; height: number; target: string }
+  /** A place links and bookmarks can go to. */
+  | { kind: "place"; x: number; y: number; name: string };
 
 export interface LaidOutPage {
   width: number;
@@ -664,6 +670,18 @@ function lineMarks(
         merge = { mark, end: x + piece.width, spaces: "" };
       }
     }
+    if (piece.style.link) {
+      const last = marks.findLast((mark) => mark.kind === "link");
+      const box = { y: baseline - line.ascent, height: line.ascent + line.descent };
+      if (
+        last &&
+        last.target === piece.style.link &&
+        last.y === box.y &&
+        x - last.x - last.width < 0.1
+      )
+        last.width = x + pieceWidth - last.x;
+      else marks.push({ kind: "link", x, ...box, width: pieceWidth, target: piece.style.link });
+    }
     const thickness = Math.max(0.5, piece.size * 0.06);
     if (piece.style.underline && pieceWidth > 0) {
       const at = y + piece.size * 0.13;
@@ -727,6 +745,10 @@ function paragraphBox(
   return { lines, height: lines.reduce((sum, line) => sum + line.height, 0) };
 }
 
+/** The places a paragraph marks, at its top. */
+const placeMarks = (paragraph: Paragraph, x: number, y: number): Mark[] =>
+  (paragraph.places ?? []).map((name) => ({ kind: "place", x, y, name }));
+
 function shadingMark(
   paragraph: Paragraph,
   width: number,
@@ -746,6 +768,22 @@ function shadingMark(
     height,
     color: paragraph.style.shading,
   };
+}
+
+/** The colour between two paragraphs of one shaded box. */
+function shadedGap(
+  previous: Paragraph | null,
+  paragraph: Paragraph,
+  width: number,
+  left: number,
+  top: number,
+  gap: number,
+): Mark | null {
+  const { shading, joinShading, indentLeft, indentRight } = paragraph.style;
+  if (!joinShading || gap <= 0 || !previous || previous.style.shading !== shading) return null;
+  if (previous.style.indentRight !== indentRight || previous.style.indentLeft !== indentLeft)
+    return null;
+  return shadingMark(paragraph, width, left, top, gap);
 }
 
 function stackBlocks(
@@ -772,6 +810,7 @@ function stackBlocks(
     const box = paragraphBox(block, width, env, maxImageHeight);
     const shade = shadingMark(block, width, 0, y, box.height);
     if (shade) marks.push(shade);
+    marks.push(...placeMarks(block, 0, y));
     for (const line of box.lines) {
       marks.push(...lineMarks(line, block, width, 0, y));
       y += line.height;
@@ -1030,6 +1069,8 @@ function placeParagraph(
       gap = 0;
     }
   }
+  const between = shadedGap(previous, paragraph, pager.width, pager.left, pager.y, gap);
+  if (between && !pager.empty) pager.marks.unshift(between);
   pager.y += gap;
   let shadeTop = pager.y;
   let shadeHeight = 0;
@@ -1037,6 +1078,7 @@ function placeParagraph(
     const shade = shadingMark(paragraph, pager.width, pager.left, shadeTop, shadeHeight);
     if (shade && shadeHeight > 0) pager.marks.unshift(shade);
   };
+  let marked = false;
   for (const line of box.lines) {
     if (pager.y + line.height > pager.bottom + 0.01 && !pager.empty) {
       flushShade();
@@ -1046,6 +1088,8 @@ function placeParagraph(
       shadeHeight = 0;
     }
     if (pager.cut) return;
+    if (!marked) pager.marks.push(...placeMarks(paragraph, pager.left, pager.y));
+    marked = true;
     pager.marks.push(...lineMarks(line, paragraph, pager.width, pager.left, pager.y));
     pager.y += line.height;
     shadeHeight += line.height;
@@ -1079,9 +1123,63 @@ function placeTable(table: Table, pager: Pager, env: Env) {
         }
       }
     }
-    pager.marks.push(...translate(row.marks, pager.left + laid.left, pager.y));
-    pager.y += row.height;
+    // A row taller than a page runs over to the next ones, cut between two lines.
+    let rest = row;
+    while (pager.y + rest.height > pager.bottom + 0.01) {
+      const [now, later] = splitRow(rest, pager.bottom - pager.y);
+      if (!later) break;
+      pager.marks.push(...translate(now.marks, pager.left + laid.left, pager.y));
+      pager.newPage(true);
+      if (pager.cut) return;
+      rest = later;
+    }
+    pager.marks.push(...translate(rest.marks, pager.left + laid.left, pager.y));
+    pager.y += rest.height;
   });
+}
+
+/** The top and bottom of a mark; of words, the part no cut may cross. */
+function reach(mark: Mark): [top: number, bottom: number] {
+  if (mark.kind === "text") return [mark.y - mark.size * 0.75, mark.y + mark.size * 0.2];
+  if (mark.kind === "line") return [Math.min(mark.y1, mark.y2), Math.max(mark.y1, mark.y2)];
+  return [mark.y, mark.kind === "place" ? mark.y : mark.y + mark.height];
+}
+
+/** Cuts a row at the lowest height within `room` that no words and no picture cross. */
+function splitRow(row: LaidRow, room: number): [LaidRow, LaidRow | null] {
+  const solid = row.marks
+    .filter((mark) => mark.kind === "text" || mark.kind === "image")
+    .map(reach);
+  let cut = room;
+  // Moving the cut up may put it through a mark that was clear before: look until none is crossed.
+  for (let moved = true; moved; ) {
+    moved = false;
+    for (const [top, bottom] of solid) {
+      if (top >= cut - 0.01 || bottom <= cut + 0.01) continue;
+      cut = top;
+      moved = true;
+    }
+  }
+  // One thing taller than the page has nowhere better to go.
+  if (cut < 1) return [row, null];
+  const above: Mark[] = [];
+  const below: Mark[] = [];
+  for (const mark of row.marks) {
+    const [top, bottom] = reach(mark);
+    if (bottom <= cut + 0.01) above.push(mark);
+    else if (top >= cut - 0.01) below.push(...translate([mark], 0, -cut));
+    else if (mark.kind === "line") {
+      above.push({ ...mark, y1: Math.min(mark.y1, cut), y2: Math.min(mark.y2, cut) });
+      below.push({ ...mark, y1: Math.max(0, mark.y1 - cut), y2: Math.max(0, mark.y2 - cut) });
+    } else if (mark.kind === "rect" || mark.kind === "link") {
+      above.push({ ...mark, height: cut - top });
+      below.push({ ...mark, y: 0, height: bottom - cut });
+    }
+  }
+  return [
+    { ...row, height: cut, marks: above },
+    { ...row, height: row.height - cut, marks: below },
+  ];
 }
 
 function layoutOnce(
@@ -1160,3 +1258,26 @@ export function layoutDocument(
   // A "page N of M" in the body needs M: lay out again with the total the first pass found.
   return layoutOnce(document, measure, options, first.result.pages.length).result;
 }
+
+/** The pages as pdf-marks.ts draws them. Links and places are not drawn: doc-worker.ts writes them. */
+export const toPdfPages = (pages: readonly LaidOutPage[]): PdfPage[] =>
+  pages.map(({ width, height, marks }) => ({
+    width,
+    height,
+    marks: marks.flatMap((mark): PdfPage["marks"] => {
+      switch (mark.kind) {
+        case "text":
+          return [{ ...mark, angle: 0 }];
+        case "line":
+          return [{ ...mark, dash: "solid" }];
+        case "rect":
+          return [mark];
+        case "image": {
+          const { target, ...box } = mark;
+          return [{ ...box, path: target }];
+        }
+        default:
+          return [];
+      }
+    }),
+  }));

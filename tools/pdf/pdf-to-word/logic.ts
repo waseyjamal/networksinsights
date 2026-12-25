@@ -9,8 +9,11 @@
 // from extra space, a short last line or a change of size, headings from sizes larger than the
 // body text. The result is close to the original, not identical.
 
+import { allPages, parsePageList } from "@networksinsights/tool-sdk/page-list";
 import {
-  type FontInfo,
+  familyOf,
+  isBold,
+  isItalic,
   type PlacedLine,
   readingOrder,
   type TextPiece,
@@ -19,6 +22,7 @@ import { escapeXml } from "@networksinsights/tool-sdk/xml";
 
 export {
   type FontInfo,
+  familyOf,
   findGutter,
   groupLines,
   type PlacedLine,
@@ -100,13 +104,6 @@ export const MESSAGES = {
   encrypted: "This PDF is protected with a password. Remove the password first, then try again.",
   unreadable: "This PDF could not be read. It may be damaged or not a real PDF.",
   noPages: "This PDF has no pages.",
-  emptyPages: "Type the pages to convert, such as 1, 3-4.",
-  badPart: (part: string) => `"${part}" is not a page or a range. Write pages like 4 or 2-6.`,
-  backwards: (part: string) => `"${part}" runs backwards. Write the smaller page first.`,
-  outside: (page: number, pages: number) =>
-    `Page ${page} does not exist: this PDF has ${pages} ${pages === 1 ? "page" : "pages"}.`,
-  tooManyPages: (count: number) =>
-    `That is ${count.toLocaleString("en")} pages; this tool converts up to ${LIMITS.maxPages} at a time. Choose fewer pages.`,
   nothing:
     "These pages have no text and no pictures, so there is nothing to put in a Word document.",
   scanned: (pages: number, total: number) =>
@@ -129,42 +126,12 @@ export function checkFile(file: { name: string; type: string; size: number }): s
 }
 
 /** The pages to convert, sorted and each once, from text such as `1, 3-4, 7-`. */
-export function parsePages(
-  text: string,
-  pages: number,
-): { ok: true; pages: number[] } | { ok: false; error: string } {
-  const parts = text
-    .split(/[,;]/)
-    .map((part) => part.replace(/\s+/g, "").replace(/[–—]/g, "-"))
-    .filter((part) => part !== "");
-  if (parts.length === 0) return { ok: false, error: MESSAGES.emptyPages };
-  const chosen = new Set<number>();
-  for (const part of parts) {
-    const match = /^(\d+)(?:-(\d*))?$/.exec(part);
-    if (!match) return { ok: false, error: MESSAGES.badPart(part) };
-    const from = Number(match[1]);
-    const to = match[2] === "" ? pages : Number(match[2] ?? from);
-    if (from < 1) return { ok: false, error: MESSAGES.badPart(part) };
-    if (to < from) return { ok: false, error: MESSAGES.backwards(part) };
-    if (from > pages) return { ok: false, error: MESSAGES.outside(from, pages) };
-    if (to > pages) return { ok: false, error: MESSAGES.outside(to, pages) };
-    for (let page = from; page <= to; page++) chosen.add(page);
-  }
-  if (chosen.size > LIMITS.maxPages)
-    return { ok: false, error: MESSAGES.tooManyPages(chosen.size) };
-  return { ok: true, pages: [...chosen].sort((a, b) => a - b) };
-}
+export const parsePages = (text: string, pages: number) =>
+  parsePageList(text, pages, LIMITS.maxPages);
 
 /** The pages a run converts: all of them, or the ones typed. */
-export function pagesForRun(
-  which: Which,
-  text: string,
-  pages: number,
-): { ok: true; pages: number[] } | { ok: false; error: string } {
-  if (which === "chosen") return parsePages(text, pages);
-  if (pages > LIMITS.maxPages) return { ok: false, error: MESSAGES.tooManyPages(pages) };
-  return { ok: true, pages: Array.from({ length: pages }, (_, index) => index + 1) };
-}
+export const pagesForRun = (which: Which, text: string, pages: number) =>
+  which === "chosen" ? parsePages(text, pages) : allPages(pages, LIMITS.maxPages);
 
 // ---------------------------------------------------------------------------------------------
 // From pieces to lines
@@ -184,40 +151,10 @@ export interface Run {
   style: RunStyle;
 }
 
-/** Names of the standard PDF fonts, as the fonts Word users know. */
-const STANDARD_FAMILIES: Record<string, string> = {
-  helvetica: "Arial",
-  arial: "Arial",
-  times: "Times New Roman",
-  "times new roman": "Times New Roman",
-  courier: "Courier New",
-  "courier new": "Courier New",
-  symbol: "Symbol",
-  "zapf dingbats": "Zapf Dingbats",
-};
-
-/**
- * The family of a PDF font name: the subset tag ("ABCDEF+") and the style ("-BoldItalic",
- * ",Bold") go, "MT" and "PS" endings go, and CamelCase becomes words: "ABCDEF+TimesNewRomanPS-BoldMT"
- * → "Times New Roman".
- */
-export function familyOf(font: FontInfo): string {
-  let name = font.name.replace(/^[A-Z]{6}\+/, "");
-  name = name.split(/[-,]/)[0] ?? name;
-  name = name.replace(/(PSMT|PS|MT)$/, "");
-  name = name.replace(/([a-z])([A-Z])/g, "$1 $2").trim();
-  const known = STANDARD_FAMILIES[name.toLowerCase()];
-  if (known) return known;
-  if (name === "" || /^(g_|f\d|font\d|T\d|C\d_)/i.test(name))
-    return font.mono ? "Courier New" : font.serif ? "Times New Roman" : "Arial";
-  return name;
-}
-
 export function styleOf(piece: TextPiece): RunStyle {
-  const name = piece.font.name;
   return {
-    bold: piece.font.bold || /bold|black|heavy|semibold|demibold|demi\b/i.test(name),
-    italic: piece.font.italic || /italic|oblique/i.test(name),
+    bold: isBold(piece.font),
+    italic: isItalic(piece.font),
     halfPoints: Math.max(2, Math.round(piece.size * 2)),
     family: familyOf(piece.font),
   };

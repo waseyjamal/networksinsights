@@ -5,9 +5,11 @@ import { cx } from "../attrs";
 // picture; each item is a button over it, placed and sized as fractions of the page (0 to 1 from
 // the top left), so it keeps its place at any width. An item moves by dragging with a mouse, a
 // finger or a pen, or with the arrow keys once it has focus (Shift moves ten times as far), and
-// Delete or Backspace removes it. In draw mode a stroke on the page is reported as points instead;
-// drawing has no keyboard path, so a tool that offers it must offer other items too. Text inside an
-// item can be sized in `cqw`, a hundredth of the page's width, so it scales with the page.
+// Delete or Backspace removes it. When a tool gives `onResize`, the selected item also shows a
+// handle at its lower right corner, and Alt with an arrow key makes it wider, narrower, taller or
+// shorter. In draw mode a stroke on the page is reported as points instead; drawing has no keyboard
+// path, so a tool that offers it must offer other items too. Text inside an item can be sized in
+// `cqw`, a hundredth of the page's width, so it scales with the page.
 
 export interface PageCanvasItem {
   id: string;
@@ -41,12 +43,17 @@ export interface PageCanvasProps {
   className?: string | undefined;
   onSelect?: ((id: string | null) => void) | undefined;
   onMove?: ((id: string, x: number, y: number) => void) | undefined;
+  /** Lets the selected item be resized; only items with a width and a height can be. */
+  onResize?: ((id: string, width: number, height: number) => void) | undefined;
   onDelete?: ((id: string) => void) | undefined;
   onStroke?: ((points: PageCanvasPoint[]) => void) | undefined;
 }
 
-/** How far one arrow key press moves an item, as a fraction of the page. */
+/** How far one arrow key press moves or resizes an item, as a fraction of the page. */
 export const PAGE_CANVAS_STEP = 0.01;
+
+/** An item is never made smaller than this fraction of the page. */
+export const PAGE_CANVAS_MIN = 0.01;
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
@@ -62,11 +69,13 @@ export function PageCanvas({
   className,
   onSelect,
   onMove,
+  onResize,
   onDelete,
   onStroke,
 }: PageCanvasProps) {
   const pageRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: string; dx: number; dy: number } | null>(null);
+  const grip = useRef<{ dx: number; dy: number } | null>(null);
   // The stroke's points live in a ref, so a pointer that lifts before React re-renders still
   // reports every point; the state copy only draws the line while it is drawn.
   const strokeRef = useRef<PageCanvasPoint[] | null>(null);
@@ -125,6 +134,35 @@ export function PageCanvas({
   const itemUp = () => {
     drag.current = null;
   };
+
+  const selected = items.find((item) => item.id === selectedId);
+  const sized =
+    onResize && mode === "select" && selected?.width !== undefined && selected.height !== undefined
+      ? { ...selected, width: selected.width, height: selected.height }
+      : null;
+  /** Reports a new size that keeps the item on the page. */
+  const resize = (item: PageCanvasItem, width: number, height: number) =>
+    onResize?.(
+      item.id,
+      Math.max(PAGE_CANVAS_MIN, Math.min(1 - item.x, width)),
+      Math.max(PAGE_CANVAS_MIN, Math.min(1 - item.y, height)),
+    );
+  const handleDown = (event: PointerEvent<HTMLSpanElement>, item: NonNullable<typeof sized>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const point = at(event);
+    // The distance from the pointer to the corner stays the same while the corner is dragged.
+    grip.current = { dx: item.x + item.width - point.x, dy: item.y + item.height - point.y };
+  };
+  const handleMove = (event: PointerEvent<HTMLSpanElement>, item: PageCanvasItem) => {
+    if (!grip.current) return;
+    const point = at(event);
+    resize(item, point.x + grip.current.dx - item.x, point.y + grip.current.dy - item.y);
+  };
+  const handleUp = () => {
+    grip.current = null;
+  };
   const itemKey = (event: KeyboardEvent<HTMLButtonElement>, item: PageCanvasItem) => {
     const step = event.shiftKey ? PAGE_CANVAS_STEP * 10 : PAGE_CANVAS_STEP;
     const moves: Record<string, [number, number]> = {
@@ -136,6 +174,11 @@ export function PageCanvas({
     const move = moves[event.key];
     if (move) {
       event.preventDefault();
+      if (event.altKey && onResize) {
+        if (item.width !== undefined && item.height !== undefined)
+          resize(item, item.width + move[0], item.height + move[1]);
+        return;
+      }
       onMove?.(item.id, clamp(item.x + move[0]), clamp(item.y + move[1]));
       return;
     }
@@ -192,6 +235,17 @@ export function PageCanvas({
             {item.content}
           </button>
         ))}
+        {sized && (
+          <span
+            className="ni-pagecanvas__handle"
+            aria-hidden="true"
+            style={{ left: percent(sized.x + sized.width), top: percent(sized.y + sized.height) }}
+            onPointerDown={(event) => handleDown(event, sized)}
+            onPointerMove={(event) => handleMove(event, sized)}
+            onPointerUp={handleUp}
+            onPointerCancel={handleUp}
+          />
+        )}
         {stroke && stroke.length > 1 && (
           <svg
             className="ni-pagecanvas__stroke"
