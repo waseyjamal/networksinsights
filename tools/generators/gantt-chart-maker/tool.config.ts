@@ -30,7 +30,7 @@ export default defineTool({
   }),
   limits: { maxInputBytes: LIST_LIMITS.maxInputBytes, maxFiles: 1 },
   keeps: { what: "your project plan" },
-  related: ["org-chart-maker", "poster-printer"],
+  related: ["org-chart-maker", "school-timetable-maker", "poster-printer"],
   added: "2026-12-25",
   updated: "2026-12-25",
 });

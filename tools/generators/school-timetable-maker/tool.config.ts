@@ -25,7 +25,7 @@ export default defineTool({
     ),
   }),
   keeps: { what: "your timetables" },
-  related: ["gantt-chart-maker", "certificate-maker"],
+  related: ["seating-chart-planner", "gantt-chart-maker", "certificate-maker"],
   added: "2026-12-25",
   updated: "2026-12-25",
 });

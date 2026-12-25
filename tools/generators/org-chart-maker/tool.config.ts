@@ -29,7 +29,7 @@ export default defineTool({
   }),
   limits: { maxInputBytes: LIST_LIMITS.maxInputBytes, maxFiles: 1 },
   keeps: { what: "your org chart" },
-  related: ["poster-printer"],
+  related: ["family-tree-maker", "gantt-chart-maker", "poster-printer"],
   added: "2026-12-25",
   updated: "2026-12-25",
 });
