@@ -12,6 +12,7 @@ import { LIBHEIF_BASE } from "./libheif";
 import { MODEL_PATHS } from "./models";
 import { ONNXRUNTIME_BASE } from "./onnxruntime";
 import { PDFJS_BASE } from "./pdfjs";
+import { SEVEN_BASE } from "./seven";
 
 /**
  * Content-Security-Policy, deny by default. Each source is here because something needs it; the
@@ -171,6 +172,7 @@ export const versionedVendorPaths = [
   `${LIBHEIF_BASE}*`,
   `${LAME_BASE}*`,
   `${ONNXRUNTIME_BASE}*`,
+  `${SEVEN_BASE}*`,
   ...FONT_PACKAGES.map((font) => `${fontBase(font)}*`),
 ] as const;
 

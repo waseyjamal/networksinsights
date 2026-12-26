@@ -97,7 +97,7 @@ export const pageUpdated = {
   tools: "2026-09-21",
   about: "2026-10-11",
   contact: "2026-10-10",
-  credits: "2026-10-11",
+  credits: "2026-12-26",
   privacy: "2026-12-26",
   terms: "2026-10-11",
 } as const;

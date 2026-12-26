@@ -9,6 +9,7 @@ import { LIBHEIF_BASE } from "./libheif";
 import { MIGAN, MODELS, modelBase, modelFilePath, WHISPER } from "./models";
 import { ONNXRUNTIME_BASE, ONNXRUNTIME_VERSION } from "./onnxruntime";
 import { PDFJS_BASE, publishedName } from "./pdfjs";
+import { SEVEN_BASE } from "./seven";
 import { TESSERACT_BASE } from "./tesseract";
 
 export interface Credit {
@@ -110,6 +111,17 @@ export const credits: readonly Credit[] = [
       "https://github.com/strukturag/libde265",
     ],
     notice: `libheif: Copyright (c) 2017-2020 Struktur AG, Copyright (c) 2017-2026 Dirk Farin. libde265: Copyright (c) 2013-2014 Struktur AG. Both are free software, distributed under the terms of the GNU Lesser General Public License, version 3 (LGPL-3.0); libheif-js packages them for the browser under the same licence. This site uses them unmodified: the WebAssembly file is served as it is published, as a separate file at ${LIBHEIF_BASE}libheif.wasm, so it can be replaced with another build. The licence text is linked below, and the complete source code is available from the projects linked here.`,
+  },
+  {
+    name: "7z-wasm (7-Zip)",
+    version: "1.2.0",
+    license: "LGPL-2.1-or-later with the unRAR restriction",
+    url: "https://github.com/use-strict/7z-wasm",
+    usedFor:
+      "Opening RAR and 7Z archives in RAR and 7Z Extractor: 7-Zip 24.09 compiled to WebAssembly",
+    licenseFiles: [`${SEVEN_BASE}License.txt`, `${SEVEN_BASE}unRarLicense.txt`],
+    sourceUrls: ["https://github.com/use-strict/7z-wasm", "https://github.com/ip7z/7zip"],
+    notice: `7-Zip: Copyright (C) 1999-2024 Igor Pavlov. It is free software, distributed under the terms of the GNU Lesser General Public License, version 2.1 or (at your option) any later version. The decompression engine for RAR archives was developed using source code of the unRAR program; all copyrights to the original unRAR code are owned by Alexander Roshal, and the code may not be used to develop a RAR (WinRAR) compatible archiver. This site uses 7-Zip only to open archives, and unmodified: the WebAssembly file is served as it is published, as a separate file at ${SEVEN_BASE}7zz.wasm, so it can be replaced with another build. Both licence texts are linked below, and the complete source code is available from the projects linked here.`,
   },
   {
     name: "wasm-media-encoders (LAME MP3 encoder)",

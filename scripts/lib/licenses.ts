@@ -68,6 +68,15 @@ export const LICENSE_EXCEPTIONS: readonly LicenseException[] = [
     licenses: ["LGPL-2.0-or-later"],
     approved: "ADR 0064, owner approval in Tools batch 6B",
   },
+  {
+    // 7z-wasm 1.2.0: 7-Zip 24.09, LGPL-2.1-or-later, with unRAR code nobody may use to make a RAR
+    // compatible archiver (the override below names both). RAR and 7Z Extractor serves its wasm
+    // unmodified as a separate file, so it can be replaced. This version only.
+    packages: /^7z-wasm$/,
+    versions: ["1.2.0"],
+    licenses: ["LGPL-2.1-or-later", "LicenseRef-unRAR"],
+    approved: "ADR 0101, owner approval in Tools batch 15H",
+  },
 ];
 
 /**
@@ -75,6 +84,10 @@ export const LICENSE_EXCEPTIONS: readonly LicenseException[] = [
  * instead of the declared one, for every version of the package.
  */
 export const LICENSE_OVERRIDES: Readonly<Record<string, { license: string; why: string }>> = {
+  "7z-wasm": {
+    license: "LGPL-2.1-or-later AND LicenseRef-unRAR",
+    why: "declares only 'SEE LICENSE IN License.txt', which says GNU LGPL 2.1 or later with the unRAR restriction (ADR 0101)",
+  },
   "wasm-media-encoders": {
     license: "MIT AND LGPL-2.0-or-later",
     why: "declares MIT for its JavaScript, but its mp3.wasm is LAME, LGPL-2.0-or-later (ADR 0064)",

@@ -56,7 +56,7 @@ Tools:
   `logic.ts` (ADR 0057). A dynamic `import()` in a `ui.tsx` makes Vite share its preload helper with
   the search loader, which `pnpm check:budgets` then fails. PDF.js data files come from `/vendor/pdfjs/<version>/`;
   every library a tool ships is credited in `apps/web/src/config/credits.ts`.
-- HEIC to JPG and Duplicate Photo Finder decode with `libheif-js` 1.23.2, the only LGPL package allowed (ADR 0060), through
+- HEIC to JPG and Duplicate Photo Finder decode with `libheif-js` 1.23.2, an LGPL package allowed by name (ADR 0060), through
   `@networksinsights/tool-sdk/heif` and `/heif-worker` (ADR 0099): its wasm is served unmodified from `/vendor/libheif/<version>/`. OCR uses `tesseract.js` 7.0.0 from its worker,
   with its worker, core and language data served from `/vendor/tesseract/<version>/`, never a CDN.
 - Video and audio tools use `mediabunny` 1.61.0 (MPL-2.0), `@mediabunny/flac-encoder` 1.61.0 (libFLAC,
@@ -66,9 +66,14 @@ Tools:
 - MP3 is encoded only by LAME 3.100 in `wasm-media-encoders` 0.7.0, the one LGPL exception for an encoder
   (ADR 0064): load it with `createEncoder("audio/mpeg", "/vendor/wasm-media-encoders/0.7.0/mp3.wasm")` from
   `worker.ts`, never `createMp3Encoder` (it inlines a second copy). `pnpm check:budgets` fails unless the
-  build holds exactly one LAME copy, the vendored `mp3.wasm`. No other MP3 encoder and no other LGPL package.
+  build holds exactly one LAME copy, the vendored `mp3.wasm`. No other MP3 encoder. The only LGPL packages are this one, `libheif-js` and `7z-wasm`.
 - ZIP files use `fflate` 0.8.3 (MIT) only from `worker.ts` (ADR 0064). Read a ZIP's central directory in
   `logic.ts` and refuse encrypted, ZIP64 and oversized archives before unpacking anything.
+- RAR and 7Z Extractor runs 7-Zip from `7z-wasm` 1.2.0 (LGPL-2.1-or-later with the unRAR restriction, ADR 0101), only from its
+  `worker.ts` through `seven.ts`; its wasm and licences are served unmodified from `/vendor/7z-wasm/<version>/`. It only opens
+  archives: that code may never be used to make a RAR. Every job starts a new copy with new memory, only the Rar, Rar5 and 7z
+  readers run, every byte written is counted, links are never followed, a file 7-Zip complains about is never given as whole, and
+  a password is kept nowhere. Names in an archive are cleaned with `@networksinsights/tool-sdk/archive-names`, as in the ZIP tool.
 - Formatter libraries (`yaml` 2.9.1, `xml-formatter` 3.7.0, `sql-formatter` 15.9.0) load only from a
   tool's `worker.ts`; `logic.ts` takes the library as a parameter and imports nothing (ADR 0062).
   Compress PDF, Unlock PDF, Protect PDF with Password and Extract Images from PDF use `@embedpdf/pdfium` 2.15.1 only from `worker.ts` (ADR 0090, ADR 0094); its
@@ -156,7 +161,7 @@ Tools:
   one only through `security.permissions`, which gives that page alone its own `Permissions-Policy`
   with the feature allowed for our origin (ADR 0079: Webcam Test has `camera`, Screen Recorder has
   `display-capture` and `microphone`; ADR 0085: Microphone Test has `microphone`, Gamepad Tester has
-  `gamepad`, which no browser prompt guards; ADR 0088: Online Timer and Alarm Clock have `screen-wake-lock`). `check:production` checks each such page's live header.
+  `gamepad`, which no browser prompt guards; ADR 0088: Online Timer and Alarm Clock have `screen-wake-lock`; ADR 0101: Guitar and Ukulele Tuner has `microphone` and `screen-wake-lock`, Teleprompter `screen-wake-lock`). `check:production` checks each such page's live header.
   An override's `connect-src` may name only a listed outside service (`CONNECT_SERVICES` in
   `packages/tool-sdk/src/services.ts`, ADR 0082: Cloudflare DNS and Google Public DNS, for DNS Lookup
   and SPF DKIM DMARC Checker; ADR 0093: Crossref and Open Library, for Citation Generator, through `lookUp` from `@ui`). The privacy line, the badge, the Quick facts and the privacy page then
@@ -167,6 +172,10 @@ Tools:
   `useTabTitle` from `@ui` (ADR 0088). Rings are scheduled ahead on the audio clock; sounds are generated, never files.
   Only `useTabTitle` changes the tab's title, and never with a visitor's words: Umami sends the title, so
   `niBeforeSend` in `Analytics.astro` puts the page's own back.
+- Guitar and Ukulele Tuner finds the pitch with its own code and shares the words for a microphone that fails with Microphone
+  Test (`@networksinsights/tool-sdk/microphone`). Teleprompter counts its place from the clock, and never uses speech recognition
+  (it may send the voice to a company) or the camera. Word Search and Crossword Maker has no word list of its own: a word search
+  holds each word once, a word that finds no place is named, and the same words, choices and number give the same puzzle (ADR 0101).
 - A `server` runtime tool follows the server contract of ADR 0050: validate with the manifest
   schema, size limits, per-IP rate limit, daily spending cap, no body logging, no stored user data.
 - Test limits, tolerances and timeouts are never loosened to make a test pass. The only exception is a

@@ -16,6 +16,7 @@ import { LIBHEIF_BASE } from "../../apps/web/src/config/libheif";
 import { MODELS, modelBase } from "../../apps/web/src/config/models";
 import { ONNXRUNTIME_BASE } from "../../apps/web/src/config/onnxruntime";
 import { PDFJS_BASE } from "../../apps/web/src/config/pdfjs";
+import { SEVEN_BASE } from "../../apps/web/src/config/seven";
 import { site } from "../../apps/web/src/config/site";
 import { TESSERACT_BASE } from "../../apps/web/src/config/tesseract";
 import { headerChecks, type OverridePage } from "./production-headers";
@@ -149,6 +150,7 @@ export async function runProductionChecks(options: ProductionOptions = {}): Prom
     { path: `${LIBHEIF_BASE}LICENSE.txt`, immutable: true },
     { path: `${LAME_BASE}mp3.wasm`, immutable: true },
     { path: `${ONNXRUNTIME_BASE}ort-wasm-simd-threaded.mjs`, immutable: true },
+    { path: `${SEVEN_BASE}License.txt`, immutable: true },
     { path: `${modelBase(MODELS.modnet)}LICENSE.txt`, immutable: true },
     { path: `${TESSERACT_BASE}LICENSE-tesseract.js.txt`, immutable: false },
   ];

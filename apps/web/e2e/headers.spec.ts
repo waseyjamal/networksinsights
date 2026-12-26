@@ -11,6 +11,7 @@ import {
 } from "../src/config/headers";
 import { LIBHEIF_BASE } from "../src/config/libheif";
 import { PDFJS_BASE } from "../src/config/pdfjs";
+import { SEVEN_BASE } from "../src/config/seven";
 import { TESSERACT_BASE } from "../src/config/tesseract";
 import { headerPolicy, readPage } from "../src/lib/security/headers-file";
 import { edgePort, edgeURL } from "./edge";
@@ -175,7 +176,11 @@ test.describe("cache headers", () => {
   test("versioned vendor folders are immutable for a year, Tesseract's is not (ADR 0061)", async ({
     request,
   }) => {
-    for (const path of [`${PDFJS_BASE}cmaps/LICENSE.txt`, `${LIBHEIF_BASE}LICENSE.txt`]) {
+    for (const path of [
+      `${PDFJS_BASE}cmaps/LICENSE.txt`,
+      `${LIBHEIF_BASE}LICENSE.txt`,
+      `${SEVEN_BASE}License.txt`,
+    ]) {
       const response = await request.get(path);
       expect(response.status(), path).toBe(200);
       expect(response.headers()["cache-control"], path).toBe(IMMUTABLE);

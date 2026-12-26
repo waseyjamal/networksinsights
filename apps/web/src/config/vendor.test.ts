@@ -16,6 +16,7 @@ import { LIBHEIF_BASE, LIBHEIF_FILES } from "./libheif";
 import { MIGAN, MODEL_PATHS, MODELS, modelBase, modelFilePath, WHISPER } from "./models";
 import { ONNXRUNTIME_BASE, ONNXRUNTIME_FILES } from "./onnxruntime";
 import { PDFJS_BASE } from "./pdfjs";
+import { SEVEN_BASE, SEVEN_FILES } from "./seven";
 import { TESSERACT_BASE, TESSERACT_FILES } from "./tesseract";
 
 // The files HEIC to JPG and OCR fetch from this site (ADR 0060): every one exists in the installed
@@ -51,6 +52,14 @@ describe("vendored files", () => {
     for (const from of Object.keys(LAME_FILES)) {
       expect(statSync(installed("wasm-media-encoders", from)).size).toBeLessThan(25 * MiB);
     }
+  });
+
+  it("copies 7-Zip and both its licences from 7z-wasm, under 25 MiB (ADR 0101)", () => {
+    for (const from of Object.keys(SEVEN_FILES))
+      expect(statSync(installed("7z-wasm", from)).size).toBeLessThan(25 * MiB);
+    expect(readFileSync(installed("7z-wasm", "License.txt"), "utf8")).toContain(
+      "unRAR restriction",
+    );
   });
 
   it("copies only ONNX Runtime's plain wasm backend, under 25 MiB, and states its real size", () => {
@@ -111,6 +120,7 @@ describe("cache headers of vendored files (ADR 0061)", () => {
       `${LIBHEIF_BASE}*`,
       `${LAME_BASE}*`,
       `${ONNXRUNTIME_BASE}*`,
+      `${SEVEN_BASE}*`,
       ...FONT_PACKAGES.map((font) => `${fontBase(font)}*`),
     ]);
     for (const path of versionedVendorPaths) expect(immutablePaths).toContain(path);
@@ -122,6 +132,7 @@ describe("cache headers of vendored files (ADR 0061)", () => {
     expect(versionedVendorPaths[3]).toBe(
       `/vendor/onnxruntime-web/${installedVersion("onnxruntime-web")}/*`,
     );
+    expect(versionedVendorPaths[4]).toBe(`/vendor/7z-wasm/${installedVersion("7z-wasm")}/*`);
     for (const font of FONT_PACKAGES) {
       expect(fontBase(font)).toBe(
         `/vendor/${font.name.slice(1).replace("/", "-")}/${installedVersion(font.name)}/`,
@@ -134,7 +145,7 @@ describe("cache headers of vendored files (ADR 0061)", () => {
     expect(immutablePaths.some((path) => path.startsWith(TESSERACT_BASE))).toBe(false);
     expect(immutablePaths.some((path) => path.startsWith("/vendor/tesseract"))).toBe(false);
     for (const path of immutablePaths.filter((entry) => entry.startsWith("/vendor/"))) {
-      expect(path, path).toMatch(/^\/vendor\/[a-z]+(-[a-z]+)*\/\d+\.\d+\.\d+\/\*$/);
+      expect(path, path).toMatch(/^\/vendor\/[a-z0-9]+(-[a-z0-9]+)*\/\d+\.\d+\.\d+\/\*$/);
     }
   });
 });

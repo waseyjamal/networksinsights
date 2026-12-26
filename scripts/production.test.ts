@@ -90,6 +90,7 @@ function fakeFetch(fake: Fake = {}): typeof fetch {
       path.startsWith("/vendor/libheif/") ||
       path.startsWith("/vendor/wasm-media-encoders/") ||
       path.startsWith("/vendor/onnxruntime-web/") ||
+      path.startsWith("/vendor/7z-wasm/") ||
       path.startsWith("/models/")
     ) {
       return respond(200, "x", { "cache-control": fake.vendorCache ?? IMMUTABLE });
@@ -170,6 +171,7 @@ describe("everything else on the site", () => {
       "/vendor/libheif/1.23.2/LICENSE.txt (a versioned vendor folder) is cached for good",
       "/vendor/wasm-media-encoders/0.7.0/mp3.wasm (a versioned vendor folder) is cached for good",
       "/vendor/onnxruntime-web/1.30.0/ort-wasm-simd-threaded.mjs (a versioned vendor folder) is cached for good",
+      "/vendor/7z-wasm/1.2.0/License.txt (a versioned vendor folder) is cached for good",
       "/vendor/tesseract/7.0.0/LICENSE-tesseract.js.txt is revalidated on every visit",
     ]);
     expect(vendor.every((check) => check.ok)).toBe(true);
@@ -178,7 +180,7 @@ describe("everything else on the site", () => {
       launched: false,
     });
     const failed = fail.filter((check) => check.name.startsWith("/vendor/") && !check.ok);
-    expect(failed).toHaveLength(4);
+    expect(failed).toHaveLength(5);
     expect(failed[0]?.detail).toContain("versionedVendorPaths");
   });
 

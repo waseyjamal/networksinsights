@@ -1,9 +1,9 @@
 # E2E fixtures
 
 Small binary files the browser under test cannot make itself. Every one was made for this
-repository by the project, from drawings and text we wrote, except the four AI image fixtures and the three speech files: those are made from a
+repository by the project, from drawings and text we wrote, except the ten archives (below), the four AI image fixtures and the three speech files: the last two kinds are made from a
 public-domain photo and a public-domain recording, named below, because a portrait model needs a
-real person and a speech model needs a real voice. They are dedicated to the public domain under CC0-1.0, like the code that made them.
+real person and a speech model needs a real voice. All but the archives are dedicated to the public domain under CC0-1.0, like the code that made them.
 
 | File | What it is | Used by |
 |---|---|---|
@@ -128,3 +128,20 @@ ffmpeg -f lavfi -i "testsrc2=size=64x48:rate=4:duration=13" -i speech-13s.wav -m
 
 The short clip is 24 kHz so the browser test also runs the tool's resampler. The words the spec
 expects are ones Whisper tiny (ADR 0068) gave for each 30-second window of these files.
+
+## The archives (2026-12-26)
+
+The files in `archives/` are test files of libarchive (https://github.com/libarchive/libarchive, folder
+`libarchive/test`, decoded from their `.uu` form and renamed), because only WinRAR can write a RAR file.
+libarchive is distributed under the BSD 2-Clause License, "Copyright (c) 2003-2018" its author(s); its
+`COPYING` file holds the full text. `rar-7z-extractor.spec.ts` and that tool's `logic.test.ts` use them.
+
+| File | Name in libarchive, after `test_read_format_` | What it is |
+|---|---|---|
+| `rar5-files.rar` | `rar5_multiple_files.rar` | RAR5, four files of 4,096 bytes |
+| `rar5-link.rar` | `rar5_symlink.rar` | RAR5 with symbolic links |
+| `rar5-locked-names.rar` | `rar5_encrypted_filenames.rar` | RAR5 with locked names, password `password` |
+| `rar5-two-passwords.rar` | `rar5_encrypted.rar` | RAR5, `d.txt` locked with `password2`, others with `password` or not at all |
+| `split.part1.rar` to `split.part4.rar` | `rar_multivolume.part0001.rar` to `part0004.rar` | One RAR4 archive in four parts |
+| `locked-names.7z` | `7zip_encryption_header.7z` | 7Z with locked names, password `12345678` |
+| `zstandard.7z` | `7zip_solid_zstd.7z` | 7Z packed with Zstandard, which 7-Zip does not open |
