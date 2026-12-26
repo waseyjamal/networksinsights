@@ -20,7 +20,7 @@ export default defineTool({
     theme: z.enum(THEME_IDS),
     numbers: z.boolean(),
   }),
-  related: ["json-formatter", "sql-formatter", "regex-tester"],
+  related: ["screenshot-beautifier", "json-formatter", "sql-formatter", "regex-tester"],
   added: "2026-12-26",
   updated: "2026-12-26",
 });

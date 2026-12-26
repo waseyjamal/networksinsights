@@ -21,7 +21,7 @@ export default defineTool({
     thick: z.number().min(RANGES.thick.min).max(RANGES.thick.max),
   }),
   limits: { maxInputBytes: MAX_PICTURE_BYTES, maxFiles: 1 },
-  related: ["crop-image", "image-to-svg", "poster-printer"],
+  related: ["photo-to-cross-stitch", "crop-image", "image-to-svg", "poster-printer"],
   added: "2026-12-26",
   updated: "2026-12-26",
 });
