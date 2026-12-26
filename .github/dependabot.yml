@@ -47,6 +47,7 @@ updates:
       - dependency-name: "exifr"
       - dependency-name: "fflate"
       - dependency-name: "gifenc"
+      - dependency-name: "highlight.js"
       - dependency-name: "imagetracerjs"
       - dependency-name: "libheif-js"
       - dependency-name: "mediabunny"

@@ -83,6 +83,13 @@ describe("credits", () => {
     expect(version("imagetracerjs")).toBe(toolsPackage.dependencies.imagetracerjs);
   });
 
+  it("credits highlight.js at the version installed, with its BSD notice (ADR 0099)", () => {
+    const highlighter = credits.find((credit) => credit.name === "highlight.js");
+    expect(highlighter?.version).toBe(toolsPackage.dependencies["highlight.js"]);
+    expect(highlighter?.notice).toContain("Copyright (c) 2006, Ivan Sagalaev");
+    expect(highlighter?.notice).toContain("Redistribution and use in source and binary forms");
+  });
+
   it("credits RNNoise at the version installed, with its BSD notice (ADR 0083)", () => {
     const rnnoise = credits.find((credit) => credit.name.startsWith("@shiguredo/rnnoise-wasm"));
     expect(rnnoise?.version).toBe(toolsPackage.dependencies["@shiguredo/rnnoise-wasm"]);
