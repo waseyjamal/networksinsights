@@ -56,8 +56,8 @@ Tools:
   `logic.ts` (ADR 0057). A dynamic `import()` in a `ui.tsx` makes Vite share its preload helper with
   the search loader, which `pnpm check:budgets` then fails. PDF.js data files come from `/vendor/pdfjs/<version>/`;
   every library a tool ships is credited in `apps/web/src/config/credits.ts`.
-- HEIC to JPG decodes with `libheif-js` 1.23.2, the only LGPL package allowed (ADR 0060): its wasm is
-  served unmodified from `/vendor/libheif/<version>/`. OCR uses `tesseract.js` 7.0.0 from its worker,
+- HEIC to JPG and Duplicate Photo Finder decode with `libheif-js` 1.23.2, the only LGPL package allowed (ADR 0060), through
+  `@networksinsights/tool-sdk/heif` and `/heif-worker` (ADR 0099): its wasm is served unmodified from `/vendor/libheif/<version>/`. OCR uses `tesseract.js` 7.0.0 from its worker,
   with its worker, core and language data served from `/vendor/tesseract/<version>/`, never a CDN.
 - Video and audio tools use `mediabunny` 1.61.0 (MPL-2.0), `@mediabunny/flac-encoder` 1.61.0 (libFLAC,
   BSD-3-Clause, built without Ogg) and `gifenc` 1.0.3 (MIT), only from `worker.ts` (ADR 0061). Nothing GPL.
@@ -74,9 +74,9 @@ Tools:
   Compress PDF, Unlock PDF, Protect PDF with Password and Extract Images from PDF use `@embedpdf/pdfium` 2.15.1 only from `worker.ts` (ADR 0090, ADR 0094); its
   wasm is the hashed file Vite emits. FreeType inside it is used under the FTL, never the GPLv2, with its notice in `credits.ts`.
 - Word to PDF Converter, Excel to PDF Converter, Barcode Generator, Address Label Maker, Bulk Certificate Maker, Handwriting
-  Worksheet Maker, WhatsApp Chat to PDF, EPUB to PDF, Fillable PDF Form Creator, Outlook MSG and EML Viewer and the six chart tools
-  of ADR 0096 embed fonts only through
-  `@pdf-lib/fontkit` 1.1.1, with `regenerator-runtime` 0.14.1 imported first, only from their `worker.ts` (ADR 0087, ADR 0090, ADR 0092 to 0094, ADR 0096). Their fonts are the four `@expo-google-fonts` Noto packages 0.4.2
+  Worksheet Maker, WhatsApp Chat to PDF, EPUB to PDF, Fillable PDF Form Creator, Outlook MSG and EML Viewer, Photo to
+  Cross-Stitch Pattern and the six chart tools of ADR 0096 embed fonts only through
+  `@pdf-lib/fontkit` 1.1.1, with `regenerator-runtime` 0.14.1 imported first, only from their `worker.ts` (ADR 0087, ADR 0090, ADR 0092 to 0094, ADR 0096, ADR 0099). Their fonts are the four `@expo-google-fonts` Noto packages 0.4.2
   and Andika, Playwrite IN and Great Vibes 0.4.1, served unmodified from `/vendor/expo-google-fonts-<family>/<version>/` (`apps/web/src/config/fonts.ts`) and padded by
   `alignGlyphs` (`@networksinsights/tool-sdk/pdf-fonts`) before pdf-lib subsets them. Office files are read with
   `@networksinsights/tool-sdk/office` (index checks before unpacking) and `/xml` (a DOCTYPE is always refused).
@@ -97,6 +97,12 @@ Tools:
   `/saved-work` (a versioned file, its strict reading, undo) and, for `worker.ts` only, `/chart-worker`; in `@ui`, `ChartView`, `CellGrid`,
   `useSavedWork` with `SavedWorkBar`, `useChartFiles`, `PaperFields` and `ChartButtons`. The picture, the PNG and the PDF come from the same marks. A saved
   file and what the browser kept are read with the same checks, and refused whole when anything in them is wrong. No chart, diagram or GEDCOM library.
+- Picture tools share (ADR 0099): `/backdrop` with `BackdropFields` (a background and a window frame), `/picture-input` with `openPicture` and
+  `pictureData` from `@ui` (a photo opened in the page, its limits, making it smaller). Code to Image Converter colours code with `highlight.js` 11.13.0
+  (BSD-3-Clause), only from its `worker.ts` as `highlight.js/lib/core` with the listed languages; its HTML never reaches a page, `readPieces` reads it.
+- Photo to Cross-Stitch Pattern has no thread numbers of any maker built in, and none may be added without an ADR: the visitor gives them. Every
+  STL of Photo to Lithophane STL is a closed solid, held by tests. Duplicate Photo Finder never deletes a photo: `move.ts` copies, compares, and only
+  then takes the original from its place, asks for the right to write only when the button is pressed, and keeps one photo of each group.
 - Planners say what is wrong and never hide it: Seating Chart Planner never breaks a rule by itself and names who found no seat, School
   Timetable Maker warns of clashes and makes no timetable by itself, and Family Tree Maker refuses a GEDCOM file whose letters it cannot read.
 - Mail and books are hostile input (ADR 0094): nothing in them is ever fetched, only listed elements and styles are drawn, as React
@@ -228,7 +234,7 @@ Run from the repo root:
   the home page, `/tools/`, one category page and every tool page, median of 3 runs, failing over
   LCP 2.5 s, CLS 0.1 or TBT 200 ms. `--page <path>`, `--runs <n>`, `--out <folder>` for reports.
   `--shard <i>/<n>` for one shard. Run after `pnpm build`; needs Playwright's Chromium. CI runs it in
-  6 shards behind the `lighthouse` gate (ADR 0052, ADR 0063)
+  7 shards behind the `lighthouse` gate (ADR 0052, ADR 0063, ADR 0100)
 - `pnpm check:seo` — canonical links, Open Graph and Twitter/X tags, share images, structured data,
   robots.txt, sitemaps and llms.txt, from the build output; run after `pnpm build`. Runs in CI after
   the build (ADR 0038 to 0041)
@@ -249,7 +255,7 @@ Run from the repo root:
 
 Git hooks (husky, see ADR 0024): pre-commit runs Biome on staged files; pre-push runs `pnpm check`.
 
-CI (see ADR 0025): `.github/workflows/ci.yml` runs job `quality` (`pnpm check`, `pnpm test:slow`, `pnpm build`, `pnpm check:budgets`, `pnpm check:seo`), job `e2e` (`pnpm test:e2e`) job `supply-chain` (`pnpm audit --audit-level moderate`, `pnpm audit signatures`, `pnpm check:licenses`) and job `lighthouse` (the gate over `lighthouse-1` to `lighthouse-6`, each `pnpm build`, `pnpm check:lighthouse --shard <n>/6`, reports kept as an artifact per shard, ADR 0063) on every pull request to `main` and every push to `main`, and job `lockfile` on pull requests. `.github/workflows/supply-chain.yml` runs the supply-chain checks on `main` every Monday. Dependabot opens grouped weekly updates with a three-day cooldown (ADR 0049), and never updates the ADR-pinned tool libraries of `tools/package.json`: they are upgraded on purpose, with their ADR, and `scripts/dependabot.test.ts` keeps its ignore list equal to them (ADR 0076). Any other ignore entry names one minor or one version, never a whole package: Playwright 1.65.x is skipped because its Firefox crashes under axe, and E2E uses 1.64.1 until a release fixes it (ADR 0077). Actions are pinned to full commit SHAs.
+CI (see ADR 0025): `.github/workflows/ci.yml` runs job `quality` (`pnpm check`, `pnpm test:slow`, `pnpm build`, `pnpm check:budgets`, `pnpm check:seo`), job `e2e` (`pnpm test:e2e`) job `supply-chain` (`pnpm audit --audit-level moderate`, `pnpm audit signatures`, `pnpm check:licenses`) and job `lighthouse` (the gate over `lighthouse-1` to `lighthouse-7`, each `pnpm build`, `pnpm check:lighthouse --shard <n>/7`, reports kept as an artifact per shard, ADR 0063, ADR 0100) on every pull request to `main` and every push to `main`, and job `lockfile` on pull requests. `.github/workflows/supply-chain.yml` runs the supply-chain checks on `main` every Monday. Dependabot opens grouped weekly updates with a three-day cooldown (ADR 0049), and never updates the ADR-pinned tool libraries of `tools/package.json`: they are upgraded on purpose, with their ADR, and `scripts/dependabot.test.ts` keeps its ignore list equal to them (ADR 0076). Any other ignore entry names one minor or one version, never a whole package: Playwright 1.65.x is skipped because its Firefox crashes under axe, and E2E uses 1.64.1 until a release fixes it (ADR 0077). Actions are pinned to full commit SHAs.
 
 Tool gates (ADR 0035 to 0037, ADR 0047, ADR 0050): `pnpm build`, `pnpm check:tools` and CI fail on
 contract, purity and content quality problems; `pnpm check:tools` and CI also fail on unsafe rendering
@@ -259,7 +265,7 @@ right after `pnpm build`.
 
 Deploy (see ADR 0027): after `quality`, `e2e`, `supply-chain` and `lighthouse` pass, `ci.yml` job `preview` uploads a per-PR preview version and checks its headers, and job `deploy` deploys production on push to `main` (with the IndexNow steps around it) and job `verify-production` then checks the live site. `.github/workflows/rollback.yml` is a manual rollback, from `main` only. Wrangler is pinned in `apps/web`; it deploys only from CI, and runs locally only as `wrangler dev`, the E2E edge server, which touches no account. Runbook: `docs/runbooks/deploy-and-rollback.md`.
 
-CI scope (ADR 0054, ADR 0055, ADR 0058, ADR 0063, ADR 0095, ADR 0098): the `scope` job (`scripts/ci-scope.ts`) cuts billed minutes without removing a test or a browser. A pull request or a push to `main` that changes only tool folders (plus each tool's own E2E spec) runs only those tools' specs plus every shared spec, in all three browsers; on a pull request Lighthouse then measures only those pages in one job, and every push to `main`, every other pull request, a manual run and a failed `scope` measure every page in 6 shards (when a measured shard passes 12 minutes, add a shard in a new ADR); any other change, any unknown file and any error runs the full suite. E2E runs per browser behind one `e2e` gate: 3 Playwright shards for Chromium and for Firefox and 6 for WebKit, with uneven shares (`PWTEST_SHARD_WEIGHTS`), on a full run (12 jobs, ADR 0098), 1 job per browser on a scoped run; `scripts/install-browsers.sh` installs the browser and starts a hung install again; when any measured E2E job passes 25 minutes, add a shard in a new ADR. The gate needs every job that ran and uploads an `e2e-passed-full-<tree hash>` or `e2e-passed-scoped-<tree hash>` artifact. On `main`, a full run is skipped only for a "full" artifact of the same tree, and a scoped run for a "scoped" or a "full" one; `deploy` accepts a skipped `e2e` only when `scope` succeeded and decided the skip, and `verify-production` runs after every successful deploy. `workflow_dispatch` runs the full suite by hand (`docs/runbooks/ci.md`). Never write the skip decision by hand in a workflow.
+CI scope (ADR 0054, ADR 0055, ADR 0058, ADR 0063, ADR 0095, ADR 0098, ADR 0100): the `scope` job (`scripts/ci-scope.ts`) cuts billed minutes without removing a test or a browser. A pull request or a push to `main` that changes only tool folders (plus each tool's own E2E spec) runs only those tools' specs plus every shared spec, in all three browsers; on a pull request Lighthouse then measures only those pages in one job, and every push to `main`, every other pull request, a manual run and a failed `scope` measure every page in 7 shards (when a measured shard passes 12 minutes, add a shard in a new ADR); any other change, any unknown file and any error runs the full suite. E2E runs per browser behind one `e2e` gate: 3 Playwright shards for Chromium and for Firefox and 6 for WebKit, with uneven shares (`PWTEST_SHARD_WEIGHTS`), on a full run (12 jobs, ADR 0098), 1 job per browser on a scoped run; `scripts/install-browsers.sh` installs the browser and starts a hung install again; when any measured E2E job passes 25 minutes, add a shard in a new ADR. The gate needs every job that ran and uploads an `e2e-passed-full-<tree hash>` or `e2e-passed-scoped-<tree hash>` artifact. On `main`, a full run is skipped only for a "full" artifact of the same tree, and a scoped run for a "scoped" or a "full" one; `deploy` accepts a skipped `e2e` only when `scope` succeeded and decided the skip, and `verify-production` runs after every successful deploy. `workflow_dispatch` runs the full suite by hand (`docs/runbooks/ci.md`). Never write the skip decision by hand in a workflow.
 
 ## Search and AI answers (SEO/GEO/AEO)
 

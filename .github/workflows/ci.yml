@@ -270,10 +270,10 @@ jobs:
   # The site-wide performance budgets (ADR 0052): Lighthouse on its mobile profile, on the home page,
   # /tools/, one category page and every tool page, median of three runs each. The reports are kept
   # as an artifact per shard, pass or fail, so the numbers can be read without running it again.
-  # A full run splits the pages into 6 shards, lighthouse-1 to lighthouse-6 (ADR 0063). A pull
+  # A full run splits the pages into 7 shards, lighthouse-1 to lighthouse-7 (ADR 0063, ADR 0100). A pull
   # request that changes only tool folders measures only those tools' pages, in one job,
   # lighthouse-1. Every push to main, every other pull request, a manual run and a failed scope run
-  # all 6 shards: only a pull request ever narrows lighthouse_pages (ADR 0054).
+  # all 7 shards: only a pull request ever narrows lighthouse_pages (ADR 0054).
   lighthouse-shard:
     name: lighthouse-${{ matrix.shard }}
     needs: [quality, scope]
@@ -285,7 +285,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: ${{ fromJSON(needs.scope.outputs.lighthouse_pages != '' && '[1]' || '[1,2,3,4,5,6]') }}
+        shard: ${{ fromJSON(needs.scope.outputs.lighthouse_pages != '' && '[1]' || '[1,2,3,4,5,6,7]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -308,7 +308,7 @@ jobs:
         # $PAGES is a list of /<tool-id>/ paths from scope: letters, digits, dashes and slashes.
         run: |
           if [ -z "$PAGES" ]; then
-            pnpm check:lighthouse --shard "$SHARD/6" --out lighthouse-report
+            pnpm check:lighthouse --shard "$SHARD/7" --out lighthouse-report
           else
             args=()
             for page in $PAGES; do args+=(--page "$page"); done
@@ -341,7 +341,7 @@ jobs:
           if-no-files-found: ignore
 
   # The one Lighthouse gate the rest of the workflow reads (the name `lighthouse` is fixed, ADR 0025).
-  # It expects 1 job on a tool-only pull request and 6 otherwise, and passes only when the matrix
+  # It expects 1 job on a tool-only pull request and 7 otherwise, and passes only when the matrix
   # succeeded and every expected shard left a passing summary. A failed, cancelled, skipped or missing
   # shard fails it, and scripts/lighthouse-gate.ts names the shard and the pages (ADR 0063).
   lighthouse:
@@ -367,7 +367,7 @@ jobs:
       - name: Fail unless every shard passed
         env:
           SHARDS_RESULT: ${{ needs.lighthouse-shard.result }}
-          SHARD_COUNT: ${{ needs.scope.outputs.lighthouse_pages != '' && '1' || '6' }}
+          SHARD_COUNT: ${{ needs.scope.outputs.lighthouse_pages != '' && '1' || '7' }}
         run: node scripts/lighthouse-gate.ts lighthouse-summary
 
   # Deploys happen only here, in CI, and only after both checks pass (ADR 0027).

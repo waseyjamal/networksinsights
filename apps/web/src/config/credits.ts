@@ -101,7 +101,7 @@ export const credits: readonly Credit[] = [
     license: "LGPL-3.0",
     url: "https://github.com/catdad-experiments/libheif-js",
     usedFor:
-      "Decoding HEIC and HEIF photos in HEIC to JPG: libheif reads the file and libde265 decodes the HEVC pictures, compiled to WebAssembly",
+      "Decoding HEIC and HEIF photos in HEIC to JPG and Duplicate Photo Finder: libheif reads the file and libde265 decodes the HEVC pictures, compiled to WebAssembly",
     licenseFiles: [`${LIBHEIF_BASE}LICENSE.txt`],
     sourceUrls: [
       "https://github.com/catdad-experiments/libheif-js",
@@ -217,6 +217,15 @@ export const credits: readonly Credit[] = [
     usedFor:
       "Choosing the colours of each frame in Video to GIF, Images to GIF and GIF Compressor, and writing the GIF in the first two",
     notice: `Copyright (c) 2017 Matt DesLauriers. ${MIT_TERMS}`,
+  },
+  {
+    name: "highlight.js",
+    version: "11.13.0",
+    license: "BSD-3-Clause",
+    url: "https://github.com/highlightjs/highlight.js",
+    usedFor: "Finding the keywords, names and comments to colour in Code to Image Converter",
+    notice:
+      'Copyright (c) 2006, Ivan Sagalaev. All rights reserved. Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met: Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission. THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.',
   },
   {
     name: "exifr",
@@ -374,7 +383,7 @@ export const credits: readonly Credit[] = [
     license: "MIT AND Apache-2.0",
     url: "https://github.com/Hopding/fontkit",
     usedFor:
-      "Reading the fonts in Word to PDF Converter, Excel to PDF Converter, Address Label Maker, Bulk Certificate Maker, Barcode Generator, Handwriting Worksheet Maker, WhatsApp Chat to PDF, EPUB to PDF, Fillable PDF Form Creator, Outlook MSG and EML Viewer, Org Chart Maker, Family Tree Maker, Gantt Chart Maker, School Timetable Maker, Tournament Bracket Maker and Seating Chart Planner and shaping text with them, so that Hindi letters join as they should, as part of pdf-lib (ADR 0087, ADR 0090, ADR 0092, ADR 0093, ADR 0094, ADR 0096)",
+      "Reading the fonts in Word to PDF Converter, Excel to PDF Converter, Address Label Maker, Bulk Certificate Maker, Barcode Generator, Handwriting Worksheet Maker, WhatsApp Chat to PDF, EPUB to PDF, Fillable PDF Form Creator, Outlook MSG and EML Viewer, Org Chart Maker, Family Tree Maker, Gantt Chart Maker, School Timetable Maker, Tournament Bracket Maker, Seating Chart Planner and Photo to Cross-Stitch Pattern and shaping text with them, so that Hindi letters join as they should, as part of pdf-lib (ADR 0087, ADR 0090, ADR 0092, ADR 0093, ADR 0094, ADR 0096, ADR 0099)",
     sourceUrls: ["https://github.com/Hopding/fontkit", "https://github.com/foliojs/fontkit"],
     notice: `fontkit is by Devon Govett; @pdf-lib/fontkit is Andrew Dillon's build of it for pdf-lib. Both are published under the MIT License. ${MIT_TERMS} The build bundles: the Brotli decoder, Copyright 2013 Google Inc., under the Apache License 2.0 (${APACHE_TERMS}); base64-arraybuffer, Copyright (c) 2012 Niklas von Hertzen, under the MIT License; and code from Node.js, Copyright Joyent, Inc. and other Node contributors, under the MIT License.`,
   },
@@ -384,7 +393,7 @@ export const credits: readonly Credit[] = [
     license: "MIT",
     url: "https://github.com/facebook/regenerator/tree/main/packages/runtime",
     usedFor:
-      "Running the part of @pdf-lib/fontkit that shapes Hindi text in Word to PDF Converter, Excel to PDF Converter, Address Label Maker, Bulk Certificate Maker, Barcode Generator, Handwriting Worksheet Maker, WhatsApp Chat to PDF, EPUB to PDF, Fillable PDF Form Creator, Outlook MSG and EML Viewer, Org Chart Maker, Family Tree Maker, Gantt Chart Maker, School Timetable Maker, Tournament Bracket Maker and Seating Chart Planner, which expects it to be loaded (ADR 0087, ADR 0090, ADR 0092, ADR 0093, ADR 0094, ADR 0096)",
+      "Running the part of @pdf-lib/fontkit that shapes Hindi text in Word to PDF Converter, Excel to PDF Converter, Address Label Maker, Bulk Certificate Maker, Barcode Generator, Handwriting Worksheet Maker, WhatsApp Chat to PDF, EPUB to PDF, Fillable PDF Form Creator, Outlook MSG and EML Viewer, Org Chart Maker, Family Tree Maker, Gantt Chart Maker, School Timetable Maker, Tournament Bracket Maker, Seating Chart Planner and Photo to Cross-Stitch Pattern, which expects it to be loaded (ADR 0087, ADR 0090, ADR 0092, ADR 0093, ADR 0094, ADR 0096, ADR 0099)",
     notice: `Copyright (c) 2014-present, Facebook, Inc. ${MIT_TERMS}`,
   },
   {
@@ -392,7 +401,7 @@ export const credits: readonly Credit[] = [
     version: "0.4.2",
     license: "OFL-1.1",
     url: "https://github.com/notofonts/latin-greek-cyrillic",
-    usedFor: `The font Word to PDF Converter, Excel to PDF Converter, Address Label Maker, Bulk Certificate Maker, Barcode Generator, Handwriting Worksheet Maker, WhatsApp Chat to PDF, EPUB to PDF, Fillable PDF Form Creator, Outlook MSG and EML Viewer, Org Chart Maker, Family Tree Maker, Gantt Chart Maker, School Timetable Maker, Tournament Bracket Maker and Seating Chart Planner use for Latin, Greek and Cyrillic text in a sans-serif typeface, and the font Burn Subtitles into Video and Audio to Video with Waveform draw with, served unmodified from ${fontBase(FONT_PACKAGES[0])} (ADR 0087, ADR 0090, ADR 0091, ADR 0092, ADR 0093, ADR 0094, ADR 0096)`,
+    usedFor: `The font Word to PDF Converter, Excel to PDF Converter, Address Label Maker, Bulk Certificate Maker, Barcode Generator, Handwriting Worksheet Maker, WhatsApp Chat to PDF, EPUB to PDF, Fillable PDF Form Creator, Outlook MSG and EML Viewer, Org Chart Maker, Family Tree Maker, Gantt Chart Maker, School Timetable Maker, Tournament Bracket Maker, Seating Chart Planner and Photo to Cross-Stitch Pattern use for Latin, Greek and Cyrillic text in a sans-serif typeface, and the font Burn Subtitles into Video and Audio to Video with Waveform draw with, served unmodified from ${fontBase(FONT_PACKAGES[0])} (ADR 0087, ADR 0090, ADR 0091, ADR 0092, ADR 0093, ADR 0094, ADR 0096, ADR 0099)`,
     licenseFiles: [`${fontBase(FONT_PACKAGES[0])}OFL.txt`],
     sourceUrls: [
       "https://github.com/notofonts/latin-greek-cyrillic",
@@ -420,7 +429,7 @@ export const credits: readonly Credit[] = [
     version: "0.4.2",
     license: "OFL-1.1",
     url: "https://github.com/notofonts/latin-greek-cyrillic",
-    usedFor: `The font Word to PDF Converter, Excel to PDF Converter, EPUB to PDF and Outlook MSG and EML Viewer embed for text in a monospace typeface, served unmodified from ${fontBase(FONT_PACKAGES[2])} (ADR 0087, ADR 0090, ADR 0094)`,
+    usedFor: `The font Word to PDF Converter, Excel to PDF Converter, EPUB to PDF and Outlook MSG and EML Viewer embed for text in a monospace typeface, Photo to Cross-Stitch Pattern prints its symbols in and Code to Image Converter draws code in, served unmodified from ${fontBase(FONT_PACKAGES[2])} (ADR 0087, ADR 0090, ADR 0094, ADR 0099)`,
     licenseFiles: [`${fontBase(FONT_PACKAGES[2])}OFL.txt`],
     sourceUrls: [
       "https://github.com/notofonts/latin-greek-cyrillic",
@@ -434,7 +443,7 @@ export const credits: readonly Credit[] = [
     version: "0.4.2",
     license: "OFL-1.1",
     url: "https://github.com/notofonts/devanagari",
-    usedFor: `The font Word to PDF Converter, Excel to PDF Converter, Address Label Maker, Bulk Certificate Maker, Barcode Generator, Handwriting Worksheet Maker, WhatsApp Chat to PDF, EPUB to PDF, Fillable PDF Form Creator, Outlook MSG and EML Viewer, Org Chart Maker, Family Tree Maker, Gantt Chart Maker, School Timetable Maker, Tournament Bracket Maker and Seating Chart Planner use for Hindi, Marathi and other Devanagari text, served unmodified from ${fontBase(FONT_PACKAGES[3])} (ADR 0087, ADR 0090, ADR 0092, ADR 0093, ADR 0094, ADR 0096)`,
+    usedFor: `The font Word to PDF Converter, Excel to PDF Converter, Address Label Maker, Bulk Certificate Maker, Barcode Generator, Handwriting Worksheet Maker, WhatsApp Chat to PDF, EPUB to PDF, Fillable PDF Form Creator, Outlook MSG and EML Viewer, Org Chart Maker, Family Tree Maker, Gantt Chart Maker, School Timetable Maker, Tournament Bracket Maker, Seating Chart Planner and Photo to Cross-Stitch Pattern use for Hindi, Marathi and other Devanagari text, served unmodified from ${fontBase(FONT_PACKAGES[3])} (ADR 0087, ADR 0090, ADR 0092, ADR 0093, ADR 0094, ADR 0096, ADR 0099)`,
     licenseFiles: [`${fontBase(FONT_PACKAGES[3])}OFL.txt`],
     sourceUrls: ["https://github.com/notofonts/devanagari", "https://github.com/expo/google-fonts"],
     notice:

@@ -1,0 +1,32 @@
+Code to Image Converter turns a piece of code into a sharp picture with syntax colours, line numbers and a window frame. It is for posts, slides, lessons and documents where pasted code loses its colours or its spaces. It knows 33 programming and markup languages besides plain text, marks the lines you want to talk about, and draws everything on your device, so unpublished code is not sent anywhere.
+
+## How to use
+
+1. Paste the code into **Your code**. The language is found from the code; choose it yourself under **Language** if the guess is wrong.
+2. Pick the **Colours**: three dark themes and two light ones.
+3. Write the numbers of the lines to point at in **Lines to mark**, such as 2, 4-6. They get a band behind them.
+4. Turn **Line numbers** on or off, and tick **Break long lines** if the picture gets too wide for a phone.
+5. Choose the background, the space around it and the frame, and type a file name as the title.
+6. Press **Save PNG**, or **Copy picture** to paste it into a post or a slide.
+
+## Examples
+
+The box starts with a small TypeScript function of five lines. The page finds the language, colours the comment, the keywords and the text in quotes each in their own way, and numbers the lines from 1 to 5. Type 3 under lines to mark and the line that splits the text gets a band. Set breaking after 40 letters and that line goes on in a second row without a number, so the numbers still match your file.
+
+## Limits
+
+Up to 20,000 characters and 400 lines, though a picture of more than about 40 lines is hard to read in a post. The colours come from rules for each language, not from running the code, so an unusual construct can have the wrong colour. Finding the language is a guess and needs a few lines to go on. Letters are drawn in Noto Sans Mono; signs it lacks, such as emoji, come from the fonts of your device. A very large picture is drawn less sharp, and the page says so.
+
+## FAQ
+
+### Can people copy the code from the picture?
+
+Not as text. Put the code itself, or a link to it, next to the picture, so that readers can copy it and people who use a screen reader can read it. The picture is for showing, not for sharing the code.
+
+### Why is the picture twice as large as it looks?
+
+It is drawn with two pixels for every one, so the letters stay sharp on phones and on screens with small pixels, and when a site makes the picture smaller.
+
+### How do I show a change to a file?
+
+Paste the output of a diff and choose Diff as the language. Lines that begin with a plus are shown in the colour for added text and lines with a minus in the one for removed text.
