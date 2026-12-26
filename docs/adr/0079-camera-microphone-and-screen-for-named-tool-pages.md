@@ -6,6 +6,8 @@ Amends: [ADR 0047](0047-content-security-policy.md) (the per-tool override gains
 
 Amended by [ADR 0085](0085-microphone-test-and-gamepad-tester.md): Microphone Test is granted `microphone` and Gamepad Tester `gamepad`, which becomes one of the features a tool page may be granted.
 
+Amended by [ADR 0101](0101-a-tuner-a-teleprompter-and-rar-files.md): Guitar and Ukulele Tuner is granted `microphone` and `screen-wake-lock`, and Teleprompter `screen-wake-lock`.
+
 ## Context
 
 ADR 0048 sends one `Permissions-Policy` on every response, and it denies `camera`, `microphone` and `display-capture`: no page, and no script that could ever reach a page, may ask for them. It says that allowing one takes an ADR.

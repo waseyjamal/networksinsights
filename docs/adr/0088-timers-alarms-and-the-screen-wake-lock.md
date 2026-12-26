@@ -4,6 +4,8 @@ Status: Accepted
 Date: 2026-12-23
 Amends: [ADR 0079](0079-camera-microphone-and-screen-for-named-tool-pages.md) (`screen-wake-lock` becomes grantable), [ADR 0051](0051-analytics-and-error-reporting.md) (one more setting on the tracker's tag)
 
+Amended by [ADR 0101](0101-a-tuner-a-teleprompter-and-rar-files.md): Guitar and Ukulele Tuner and Teleprompter are granted `screen-wake-lock` too.
+
 ## Context
 
 The owner approved three clock tools on 2026-12-23: Online Timer, Stopwatch and Alarm Clock. A timer that does not ring is worse than none, and a web page has three things working against it:
