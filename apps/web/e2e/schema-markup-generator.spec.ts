@@ -103,6 +103,13 @@ test("writes a FAQPage, notes the retired rich result, and stops at 20 questions
   // click scrolls it, so Playwright never sees it stable; reduced motion switches it off.
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openTool(page, PATH);
+  // Every new question makes the card taller, and WebKit without a graphics chip then redraws the
+  // card's soft shadow and gradient, for seconds on a slow machine. Neither takes any space and
+  // nothing here checks them, so this test draws the card without them.
+  await page.locator(".ni-workspace").evaluate((card) => {
+    card.style.boxShadow = "none";
+    card.style.background = "none";
+  });
   await page.locator("#schema-type").selectOption("FAQPage");
   await expect(page.getByText("Google no longer shows FAQ rich results")).toBeVisible();
   await expect(page.locator("main")).toContainText(

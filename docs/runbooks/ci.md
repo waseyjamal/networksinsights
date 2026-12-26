@@ -17,9 +17,11 @@ A shared spec is a spec in `apps/web/e2e/` that is not named after a tool id (`s
 
 ## E2E jobs
 
-A full run splits Chromium and Firefox into 3 Playwright shards each, `--shard=<n>/3` (ADR 0058), and WebKit into 5, `--shard=<n>/5` (ADR 0097): `e2e-chromium-1` to `e2e-webkit-5`, 11 jobs. A scoped run is 1 job per browser: `e2e-chromium-1`, `e2e-firefox-1`, `e2e-webkit-1`. The shard count comes from `scope`'s `e2e_mode`; when `scope` fails, the run is full, in all shards. Every job has a 40-minute timeout as a backstop. The `e2e` job is the gate: it passes only when every job that ran passed, and then uploads `e2e-passed-full-<tree>` or `e2e-passed-scoped-<tree>`.
+A full run splits Chromium and Firefox into 3 Playwright shards each, `--shard=<n>/3` (ADR 0058), and WebKit into 6, `--shard=<n>/6` with uneven shares (ADR 0098): `e2e-chromium-1` to `e2e-webkit-6`, 12 jobs. A scoped run is 1 job per browser: `e2e-chromium-1`, `e2e-firefox-1`, `e2e-webkit-1`. The shard count comes from `scope`'s `e2e_mode`; when `scope` fails, the run is full, in all shards. Every job has a 40-minute timeout as a backstop. The `e2e` job is the gate: it passes only when every job that ran passed, and then uploads `e2e-passed-full-<tree>` or `e2e-passed-scoped-<tree>`.
 
 To check locally that the shards cover every test once: `pnpm --filter web exec playwright test --list --project=chromium --shard=1/3` (then 2/3 and 3/3) and compare with the list without `--shard`.
+
+Playwright cuts the list of spec files by number of tests, not by minutes, so equal shares are uneven in time. `PWTEST_SHARD_WEIGHTS` in `ci.yml` gives each WebKit shard its share in per cent. When a WebKit shard gets much slower than the others, work the shares out again from the minutes of each spec file in the logs of a full run before adding a shard. The variable is Playwright's own but not in its documentation: after a Playwright upgrade, check that the WebKit jobs still run different numbers of tests ("Running 230 tests ... shard 1 of 6"). If Playwright ever ignores it, the shares are equal again and every test still runs.
 
 On `main`:
 
@@ -29,7 +31,9 @@ On `main`:
 
 MEASURED at 156 to 161 tools (runs 51509904159, 51544245649 and 51623417567, 3 shards per browser): Chromium 6 to 9 minutes a shard, Firefox 8 to 12, WebKit 15 to 24. WebKit had 4 shards from ADR 0095 on.
 
-MEASURED at 172 tools (run 51770476396): Chromium 8 to 10 minutes a shard, Firefox 12 to 13, WebKit with 4 shards 14, 19 and 27 (the fourth could not install its browser). WebKit has 5 shards since ADR 0097.
+MEASURED at 172 tools (run 51770476396): Chromium 8 to 10 minutes a shard, Firefox 12 to 13, WebKit with 4 shards 14, 19 and 27 (the fourth could not install its browser). WebKit had 5 shards from ADR 0097 on.
+
+MEASURED at 172 tools with 5 WebKit shards: 12 to 18 minutes on ordinary machines (run 51777706815), up to 27 on slow ones (run 51792441120). WebKit has 6 shards since ADR 0098.
 
 The browsers are installed by `scripts/install-browsers.sh`: an install that hangs is stopped after 5 minutes and started again, at most 3 times (ADR 0095). It normally takes 17 to 73 seconds. Before it starts again, the script also stops the `apt-get` left behind: that one runs as root, so the 5-minute stop does not reach it, and it would keep the package lock. What it has downloaded is used again.
 
