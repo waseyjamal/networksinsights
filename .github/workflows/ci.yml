@@ -166,7 +166,7 @@ jobs:
 
   # E2E per browser (ADR 0055), and per shard (ADR 0058). Each runs the spec files `scope` chose: the
   # whole suite, or on a tool-only change the changed tools' specs plus every shared spec. A full run
-  # splits Chromium and Firefox into 3 Playwright shards each and WebKit into 4 (10 jobs, ADR 0095);
+  # splits Chromium and Firefox into 3 Playwright shards each and WebKit into 6 (12 jobs, ADR 0098);
   # a scoped run is 1 job per browser. The only
   # skip is a push to main whose tree already passed (scope decides, ADR 0054). It also runs when
   # scope fails, and then runs everything in all shards: an empty spec list means every spec, and an
@@ -185,10 +185,13 @@ jobs:
       matrix:
         browser: [chromium, firefox, webkit]
         shard: ${{ fromJSON(needs.scope.outputs.e2e_mode == 'scoped' && '[1]' || '[1,2,3]') }}
-        # WebKit is the slowest browser: a full run gives it a fourth and a fifth shard (ADR 0095, ADR 0097).
-        include: ${{ fromJSON(needs.scope.outputs.e2e_mode == 'scoped' && '[]' || '[{"browser":"webkit","shard":4},{"browser":"webkit","shard":5}]') }}
+        # WebKit is the slowest browser: a full run gives it shards 4 to 6 as well (ADR 0098).
+        include: ${{ fromJSON(needs.scope.outputs.e2e_mode == 'scoped' && '[]' || '[{"browser":"webkit","shard":4},{"browser":"webkit","shard":5},{"browser":"webkit","shard":6}]') }}
     env:
-      SHARDS: ${{ needs.scope.outputs.e2e_mode == 'scoped' && '1' || (matrix.browser == 'webkit' && '5' || '3') }}
+      SHARDS: ${{ needs.scope.outputs.e2e_mode == 'scoped' && '1' || (matrix.browser == 'webkit' && '6' || '3') }}
+      # Each WebKit shard's share of the tests, in per cent, so that the shards take about as long as
+      # each other (ADR 0098). One number per shard. Empty means equal shares.
+      PWTEST_SHARD_WEIGHTS: ${{ needs.scope.outputs.e2e_mode != 'scoped' && matrix.browser == 'webkit' && '9:24:20:9:28:10' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
