@@ -8,6 +8,7 @@ import {
   groupPhotos,
   isPhoto,
   listFile,
+  listName,
   type Photo,
   PRINT_SIDE,
   type Print,
@@ -161,6 +162,11 @@ describe("the groups", () => {
     expect(file).toContain(`1,copy,"'=1+1,""x"".jpg",4000,3000,1000,no\r\n`);
     expect(file).toContain("1,keep,b.jpg,");
     expect(csvCell("plain.jpg")).toBe("plain.jpg");
+  });
+
+  it("names the list after the folder", () => {
+    expect(listName("Album")).toBe("Album-duplicates.csv");
+    expect(listName("")).toBe("photos-duplicates.csv");
   });
 });
 

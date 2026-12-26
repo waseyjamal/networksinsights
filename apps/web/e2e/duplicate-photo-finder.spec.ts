@@ -100,7 +100,7 @@ test("copies are found among the photos, HEIC included, and listed", async ({ pa
     page.waitForEvent("download"),
     page.getByRole("button", { name: "Save the list (CSV)" }).click(),
   ]);
-  expect(saved.suggestedFilename()).toBe("photos duplicates.csv");
+  expect(saved.suggestedFilename()).toBe("photos-duplicates.csv");
   const list = readFileSync((await saved.path()) ?? "", "utf8");
   expect(list).toMatch(/copy,hill \(1\)\.jpg,1200,900,\d+,yes/);
   expect(list).toMatch(/keep,hill-small\.jpg,500,375,\d+,no/);

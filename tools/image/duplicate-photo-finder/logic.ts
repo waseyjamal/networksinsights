@@ -272,7 +272,7 @@ export function freeName(name: string, taken: (name: string) => boolean): string
 }
 
 export const listName = (folder: string) =>
-  safeFilename(`${folder || "photos"} duplicates.csv`, {
+  safeFilename(`${folder || "photos"}-duplicates.csv`, {
     extension: "csv",
     fallback: "duplicates",
   });
