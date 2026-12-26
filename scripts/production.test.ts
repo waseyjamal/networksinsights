@@ -531,12 +531,17 @@ describe("pages that may reach an outside service (ADR 0082)", () => {
 });
 
 describe("the override pages, from the manifests", () => {
-  it("are the two clocks, the four device tools, the two DNS tools and the citation generator", async () => {
+  it("are the two clocks, the device tools, the two DNS tools and the citation generator", async () => {
     const dns = { permissions: [], connect: ["https://cloudflare-dns.com", "https://dns.google"] };
     expect(await overridePages()).toEqual([
       { path: "/alarm-clock/", permissions: ["screen-wake-lock"], connect: [] },
       { path: "/online-timer/", permissions: ["screen-wake-lock"], connect: [] },
       { path: "/gamepad-tester/", permissions: ["gamepad"], connect: [] },
+      {
+        path: "/guitar-tuner/",
+        permissions: ["microphone", "screen-wake-lock"],
+        connect: [],
+      },
       { path: "/microphone-test/", permissions: ["microphone"], connect: [] },
       { path: "/webcam-test/", permissions: ["camera"], connect: [] },
       {
