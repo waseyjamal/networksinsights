@@ -1,0 +1,31 @@
+Duplicate Photo Finder looks through a folder and shows the photos that are the same or nearly the same, side by side, the best one first. It finds copies that were resized, saved again or lightly edited, HEIC photos from an iPhone included. Nothing is sent anywhere: a folder of family photos is compared on your own device.
+
+## How to use
+
+1. Press **Choose a folder**, or drop photos on the box. Folders inside the folder are looked at too.
+2. Wait while the photos are compared. A bar shows how far it is, and **Stop** ends it.
+3. Choose **How alike** photos must be: copies only, light edits too, or similar shots too.
+4. Go through the groups. The photo with the most pixels is kept, and the others are ticked as **Can go**. Change the ticks where you see it differently.
+5. In Chrome or Edge on a computer, press the button that moves the ticked photos to a folder named Duplicates. **Undo the move** puts them back. In other browsers, save the list and use it to tidy up yourself.
+
+## Examples
+
+A folder holds `beach.jpg` at 4,000 by 3,000 pixels, `beach (1).jpg` with the very same bytes, and `beach-small.jpg` at 1,000 by 750 pixels. They become one group. The first is kept; the second is marked as the same file and the third as looking alike. After moving, the two are in `Duplicates` inside that folder. A photo in a folder named `2023` goes to `Duplicates/2023`, so you can still see where it came from.
+
+## Limits
+
+Up to 2,000 photos at once, each up to 100 MB and 100 megapixels: JPG, PNG, WebP and HEIC. A laptop needs about 0.3 seconds for a photo of 12 megapixels, so a full folder takes some ten minutes. Raw files and videos are not looked at. A photo that was cropped, turned or mirrored counts as another photo. Shots taken a second apart may be put together, so look before you move them. The tool never deletes a photo: each one is written to its new place, read back and compared before the old one goes. A moved photo gets today as its file date, while the date inside the photo stays.
+
+## FAQ
+
+### Is it safe to move the photos?
+
+Every photo is copied first and compared byte for byte, and only then taken from its old place. One photo of each group always stays. Look through the Duplicates folder and delete it yourself when you are sure, and keep a backup of photos you cannot replace.
+
+### Why does the browser ask for permission?
+
+A web page cannot look into a folder by itself. The browser asks once to read the folder you choose, and again before anything in it is moved. The page forgets the folder when you close it.
+
+### Why is there no button to move them in my browser?
+
+Firefox, Safari and phones let a page read the photos you choose but not change the folder. There you can save the groups as a list for Excel or another spreadsheet, with the full path of every file.
