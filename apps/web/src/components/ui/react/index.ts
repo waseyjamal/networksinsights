@@ -10,6 +10,8 @@ export {
 export { type AskOptions, askDns } from "../../../lib/runtime/dns-fetch";
 // The one look-up of a public record by its number, from a listed service only (ADR 0093).
 export { type LookUpOptions, lookUp } from "../../../lib/runtime/lookup-fetch";
+// Opening a visitor's picture, checked before it is decoded (ADR 0099).
+export { openPicture, PictureError, pictureData } from "../../../lib/runtime/picture";
 export type { Ring, RingerState } from "../../../lib/runtime/ringer";
 // Helpers every tool uses to give back a file and to render visitor text safely (ADR 0050).
 export { REVOKE_AFTER_MS, type SaveFileOptions, saveFile } from "../../../lib/runtime/save-file";
@@ -21,6 +23,7 @@ export {
   WorkerJobError,
 } from "../../../lib/runtime/worker-client";
 export { Alert, type AlertProps } from "./Alert";
+export { BackdropFields, type BackdropFieldsProps } from "./BackdropFields";
 export { Badge, type BadgeProps } from "./Badge";
 export { Button, ButtonLink, type ButtonLinkProps, type ButtonProps } from "./Button";
 export { Card, CardLink, type CardLinkProps, type CardProps } from "./Card";
