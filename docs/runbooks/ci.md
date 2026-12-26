@@ -41,19 +41,19 @@ The browsers are installed by `scripts/install-browsers.sh`: an install that han
 
 ## Lighthouse jobs
 
-A full run splits the key pages into 6 shards, `lighthouse-1` to `lighthouse-6`, each `pnpm check:lighthouse --shard <n>/6` (ADR 0063). The `lighthouse` job is the gate: it passes only when every expected shard passed, and fails on a failed, cancelled, skipped or missing shard, naming the shard and the pages.
+A full run splits the key pages into 7 shards, `lighthouse-1` to `lighthouse-7`, each `pnpm check:lighthouse --shard <n>/7` (ADR 0063, ADR 0100). The `lighthouse` job is the gate: it passes only when every expected shard passed, and fails on a failed, cancelled, skipped or missing shard, naming the shard and the pages.
 
 | Event | Lighthouse |
 | --- | --- |
-| Push to `main` | All 6 shards, every page, even when E2E is skipped |
+| Push to `main` | All 7 shards, every page, even when E2E is skipped |
 | Pull request, tool-only | 1 job, `lighthouse-1`, only the changed tools' pages |
-| Pull request, anything else | All 6 shards |
-| Manual run (`workflow_dispatch`) | All 6 shards |
-| `scope` failed | All 6 shards |
+| Pull request, anything else | All 7 shards |
+| Manual run (`workflow_dispatch`) | All 7 shards |
+| `scope` failed | All 7 shards |
 
-MEASURED, run 37255844478 (main, 62 tools, one job, before sharding): 24 minutes 7 seconds, 65 pages, about 21 seconds a page. ESTIMATED per shard: about 6 minutes at 62 tools, 11.5 at 150. Each shard has a 20-minute timeout as a backstop.
+MEASURED, run 37255844478 (main, 62 tools, one job, before sharding): 24 minutes 7 seconds, 65 pages, about 21 seconds a page. ESTIMATED per shard: about 6 minutes at 62 tools, 11.5 at 150. MEASURED at 172 tools with 6 shards: the slowest took 15.0 minutes (run 51792441120) and 12.5 (run 51912216677), hence the seventh. Each shard has a 20-minute timeout as a backstop.
 
-To run one shard locally: `pnpm build`, then `pnpm check:lighthouse --shard 1/6`.
+To run one shard locally: `pnpm build`, then `pnpm check:lighthouse --shard 1/7`.
 
 **Rule:** when any measured Lighthouse shard passes 12 minutes, add one shard (a new ADR).
 
