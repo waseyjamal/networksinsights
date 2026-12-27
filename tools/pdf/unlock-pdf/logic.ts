@@ -3,14 +3,14 @@
 // worker.ts opens the PDF with PDFium and the password the visitor typed, removes the protection,
 // then opens the copy again with PDF.js to prove it needs no password (ADR 0057, ADR 0062).
 
+/** The copy is given back only when PDF.js opens it with no password and reads the same pages. */
+export { sameReading as verified } from "@networksinsights/tool-sdk/pdfjs-worker";
+
 export const LIMITS = {
   /** 50 MB, one PDF at a time. */
   maxInputBytes: 50 * 1024 * 1024,
   maxFiles: 1,
 } as const;
-
-/** PDF.js's data files, served from this site (ADR 0057). Keep the version in step with pdfjs-dist. */
-export const PDFJS_ASSETS = "/vendor/pdfjs/6.3.289/";
 
 /** Kept for the manifest's input schema. */
 export interface Input {
@@ -30,9 +30,6 @@ export interface JobResult {
 }
 
 export type ProtectionKind = "open" | "owner";
-
-/** What PDF.js found in a file: its pages and their text, or that it still needs a password. */
-export type Reading = { locked: true } | { locked: false; texts: string[] };
 
 export const MESSAGES = {
   notAPdf: "This file is not a PDF.",
@@ -62,16 +59,6 @@ export function checkFile(file: { name: string; type: string; size: number }): s
 export function checkPassword(password: string): string | undefined {
   if (password === "") return MESSAGES.noPassword;
   return;
-}
-
-/**
- * The copy is given back only when PDF.js opens it with no password, finds as many pages as the
- * original had, and reads the same text on every page as it read in the original.
- */
-export function verified(original: Reading, copy: Reading): boolean {
-  if (original.locked || copy.locked) return false;
-  if (original.texts.length === 0 || copy.texts.length !== original.texts.length) return false;
-  return copy.texts.every((text, index) => text === original.texts[index]);
 }
 
 /** `report.pdf` becomes `report-unlocked.pdf`. */

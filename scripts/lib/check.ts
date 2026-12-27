@@ -15,6 +15,10 @@ import {
   toQualityEntries,
   validateTools,
 } from "@networksinsights/tool-sdk";
+import {
+  checkDeviceStorage,
+  DEVICE_STORAGE_FILES,
+} from "../../apps/web/src/lib/registry/device-storage";
 import { checkLogicPurity } from "../../apps/web/src/lib/registry/purity";
 import {
   checkSafeRendering,
@@ -180,6 +184,49 @@ export async function checkTools(options: CheckOptions = {}): Promise<CheckRepor
     severity: "error",
     violations: rendering.value,
     ms: rendering.ms,
+  });
+
+  // What a tool keeps in the visitor's browser goes through openDeviceStore() and is declared in
+  // the manifest, so the privacy page lists it (ADR 0086).
+  const storage = time(() =>
+    readable.flatMap((entry): ContractViolation[] => {
+      if (!inFocus(entry.dir)) return [];
+      const parsed = toolManifestSchema.safeParse(entry.manifest);
+      const keeps = parsed.success && parsed.data.keeps !== undefined;
+      const id = entry.dir.split(/[\\/]/).at(-1) ?? "";
+      let opensStore = false;
+      const found = DEVICE_STORAGE_FILES.flatMap((file) => {
+        const source = entry.sources?.[file];
+        if (source === undefined) return [];
+        const use = checkDeviceStorage(source, file, id, keeps);
+        opensStore ||= use.opensStore;
+        return use.problems.map(
+          (problem): ContractViolation => ({
+            dir: entry.dir,
+            file,
+            problem: `${file} ${problem}`,
+            fix: 'declare keeps: { what: "your …" } in tool.config.ts and keep data only with openDeviceStore("<tool-id>") from @ui (ADR 0086)',
+          }),
+        );
+      });
+      if (keeps && !opensStore) {
+        found.push({
+          dir: entry.dir,
+          file: "tool.config.ts",
+          problem: "declares keeps, but no tool file calls openDeviceStore() with its id",
+          fix: "remove keeps from the manifest, or keep the data with openDeviceStore from @ui (ADR 0086)",
+        });
+      }
+      return found;
+    }),
+  );
+  sections.push({
+    id: "device-storage",
+    title: "What a tool keeps is declared",
+    rule: "Tool code keeps data only through openDeviceStore() with its own id, and only when the manifest declares keeps (ADR 0086).",
+    severity: "error",
+    violations: storage.value,
+    ms: storage.ms,
   });
 
   // A security override (ADR 0047) is only as good as the decision behind it.

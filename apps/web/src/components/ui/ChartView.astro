@@ -1,0 +1,48 @@
+---
+// A chart as a picture that can be zoomed and moved around in. Zooming and choosing boxes is done by
+// the React version (react/ChartView.tsx), which a tool island uses; this version renders the same
+// markup at the first zoom, for the design-system page and the parity test.
+import Button from "./Button.astro";
+
+interface Props {
+  id: string;
+  label: string;
+  hint?: string | undefined;
+  src?: string | undefined;
+  width: number;
+  height: number;
+}
+
+const { id, label, hint, src, width, height } = Astro.props;
+const LIFE_SIZE = 4 / 3;
+---
+
+<div class="ni-field ni-chart">
+  <div class="ni-chart__bar">
+    <p class="ni-field__label" id={`${id}-label`}>{label}</p>
+    <div class="ni-chart__zoom">
+      <Button size="sm" variant="ghost" aria-label="Zoom out" disabled>−</Button>
+      <Button size="sm" variant="ghost" aria-label="Fit all of it in view" disabled>Fit</Button>
+      <Button size="sm" variant="ghost" aria-label="Zoom in">+</Button>
+    </div>
+  </div>
+  <section
+    id={id}
+    class="ni-chart__view"
+    aria-labelledby={`${id}-label`}
+    aria-describedby={hint ? `${id}-hint` : undefined}
+    tabindex={0}
+  >
+    <div
+      class="ni-chart__sheet"
+      style={`width:calc(min(100%, ${Math.round(width * LIFE_SIZE)}px) * 1);aspect-ratio:${Math.round(width)} / ${Math.round(height)}`}
+    >
+      {src && <img class="ni-chart__image" src={src} alt="" draggable="false" />}
+    </div>
+  </section>
+  {hint && (
+    <p class="ni-field__hint" id={`${id}-hint`}>
+      {hint}
+    </p>
+  )}
+</div>

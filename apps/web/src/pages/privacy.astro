@@ -1,5 +1,5 @@
 ---
-import { outsideServices } from "@networksinsights/tool-sdk";
+import { deviceStoreKey, outsideServices } from "@networksinsights/tool-sdk";
 import Breadcrumbs from "../components/ui/Breadcrumbs.astro";
 import PageHeader from "../components/ui/PageHeader.astro";
 import { analyticsSettings, EVENTS, MAX_ERRORS_PER_PAGE } from "../config/analytics";
@@ -11,12 +11,31 @@ import { tools } from "../lib/registry";
 // carry the tracker, so a build without analytics cannot claim them and one with them cannot
 // hide them (ADR 0051).
 const analytics = analyticsSettings();
+// The tools that keep something in the browser between visits, what and under which key, from the
+// same manifests whose Quick facts say it and whose code the device-storage gate checks (ADR 0086).
+const keepingTools = tools.flatMap((tool) =>
+  tool.manifest.keeps
+    ? [
+        {
+          name: tool.manifest.name,
+          href: tool.href,
+          what: tool.manifest.keeps.what,
+          key: deviceStoreKey(tool.manifest.id),
+        },
+      ]
+    : [],
+);
+const keptOnDevice =
+  keepingTools.length > 0
+    ? "your theme and tool data kept on your device"
+    : "one theme setting kept on your device";
 const description = analytics
-  ? "What NetworksInsights does with your data: no accounts, no cookies, visit statistics without personal data, and one theme setting kept on your device."
-  : "What NetworksInsights does with your data today: no accounts, no cookies, no analytics, and one theme preference stored on your device.";
+  ? `What NetworksInsights does with your data: no accounts, no cookies, visit statistics without personal data, and ${keptOnDevice}.`
+  : `What NetworksInsights does with your data today: no accounts, no cookies, no analytics, and ${keptOnDevice}.`;
 
 // The tools that may ask for the camera, the microphone, the screen or a game controller, read
 // from the same manifests that give their pages their own Permissions-Policy (ADR 0079, ADR 0085).
+// Keeping the screen on reads nothing, so those tools are listed apart (ADR 0088).
 // No other page may ask. The heading and how the visitor is asked follow from the devices granted.
 const devices = {
   camera: { noun: "camera", prompted: true },
@@ -26,15 +45,22 @@ const devices = {
 } as const;
 const listed = (items: readonly string[], last = "and") =>
   items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} ${last} ${items.at(-1)}`;
-const deviceTools = tools
-  .filter((tool) => (tool.manifest.security?.permissions?.length ?? 0) > 0)
-  .map((tool) => ({
-    name: tool.manifest.name,
-    href: tool.href,
-    devices: listed(
-      (tool.manifest.security?.permissions ?? []).map((name) => `your ${devices[name].noun}`),
-    ),
-  }));
+const isDevice = (name: string): name is keyof typeof devices => name in devices;
+const deviceTools = tools.flatMap((tool) => {
+  const names = (tool.manifest.security?.permissions ?? []).filter(isDevice);
+  return names.length > 0
+    ? [
+        {
+          name: tool.manifest.name,
+          href: tool.href,
+          devices: listed(names.map((name) => `your ${devices[name].noun}`)),
+        },
+      ]
+    : [];
+});
+const screenTools = tools.filter((tool) =>
+  tool.manifest.security?.permissions?.includes("screen-wake-lock"),
+);
 const granted = (Object.keys(devices) as (keyof typeof devices)[]).filter((name) =>
   tools.some((tool) => tool.manifest.security?.permissions?.includes(name)),
 );
@@ -94,10 +120,28 @@ const breadcrumbs = [{ label: "Home", href: "/" }, { label: "Privacy" }];
 
     <h2>Cookies and local storage</h2>
     <p>
-      The site sets no cookies. It stores one item in your browser's local storage, under the key
-      <code>ni-theme</code>: your choice of light, dark or system theme, if you make one. It stays
-      on your device, and the site does not read it for any other purpose.
+      The site sets no cookies. It stores one item of its own in your browser's local storage, under
+      the key <code>ni-theme</code>: your choice of light, dark or system theme, if you make one. It
+      stays on your device, and the site does not read it for any other purpose.
     </p>
+    {keepingTools.length > 0 && (
+      <Fragment>
+        <p>
+          A few tools keep what you give them in your browser too, so it is still there next time.
+          Each one keeps it under its own key, only on this device: it is never sent anywhere, and
+          no other page reads it. The tool deletes it when you ask, and so does clearing your
+          browser's data for this site.
+        </p>
+        <ul>
+          {keepingTools.map((tool) => (
+            <li>
+              <a href={tool.href}>{tool.name}</a> keeps {tool.what}, under the key{" "}
+              <code>{tool.key}</code>.
+            </li>
+          ))}
+        </ul>
+      </Fragment>
+    )}
     <p>
       So that tools keep working without a connection, the site's service worker keeps a copy of the
       site's own pages you open, and of the code they need, in your browser's cache: up to the last
@@ -199,6 +243,24 @@ const breadcrumbs = [{ label: "Home", href: "/" }, { label: "Privacy" }];
           What these tools see, hear and read stays on your device: nothing is sent to us, and a
           snapshot or a recording exists only when you save it.
         </p>
+      </>
+    )}
+
+    {screenTools.length > 0 && (
+      <>
+        <h2>Keeping the screen on</h2>
+        <p>
+          These tools can keep your screen from switching off while they are counting, so that they
+          can still ring. Your browser does not ask first; each has a switch for it on its page.
+          They learn nothing about you or your device from it, and no other page may do it:
+        </p>
+        <ul>
+          {screenTools.map((tool) => (
+            <li>
+              <a href={tool.href}>{tool.manifest.name}</a>
+            </li>
+          ))}
+        </ul>
       </>
     )}
 

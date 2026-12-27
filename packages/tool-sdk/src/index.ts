@@ -40,12 +40,20 @@ export {
 export { type FaqEntry, faqPairs, toPlainText } from "./faq";
 export { ISLAND_SOURCE, normalizeSource, OPTIONAL_FILES, REQUIRED_FILES } from "./files";
 export {
+  DEVICE_STORE_PREFIX,
+  deviceStoreKey,
+  KEEPS_WHAT,
+  keptSentence,
+  type ToolKeeps,
+} from "./keeps";
+export {
   defineTool,
   FORMAT_NAME,
   ISO_DATE,
   KEBAB_CASE,
   SUMMARY_MAX_LENGTH,
   toolBudgetSchema,
+  toolKeepsSchema,
   toolLimitsSchema,
   toolManifestSchema,
 } from "./manifest";

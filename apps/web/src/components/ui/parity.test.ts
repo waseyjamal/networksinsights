@@ -11,7 +11,10 @@ import type { DiffRow } from "./attrs";
 import Badge from "./Badge.astro";
 import Button from "./Button.astro";
 import Card from "./Card.astro";
+import CellGrid from "./CellGrid.astro";
+import ChartView from "./ChartView.astro";
 import Checkbox from "./Checkbox.astro";
+import ClockFace from "./ClockFace.astro";
 import DataTable from "./DataTable.astro";
 import DiffView from "./DiffView.astro";
 import DrawPad from "./DrawPad.astro";
@@ -21,6 +24,8 @@ import FileResultList from "./FileResultList.astro";
 import Icon from "./Icon.astro";
 import Input from "./Input.astro";
 import Kbd from "./Kbd.astro";
+import ListInput from "./ListInput.astro";
+import MarkedPage from "./MarkedPage.astro";
 import MatchText from "./MatchText.astro";
 import PageCanvas from "./PageCanvas.astro";
 import Progress from "./Progress.astro";
@@ -31,7 +36,10 @@ import {
   ButtonLink as ReactButtonLink,
   Card as ReactCard,
   CardLink as ReactCardLink,
+  CellGrid as ReactCellGrid,
+  ChartView as ReactChartView,
   Checkbox as ReactCheckbox,
+  ClockFace as ReactClockFace,
   DataTable as ReactDataTable,
   DiffView as ReactDiffView,
   DrawPad as ReactDrawPad,
@@ -41,6 +49,8 @@ import {
   Icon as ReactIcon,
   Input as ReactInput,
   Kbd as ReactKbd,
+  ListInput as ReactListInput,
+  MarkedPage as ReactMarkedPage,
   MatchText as ReactMatchText,
   PageCanvas as ReactPageCanvas,
   Progress as ReactProgress,
@@ -212,6 +222,57 @@ describe("Astro and React components emit the same markup", () => {
     expect(await astro(PageCanvas, picture)).toBe(react(createElement(ReactPageCanvas, picture)));
   });
 
+  it("ChartView", async () => {
+    const props = { id: "chart", label: "Our team", hint: "Choose a box", width: 800, height: 300 };
+    expect(await astro(ChartView, props)).toBe(react(createElement(ReactChartView, props)));
+  });
+
+  it("CellGrid", async () => {
+    const props = {
+      id: "week",
+      label: "Class 5A",
+      corner: "Period",
+      columns: ["Monday", "Tuesday"],
+      rows: [
+        {
+          name: "Break",
+          cells: [
+            { title: "Break", label: "", fixed: true },
+            { title: "Break", label: "", fixed: true },
+          ],
+        },
+        {
+          name: "1",
+          note: "9:00 to 9:40",
+          cells: [
+            { title: "Maths", label: "Monday, 1: Maths, clash", lines: ["Ms Rao"], warning: true },
+            { title: "", label: "Tuesday, 1: empty" },
+          ],
+        },
+      ],
+    };
+    expect(await astro(CellGrid, props)).toBe(react(createElement(ReactCellGrid, props)));
+  });
+
+  it("ListInput", async () => {
+    const props = { id: "l", label: "Names", hint: "One a line", placeholder: "Asha Rao", rows: 4 };
+    expect(await astro(ListInput, props)).toBe(react(createElement(ReactListInput, props)));
+  });
+
+  it("MarkedPage", async () => {
+    const props = {
+      id: "marked",
+      label: "Page 1 of 3",
+      alt: "Page 1 of the older file",
+      aspectRatio: 1.5,
+      marks: [
+        { x: 0.1, y: 0.2, width: 0.3, height: 0.05, tone: "added", active: true },
+        { x: 0.1, y: 0.3, width: 1 / 3, height: 0.05, tone: "removed" },
+      ] as const,
+    };
+    expect(await astro(MarkedPage, props)).toBe(react(createElement(ReactMarkedPage, props)));
+  });
+
   it("Textarea", async () => {
     const props = { id: "t", label: "Note", hint: "Optional", rows: 3 };
     expect(await astro(Textarea, props)).toBe(react(createElement(ReactTextarea, props)));
@@ -374,6 +435,17 @@ describe("Astro and React components emit the same markup", () => {
       rows: [["1", "Rent", "100.00"]],
     };
     expect(await astro(DataTable, aligned)).toBe(react(createElement(ReactDataTable, aligned)));
+  });
+
+  it("ClockFace", async () => {
+    const props = { id: "c", label: "Tea", time: "4:59", note: "Ends at 16:05" };
+    const button = '<button type="button">Pause</button>';
+    const child = createElement("button", { type: "button" }, "Pause");
+    expect(await astro(ClockFace, props, { default: button })).toBe(
+      react(createElement(ReactClockFace, props, child)),
+    );
+    const ringing = { id: "c", label: "<b>Tea</b>", time: "0:00", tone: "ringing" as const };
+    expect(await astro(ClockFace, ringing)).toBe(react(createElement(ReactClockFace, ringing)));
   });
 
   it("DiffView", async () => {

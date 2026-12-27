@@ -7,6 +7,7 @@
 //
 // This file imports only types, so the page, the scripts and the tests can all use it.
 
+import { keptSentence } from "./keeps";
 import { privacyStatement } from "./privacy";
 import type { IsoDate, ToolLimits, ToolManifest } from "./types";
 
@@ -15,6 +16,7 @@ export type QuickFactId =
   | "signup"
   | "runs"
   | "uploaded"
+  | "kept"
   | "sent"
   | "limits"
   | "accepts"
@@ -32,7 +34,7 @@ export interface QuickFact {
 /** The part of a manifest the facts are read from. */
 export type QuickFactsSource = Pick<
   ToolManifest,
-  "runtime" | "limits" | "accepts" | "produces" | "updated" | "security"
+  "runtime" | "limits" | "accepts" | "produces" | "updated" | "security" | "keeps"
 >;
 
 /** What the limits line says when the manifest sets none. Every tool ships this way today. */
@@ -109,6 +111,10 @@ export function quickFacts(manifest: QuickFactsSource): QuickFact[] {
     },
     { id: "uploaded", label: "Files uploaded", value: onServer ? "Yes" : "No" },
   ];
+  // A tool that keeps something in the browser between visits says what (ADR 0086).
+  if (manifest.keeps) {
+    facts.push({ id: "kept", label: "Kept on this device", value: keptSentence(manifest.keeps) });
+  }
   // A browser tool that asks an outside service says what it sends there, and to whom (ADR 0082).
   if (privacy.sent) {
     const sentence = privacy.sent.what.charAt(0).toUpperCase() + privacy.sent.what.slice(1);

@@ -9,12 +9,15 @@ import * as objectRemover from "../../../../tools/image/object-remover/logic";
 import { ENGINE_BYTES, LANGUAGES } from "../../../../tools/image/ocr/logic";
 import * as speech from "../../../../tools/video-audio/speech-to-text/logic";
 import * as subtitles from "../../../../tools/video-audio/subtitle-generator/logic";
+import * as vocals from "../../../../tools/video-audio/vocal-remover/logic";
+import { FONT_PACKAGES, fontBase } from "./fonts";
 import { IMMUTABLE, immutablePaths, versionedVendorPaths } from "./headers";
 import { LAME_BASE, LAME_FILES } from "./lame";
 import { LIBHEIF_BASE, LIBHEIF_FILES } from "./libheif";
-import { MIGAN, MODEL_PATHS, MODELS, modelBase, modelFilePath, WHISPER } from "./models";
+import { MIGAN, MODEL_PATHS, MODELS, modelBase, modelFilePath, SPLEETER, WHISPER } from "./models";
 import { ONNXRUNTIME_BASE, ONNXRUNTIME_FILES } from "./onnxruntime";
 import { PDFJS_BASE } from "./pdfjs";
+import { SEVEN_BASE, SEVEN_FILES } from "./seven";
 import { TESSERACT_BASE, TESSERACT_FILES } from "./tesseract";
 
 // The files HEIC to JPG and OCR fetch from this site (ADR 0060): every one exists in the installed
@@ -32,10 +35,32 @@ describe("vendored files", () => {
     }
   });
 
+  it("copies each Noto font of Word to PDF from its package, with the OFL beside it (ADR 0087)", () => {
+    for (const font of FONT_PACKAGES) {
+      for (const from of Object.keys(font.files)) {
+        const size = statSync(installed(font.name, from)).size;
+        expect(size, `${font.name}/${from}`).toBeGreaterThan(1000);
+        expect(size, `${font.name}/${from}`).toBeLessThan(25 * MiB);
+      }
+      expect(Object.values(font.files)).toContain("OFL.txt");
+      expect(readFileSync(installed(font.name, "LICENSE_FONT"), "utf8")).toContain(
+        "SIL OPEN FONT LICENSE Version 1.1",
+      );
+    }
+  });
+
   it("copies the LAME encoder's files from wasm-media-encoders, each under 25 MiB", () => {
     for (const from of Object.keys(LAME_FILES)) {
       expect(statSync(installed("wasm-media-encoders", from)).size).toBeLessThan(25 * MiB);
     }
+  });
+
+  it("copies 7-Zip and both its licences from 7z-wasm, under 25 MiB (ADR 0101)", () => {
+    for (const from of Object.keys(SEVEN_FILES))
+      expect(statSync(installed("7z-wasm", from)).size).toBeLessThan(25 * MiB);
+    expect(readFileSync(installed("7z-wasm", "License.txt"), "utf8")).toContain(
+      "unRAR restriction",
+    );
   });
 
   it("copies only ONNX Runtime's plain wasm backend, under 25 MiB, and states its real size", () => {
@@ -96,6 +121,8 @@ describe("cache headers of vendored files (ADR 0061)", () => {
       `${LIBHEIF_BASE}*`,
       `${LAME_BASE}*`,
       `${ONNXRUNTIME_BASE}*`,
+      `${SEVEN_BASE}*`,
+      ...FONT_PACKAGES.map((font) => `${fontBase(font)}*`),
     ]);
     for (const path of versionedVendorPaths) expect(immutablePaths).toContain(path);
     expect(versionedVendorPaths[0]).toBe(`/vendor/pdfjs/${installedVersion("pdfjs-dist")}/*`);
@@ -106,6 +133,12 @@ describe("cache headers of vendored files (ADR 0061)", () => {
     expect(versionedVendorPaths[3]).toBe(
       `/vendor/onnxruntime-web/${installedVersion("onnxruntime-web")}/*`,
     );
+    expect(versionedVendorPaths[4]).toBe(`/vendor/7z-wasm/${installedVersion("7z-wasm")}/*`);
+    for (const font of FONT_PACKAGES) {
+      expect(fontBase(font)).toBe(
+        `/vendor/${font.name.slice(1).replace("/", "-")}/${installedVersion(font.name)}/`,
+      );
+    }
   });
 
   it("keeps Tesseract and every path without a version out of the long cache", () => {
@@ -113,7 +146,7 @@ describe("cache headers of vendored files (ADR 0061)", () => {
     expect(immutablePaths.some((path) => path.startsWith(TESSERACT_BASE))).toBe(false);
     expect(immutablePaths.some((path) => path.startsWith("/vendor/tesseract"))).toBe(false);
     for (const path of immutablePaths.filter((entry) => entry.startsWith("/vendor/"))) {
-      expect(path, path).toMatch(/^\/vendor\/[a-z]+(-[a-z]+)*\/\d+\.\d+\.\d+\/\*$/);
+      expect(path, path).toMatch(/^\/vendor\/[a-z0-9]+(-[a-z0-9]+)*\/\d+\.\d+\.\d+\/\*$/);
     }
   });
 });
@@ -239,6 +272,28 @@ describe("the AI models (ADR 0066)", () => {
       sha256: MIGAN.model.sha256,
       bytes: MIGAN.model.bytes,
     });
+  });
+
+  it("holds Spleeter's networks with the size and SHA-256 stated, each under 25 MiB (ADR 0102)", () => {
+    for (const entry of SPLEETER.files) {
+      const bytes = readFileSync(file(SPLEETER.id, entry.name));
+      expect(createHash("sha256").update(bytes).digest("hex"), entry.name).toBe(entry.sha256);
+      expect(bytes.length, entry.name).toBe(entry.bytes);
+      expect(bytes.length, entry.name).toBeLessThan(25 * MiB);
+    }
+    expect(readFileSync(file(SPLEETER.id, "LICENSE.txt"), "utf8")).toContain(
+      "Copyright (c) 2019-present, Deezer SA.",
+    );
+  });
+
+  it("gives Vocal Remover Spleeter's real paths, hashes and sizes", () => {
+    const [voice, music] = SPLEETER.files.map((entry) => ({
+      url: modelFilePath(SPLEETER.id, entry),
+      sha256: entry.sha256,
+      bytes: entry.bytes,
+    }));
+    expect(vocals.MODEL).toEqual({ voice, music });
+    expect(vocals.modelBytes()).toBe(39_362_041);
   });
 });
 

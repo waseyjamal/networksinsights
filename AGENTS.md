@@ -56,8 +56,8 @@ Tools:
   `logic.ts` (ADR 0057). A dynamic `import()` in a `ui.tsx` makes Vite share its preload helper with
   the search loader, which `pnpm check:budgets` then fails. PDF.js data files come from `/vendor/pdfjs/<version>/`;
   every library a tool ships is credited in `apps/web/src/config/credits.ts`.
-- HEIC to JPG decodes with `libheif-js` 1.23.2, the only LGPL package allowed (ADR 0060): its wasm is
-  served unmodified from `/vendor/libheif/<version>/`. OCR uses `tesseract.js` 7.0.0 from its worker,
+- HEIC to JPG and Duplicate Photo Finder decode with `libheif-js` 1.23.2, an LGPL package allowed by name (ADR 0060), through
+  `@networksinsights/tool-sdk/heif` and `/heif-worker` (ADR 0099): its wasm is served unmodified from `/vendor/libheif/<version>/`. OCR uses `tesseract.js` 7.0.0 from its worker,
   with its worker, core and language data served from `/vendor/tesseract/<version>/`, never a CDN.
 - Video and audio tools use `mediabunny` 1.61.0 (MPL-2.0), `@mediabunny/flac-encoder` 1.61.0 (libFLAC,
   BSD-3-Clause, built without Ogg) and `gifenc` 1.0.3 (MIT), only from `worker.ts` (ADR 0061). Nothing GPL.
@@ -66,13 +66,60 @@ Tools:
 - MP3 is encoded only by LAME 3.100 in `wasm-media-encoders` 0.7.0, the one LGPL exception for an encoder
   (ADR 0064): load it with `createEncoder("audio/mpeg", "/vendor/wasm-media-encoders/0.7.0/mp3.wasm")` from
   `worker.ts`, never `createMp3Encoder` (it inlines a second copy). `pnpm check:budgets` fails unless the
-  build holds exactly one LAME copy, the vendored `mp3.wasm`. No other MP3 encoder and no other LGPL package.
+  build holds exactly one LAME copy, the vendored `mp3.wasm`. No other MP3 encoder. The only LGPL packages are this one, `libheif-js` and `7z-wasm`.
 - ZIP files use `fflate` 0.8.3 (MIT) only from `worker.ts` (ADR 0064). Read a ZIP's central directory in
   `logic.ts` and refuse encrypted, ZIP64 and oversized archives before unpacking anything.
+- RAR and 7Z Extractor runs 7-Zip from `7z-wasm` 1.2.0 (LGPL-2.1-or-later with the unRAR restriction, ADR 0101), only from its
+  `worker.ts` through `seven.ts`; its wasm and licences are served unmodified from `/vendor/7z-wasm/<version>/`. It only opens
+  archives: that code may never be used to make a RAR. Every job starts a new copy with new memory, only the Rar, Rar5 and 7z
+  readers run, every byte written is counted, links are never followed, a file 7-Zip complains about is never given as whole, and
+  a password is kept nowhere. Names in an archive are cleaned with `@networksinsights/tool-sdk/archive-names`, as in the ZIP tool.
 - Formatter libraries (`yaml` 2.9.1, `xml-formatter` 3.7.0, `sql-formatter` 15.9.0) load only from a
   tool's `worker.ts`; `logic.ts` takes the library as a parameter and imports nothing (ADR 0062).
-  Compress PDF uses `@embedpdf/pdfium` 2.15.1 only from `worker.ts`; its wasm is the hashed file Vite
-  emits. FreeType inside it is used under the FTL, never the GPLv2, with its notice in `credits.ts`.
+  Compress PDF, Unlock PDF, Protect PDF with Password and Extract Images from PDF use `@embedpdf/pdfium` 2.15.1 only from `worker.ts` (ADR 0090, ADR 0094); its
+  wasm is the hashed file Vite emits. FreeType inside it is used under the FTL, never the GPLv2, with its notice in `credits.ts`.
+- Word to PDF Converter, Excel to PDF Converter, Barcode Generator, Address Label Maker, Bulk Certificate Maker, Handwriting
+  Worksheet Maker, WhatsApp Chat to PDF, EPUB to PDF, Fillable PDF Form Creator, Outlook MSG and EML Viewer, Photo to
+  Cross-Stitch Pattern and the six chart tools of ADR 0096 embed fonts only through
+  `@pdf-lib/fontkit` 1.1.1, with `regenerator-runtime` 0.14.1 imported first, only from their `worker.ts` (ADR 0087, ADR 0090, ADR 0092 to 0094, ADR 0096, ADR 0099). Their fonts are the four `@expo-google-fonts` Noto packages 0.4.2
+  and Andika, Playwrite IN and Great Vibes 0.4.1, served unmodified from `/vendor/expo-google-fonts-<family>/<version>/` (`apps/web/src/config/fonts.ts`) and padded by
+  `alignGlyphs` (`@networksinsights/tool-sdk/pdf-fonts`) before pdf-lib subsets them. Office files are read with
+  `@networksinsights/tool-sdk/office` (index checks before unpacking) and `/xml` (a DOCTYPE is always refused).
+- Tools share document code through the SDK, never by copying it or importing another tool's folder (ADR 0090): `/pdf-table`
+  (tables in a PDF), `/xlsx` and `/number-format` (reading workbooks), `/xlsx-write` (writing them), `/diff` (matching two
+  lists), `/docx` (reading a Word document) and `/pdf-lines` (a PDF page's lines in reading order, ADR 0093). They are pure; a library is handed in by the tool's `worker.ts`. Video, audio and image tools share the same way
+  (ADR 0091): `/subtitles` (SRT and WebVTT), `/silence`, `/video` (probing, which files a browser can make, 1080p, steady
+  sound) and `/canvas-text`; the WebCodecs questions are `codecsFor`, `browserEncoders` and `decodesSound` from `@ui`.
+  Tools that print share (ADR 0092): `/csv`, `/lists` and `/list-file` (a visitor's list), `/label-sheets` (only layouts with a
+  published source, named in the ADR), `/pdf-marks` (pages as marks) and, for `worker.ts` only, `/print-worker` (fonts, the PDF and
+  the preview drawn from the same marks). A preview made while the visitor types uses `usePreview` from `@ui`, never a
+  cancelled job. Barcode Generator has its own encoders: no barcode library.
+- Documents share more (ADR 0094): `/html` and `/css` (our own forgiving readers: never `DOMParser`, never a library), `/html-doc` (HTML as
+  the blocks of a document), `/doc-layout` (those blocks as pages, Word to PDF's own engine) and, for `worker.ts` only, `/doc-worker` (the
+  PDF), `/pdfjs-worker` (how a worker opens, draws and reads a PDF) and `/pdfium-worker`. `/pdf-page` turns places on a page as seen into
+  the PDF's own, `/page-list` reads "1, 3-4", `/picture-facts` sizes a picture. A new PDF tool uses them; it never copies an older tool.
+- Charts and planners share (ADR 0096): `/chart` (boxes, lines and text as marks, fitted to one page from A4 to A0), `/tree-layout`,
+  `/saved-work` (a versioned file, its strict reading, undo) and, for `worker.ts` only, `/chart-worker`; in `@ui`, `ChartView`, `CellGrid`,
+  `useSavedWork` with `SavedWorkBar`, `useChartFiles`, `PaperFields` and `ChartButtons`. The picture, the PNG and the PDF come from the same marks. A saved
+  file and what the browser kept are read with the same checks, and refused whole when anything in them is wrong. No chart, diagram or GEDCOM library.
+- Picture tools share (ADR 0099): `/backdrop` with `BackdropFields` (a background and a window frame), `/picture-input` with `openPicture` and
+  `pictureData` from `@ui` (a photo opened in the page, its limits, making it smaller). Code to Image Converter colours code with `highlight.js` 11.13.0
+  (BSD-3-Clause), only from its `worker.ts` as `highlight.js/lib/core` with the listed languages; its HTML never reaches a page, `readPieces` reads it.
+- Photo to Cross-Stitch Pattern has no thread numbers of any maker built in, and none may be added without an ADR: the visitor gives them. Every
+  STL of Photo to Lithophane STL is a closed solid, held by tests. Duplicate Photo Finder never deletes a photo: `move.ts` copies, compares, and only
+  then takes the original from its place, asks for the right to write only when the button is pressed, and keeps one photo of each group.
+- Planners say what is wrong and never hide it: Seating Chart Planner never breaks a rule by itself and names who found no seat, School
+  Timetable Maker warns of clashes and makes no timetable by itself, and Family Tree Maker refuses a GEDCOM file whose letters it cannot read.
+- Mail and books are hostile input (ADR 0094): nothing in them is ever fetched, only listed elements and styles are drawn, as React
+  elements, and a link shows where it really leads. Outlook MSG and EML Viewer has its own `.msg` and `.eml` readers: no library.
+- Protect PDF with Password sets AES-256 only, keeps no password, says a lost one cannot be recovered, and gives a copy back only after
+  PDFium and PDF.js have read it again. A PDF that is locked already is refused, never opened.
+- Citation styles, syllable rules and the Kruti Dev table are our own code (ADR 0093): never `citeproc`, a CSL file or a GPL
+  converter. ATS Resume Checker never shows a score. Emoji in WhatsApp Chat to PDF are pictures from the device's own font; a
+  script the fonts lack is named before the PDF is made.
+- Text drawn into a video uses only Noto Sans Bold from `/vendor/expo-google-fonts-noto-sans/0.4.2/`, registered in `worker.ts`
+  (`TEXT_FONT`, ADR 0091); a script it lacks is refused by name (`missingScripts`). GIF Compressor packs with its own code:
+  never gifsicle (GPL).
 - AI models run with `onnxruntime-web` 1.30.0 (MIT), plain wasm backend on one thread, only from a tool's
   `worker.ts`, importing `onnxruntime-web/wasm` (ADR 0066). Its wasm is served unmodified from
   `/vendor/onnxruntime-web/<version>/`; `pnpm check:budgets` fails if any other page can load it. Each model is
@@ -97,6 +144,9 @@ Tools:
   Whisper's decoder; the worker checks each part and the joined model. The model also redraws around the hole, so
   `logic.ts` keeps its colours only inside the marks widened by 4 pixels: no other pixel may change. The shared
   checks are `@networksinsights/tool-sdk/model-files`. No other inpainting model.
+- Vocal Remover runs Deezer's Spleeter, 2 stems (MIT, as k2-fsa's 16-bit ONNX files at 93ba7719), with ONNX Runtime Web from
+  its `worker.ts` (ADR 0102). Never Demucs, Open-Unmix or another model trained on MUSDB18, which forbids commercial use. The
+  music is the song minus the voice. The resampler and WAV writer are `@networksinsights/tool-sdk/sound`, shared with Audio Noise Remover.
 - `/vendor/<name>/<version>/*` is cached for a year only when the folder holds unmodified files of the one
   package whose exact version it names (`versionedVendorPaths`, ADR 0061). Tesseract's folder is not.
 - A raised JavaScript budget goes in the manifest's `budget` field with a reason; never in the page.
@@ -104,18 +154,31 @@ Tools:
   (`{value}`, `setText`), and a visitor's URL becomes a link only through `safeUrl`. Never
   `innerHTML`, `dangerouslySetInnerHTML`, `eval` or any other HTML or code sink: the
   `safe-rendering` gate fails on them (ADR 0050).
+- A tool keeps nothing between visits unless its manifest declares `keeps: { what: "your …" }`; it then
+  keeps it only with `openDeviceStore("<tool-id>")` from `@ui`, under `ni-tool-<tool-id>`, and the
+  privacy page and its Quick facts say so, derived (ADR 0086). Tool code never names `localStorage`,
+  `sessionStorage`, `indexedDB` or cookies: the `device-storage` gate fails on them.
 - A tool that needs more than the site-wide security headers sets `security` in its manifest,
   naming an ADR the owner accepted (ADR 0047). Never widen the site-wide policy for one tool.
-  The camera, the microphone, screen capture and the gamepad stay denied site-wide; a tool page gets
+  The camera, the microphone, screen capture, the gamepad and the screen wake lock stay denied site-wide; a tool page gets
   one only through `security.permissions`, which gives that page alone its own `Permissions-Policy`
   with the feature allowed for our origin (ADR 0079: Webcam Test has `camera`, Screen Recorder has
   `display-capture` and `microphone`; ADR 0085: Microphone Test has `microphone`, Gamepad Tester has
-  `gamepad`, which no browser prompt guards). `check:production` checks each such page's live header.
+  `gamepad`, which no browser prompt guards; ADR 0088: Online Timer and Alarm Clock have `screen-wake-lock`; ADR 0101: Guitar and Ukulele Tuner has `microphone` and `screen-wake-lock`, Teleprompter `screen-wake-lock`). `check:production` checks each such page's live header.
   An override's `connect-src` may name only a listed outside service (`CONNECT_SERVICES` in
   `packages/tool-sdk/src/services.ts`, ADR 0082: Cloudflare DNS and Google Public DNS, for DNS Lookup
-  and SPF DKIM DMARC Checker). The privacy line, the badge, the Quick facts and the privacy page then
+  and SPF DKIM DMARC Checker; ADR 0093: Crossref and Open Library, for Citation Generator, through `lookUp` from `@ui`). The privacy line, the badge, the Quick facts and the privacy page then
   say what is sent and to whom, derived, never typed. DNS tools share `@networksinsights/tool-sdk/dns`
   (pure, for `logic.ts`) and `/dns-fetch` (the one fetch, for `ui.tsx`). Adding a service takes an ADR.
+- Online Timer, Stopwatch and Alarm Clock count from the device's clock, never by adding ticks, and share
+  `@networksinsights/tool-sdk/clock` (pure) and the hooks `useNow`, `useRinger`, `useScreenOn`, `useFullScreen` and
+  `useTabTitle` from `@ui` (ADR 0088). Rings are scheduled ahead on the audio clock; sounds are generated, never files.
+  Only `useTabTitle` changes the tab's title, and never with a visitor's words: Umami sends the title, so
+  `niBeforeSend` in `Analytics.astro` puts the page's own back.
+- Guitar and Ukulele Tuner finds the pitch with its own code and shares the words for a microphone that fails with Microphone
+  Test (`@networksinsights/tool-sdk/microphone`). Teleprompter counts its place from the clock, and never uses speech recognition
+  (it may send the voice to a company) or the camera. Word Search and Crossword Maker has no word list of its own: a word search
+  holds each word once, a word that finds no place is named, and the same words, choices and number give the same puzzle (ADR 0101).
 - A `server` runtime tool follows the server contract of ADR 0050: validate with the manifest
   schema, size limits, per-IP rate limit, daily spending cap, no body logging, no stored user data.
 - Test limits, tolerances and timeouts are never loosened to make a test pass. The only exception is a
@@ -183,7 +246,7 @@ Run from the repo root:
   the home page, `/tools/`, one category page and every tool page, median of 3 runs, failing over
   LCP 2.5 s, CLS 0.1 or TBT 200 ms. `--page <path>`, `--runs <n>`, `--out <folder>` for reports.
   `--shard <i>/<n>` for one shard. Run after `pnpm build`; needs Playwright's Chromium. CI runs it in
-  6 shards behind the `lighthouse` gate (ADR 0052, ADR 0063)
+  7 shards behind the `lighthouse` gate (ADR 0052, ADR 0063, ADR 0100)
 - `pnpm check:seo` — canonical links, Open Graph and Twitter/X tags, share images, structured data,
   robots.txt, sitemaps and llms.txt, from the build output; run after `pnpm build`. Runs in CI after
   the build (ADR 0038 to 0041)
@@ -204,7 +267,7 @@ Run from the repo root:
 
 Git hooks (husky, see ADR 0024): pre-commit runs Biome on staged files; pre-push runs `pnpm check`.
 
-CI (see ADR 0025): `.github/workflows/ci.yml` runs job `quality` (`pnpm check`, `pnpm test:slow`, `pnpm build`, `pnpm check:budgets`, `pnpm check:seo`), job `e2e` (`pnpm test:e2e`) job `supply-chain` (`pnpm audit --audit-level moderate`, `pnpm audit signatures`, `pnpm check:licenses`) and job `lighthouse` (the gate over `lighthouse-1` to `lighthouse-6`, each `pnpm build`, `pnpm check:lighthouse --shard <n>/6`, reports kept as an artifact per shard, ADR 0063) on every pull request to `main` and every push to `main`, and job `lockfile` on pull requests. `.github/workflows/supply-chain.yml` runs the supply-chain checks on `main` every Monday. Dependabot opens grouped weekly updates with a three-day cooldown (ADR 0049), and never updates the ADR-pinned tool libraries of `tools/package.json`: they are upgraded on purpose, with their ADR, and `scripts/dependabot.test.ts` keeps its ignore list equal to them (ADR 0076). Any other ignore entry names one minor or one version, never a whole package: Playwright 1.65.x is skipped because its Firefox crashes under axe, and E2E uses 1.64.1 until a release fixes it (ADR 0077). Actions are pinned to full commit SHAs.
+CI (see ADR 0025): `.github/workflows/ci.yml` runs job `quality` (`pnpm check`, `pnpm test:slow`, `pnpm build`, `pnpm check:budgets`, `pnpm check:seo`), job `e2e` (`pnpm test:e2e`) job `supply-chain` (`pnpm audit --audit-level moderate`, `pnpm audit signatures`, `pnpm check:licenses`) and job `lighthouse` (the gate over `lighthouse-1` to `lighthouse-7`, each `pnpm build`, `pnpm check:lighthouse --shard <n>/7`, reports kept as an artifact per shard, ADR 0063, ADR 0100) on every pull request to `main` and every push to `main`, and job `lockfile` on pull requests. `.github/workflows/supply-chain.yml` runs the supply-chain checks on `main` every Monday. Dependabot opens grouped weekly updates with a three-day cooldown (ADR 0049), and never updates the ADR-pinned tool libraries of `tools/package.json`: they are upgraded on purpose, with their ADR, and `scripts/dependabot.test.ts` keeps its ignore list equal to them (ADR 0076). Any other ignore entry names one minor or one version, never a whole package: Playwright 1.65.x is skipped because its Firefox crashes under axe, and E2E uses 1.64.1 until a release fixes it (ADR 0077). Actions are pinned to full commit SHAs.
 
 Tool gates (ADR 0035 to 0037, ADR 0047, ADR 0050): `pnpm build`, `pnpm check:tools` and CI fail on
 contract, purity and content quality problems; `pnpm check:tools` and CI also fail on unsafe rendering
@@ -214,7 +277,7 @@ right after `pnpm build`.
 
 Deploy (see ADR 0027): after `quality`, `e2e`, `supply-chain` and `lighthouse` pass, `ci.yml` job `preview` uploads a per-PR preview version and checks its headers, and job `deploy` deploys production on push to `main` (with the IndexNow steps around it) and job `verify-production` then checks the live site. `.github/workflows/rollback.yml` is a manual rollback, from `main` only. Wrangler is pinned in `apps/web`; it deploys only from CI, and runs locally only as `wrangler dev`, the E2E edge server, which touches no account. Runbook: `docs/runbooks/deploy-and-rollback.md`.
 
-CI scope (ADR 0054, ADR 0055, ADR 0058, ADR 0063): the `scope` job (`scripts/ci-scope.ts`) cuts billed minutes without removing a test or a browser. A pull request or a push to `main` that changes only tool folders (plus each tool's own E2E spec) runs only those tools' specs plus every shared spec, in all three browsers; on a pull request Lighthouse then measures only those pages in one job, and every push to `main`, every other pull request, a manual run and a failed `scope` measure every page in 6 shards (when a measured shard passes 12 minutes, add a shard in a new ADR); any other change, any unknown file and any error runs the full suite. E2E runs per browser behind one `e2e` gate: 3 Playwright shards per browser on a full run (9 jobs), 1 job per browser on a scoped run; when any measured E2E job passes 25 minutes, add a shard in a new ADR. The gate needs every job that ran and uploads an `e2e-passed-full-<tree hash>` or `e2e-passed-scoped-<tree hash>` artifact. On `main`, a full run is skipped only for a "full" artifact of the same tree, and a scoped run for a "scoped" or a "full" one; `deploy` accepts a skipped `e2e` only when `scope` succeeded and decided the skip, and `verify-production` runs after every successful deploy. `workflow_dispatch` runs the full suite by hand (`docs/runbooks/ci.md`). Never write the skip decision by hand in a workflow.
+CI scope (ADR 0054, ADR 0055, ADR 0058, ADR 0063, ADR 0095, ADR 0098, ADR 0100): the `scope` job (`scripts/ci-scope.ts`) cuts billed minutes without removing a test or a browser. A pull request or a push to `main` that changes only tool folders (plus each tool's own E2E spec) runs only those tools' specs plus every shared spec, in all three browsers; on a pull request Lighthouse then measures only those pages in one job, and every push to `main`, every other pull request, a manual run and a failed `scope` measure every page in 7 shards (when a measured shard passes 12 minutes, add a shard in a new ADR); any other change, any unknown file and any error runs the full suite. E2E runs per browser behind one `e2e` gate: 3 Playwright shards for Chromium and for Firefox and 6 for WebKit, with uneven shares (`PWTEST_SHARD_WEIGHTS`), on a full run (12 jobs, ADR 0098), 1 job per browser on a scoped run; `scripts/install-browsers.sh` installs the browser and starts a hung install again; when any measured E2E job passes 25 minutes, add a shard in a new ADR. The gate needs every job that ran and uploads an `e2e-passed-full-<tree hash>` or `e2e-passed-scoped-<tree hash>` artifact. On `main`, a full run is skipped only for a "full" artifact of the same tree, and a scoped run for a "scoped" or a "full" one; `deploy` accepts a skipped `e2e` only when `scope` succeeded and decided the skip, and `verify-production` runs after every successful deploy. `workflow_dispatch` runs the full suite by hand (`docs/runbooks/ci.md`). Never write the skip decision by hand in a workflow.
 
 ## Search and AI answers (SEO/GEO/AEO)
 

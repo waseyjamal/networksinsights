@@ -3,11 +3,13 @@
 // licences (ADR 0057): never remove an entry while the library is used, and never present the code
 // as ours.
 
+import { FONT_PACKAGES, fontBase } from "./fonts";
 import { LAME_BASE, LAME_SOURCE } from "./lame";
 import { LIBHEIF_BASE } from "./libheif";
-import { MIGAN, MODELS, modelBase, modelFilePath, WHISPER } from "./models";
+import { MIGAN, MODELS, modelBase, modelFilePath, SPLEETER, WHISPER } from "./models";
 import { ONNXRUNTIME_BASE, ONNXRUNTIME_VERSION } from "./onnxruntime";
 import { PDFJS_BASE, publishedName } from "./pdfjs";
+import { SEVEN_BASE } from "./seven";
 import { TESSERACT_BASE } from "./tesseract";
 
 export interface Credit {
@@ -78,7 +80,7 @@ export const credits: readonly Credit[] = [
     license: "Apache-2.0",
     url: "https://github.com/mozilla/pdf.js",
     usedFor:
-      "Drawing PDF pages as images in PDF to JPG, with the image decoders (OpenJPEG, PDFium JBIG2, qcms), fonts (Foxit, Liberation), CMaps (Adobe) and colour profile it ships",
+      "Drawing and reading PDF pages in the PDF tools, with the image decoders (OpenJPEG, PDFium JBIG2, qcms), fonts (Foxit, Liberation), CMaps (Adobe) and colour profile it ships",
     licenseFiles: [
       "wasm/LICENSE_OPENJPEG",
       "wasm/LICENSE_PDFJS_OPENJPEG",
@@ -100,7 +102,7 @@ export const credits: readonly Credit[] = [
     license: "LGPL-3.0",
     url: "https://github.com/catdad-experiments/libheif-js",
     usedFor:
-      "Decoding HEIC and HEIF photos in HEIC to JPG: libheif reads the file and libde265 decodes the HEVC pictures, compiled to WebAssembly",
+      "Decoding HEIC and HEIF photos in HEIC to JPG and Duplicate Photo Finder: libheif reads the file and libde265 decodes the HEVC pictures, compiled to WebAssembly",
     licenseFiles: [`${LIBHEIF_BASE}LICENSE.txt`],
     sourceUrls: [
       "https://github.com/catdad-experiments/libheif-js",
@@ -111,12 +113,23 @@ export const credits: readonly Credit[] = [
     notice: `libheif: Copyright (c) 2017-2020 Struktur AG, Copyright (c) 2017-2026 Dirk Farin. libde265: Copyright (c) 2013-2014 Struktur AG. Both are free software, distributed under the terms of the GNU Lesser General Public License, version 3 (LGPL-3.0); libheif-js packages them for the browser under the same licence. This site uses them unmodified: the WebAssembly file is served as it is published, as a separate file at ${LIBHEIF_BASE}libheif.wasm, so it can be replaced with another build. The licence text is linked below, and the complete source code is available from the projects linked here.`,
   },
   {
+    name: "7z-wasm (7-Zip)",
+    version: "1.2.0",
+    license: "LGPL-2.1-or-later with the unRAR restriction",
+    url: "https://github.com/use-strict/7z-wasm",
+    usedFor:
+      "Opening RAR and 7Z archives in RAR and 7Z Extractor: 7-Zip 24.09 compiled to WebAssembly",
+    licenseFiles: [`${SEVEN_BASE}License.txt`, `${SEVEN_BASE}unRarLicense.txt`],
+    sourceUrls: ["https://github.com/use-strict/7z-wasm", "https://github.com/ip7z/7zip"],
+    notice: `7-Zip: Copyright (C) 1999-2024 Igor Pavlov. It is free software, distributed under the terms of the GNU Lesser General Public License, version 2.1 or (at your option) any later version. The decompression engine for RAR archives was developed using source code of the unRAR program; all copyrights to the original unRAR code are owned by Alexander Roshal, and the code may not be used to develop a RAR (WinRAR) compatible archiver. This site uses 7-Zip only to open archives, and unmodified: the WebAssembly file is served as it is published, as a separate file at ${SEVEN_BASE}7zz.wasm, so it can be replaced with another build. Both licence texts are linked below, and the complete source code is available from the projects linked here.`,
+  },
+  {
     name: "wasm-media-encoders (LAME MP3 encoder)",
     version: "0.7.0",
     license: "MIT AND LGPL-2.0-or-later",
     url: "https://github.com/arseneyr/wasm-media-encoders",
     usedFor:
-      "Encoding MP3 files in Video to MP3 and Audio to MP3: LAME 3.100 compiled to WebAssembly, with its decoder left out",
+      "Encoding MP3 files in Video to MP3, Audio to MP3 and Vocal Remover: LAME 3.100 compiled to WebAssembly, with its decoder left out",
     licenseFiles: [`${LAME_BASE}LICENSE.txt`],
     sourceUrls: [
       "https://github.com/arseneyr/wasm-media-encoders/tree/v0.7.0",
@@ -140,7 +153,7 @@ export const credits: readonly Credit[] = [
     license: "MIT",
     url: "https://github.com/101arrowz/fflate",
     usedFor:
-      "Reading and writing ZIP files in ZIP create and extract, and packing the Excel files of PDF Table to Excel",
+      "Reading and writing ZIP files in ZIP create and extract and Extract Images from PDF, and reading and packing the Excel, Word, PowerPoint and EPUB files of the tools that convert or compare them",
     notice: `Copyright (c) 2026 Arjun Barrett. ${MIT_TERMS}`,
   },
   {
@@ -213,8 +226,18 @@ export const credits: readonly Credit[] = [
     version: "1.0.3",
     license: "MIT",
     url: "https://github.com/mattdesl/gifenc",
-    usedFor: "Choosing the colours of each frame and writing the GIF in Video to GIF",
+    usedFor:
+      "Choosing the colours of each frame in Video to GIF, Images to GIF and GIF Compressor, and writing the GIF in the first two",
     notice: `Copyright (c) 2017 Matt DesLauriers. ${MIT_TERMS}`,
+  },
+  {
+    name: "highlight.js",
+    version: "11.13.0",
+    license: "BSD-3-Clause",
+    url: "https://github.com/highlightjs/highlight.js",
+    usedFor: "Finding the keywords, names and comments to colour in Code to Image Converter",
+    notice:
+      'Copyright (c) 2006, Ivan Sagalaev. All rights reserved. Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met: Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission. THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.',
   },
   {
     name: "exifr",
@@ -265,7 +288,7 @@ export const credits: readonly Credit[] = [
     license: "MIT",
     url: "https://github.com/embedpdf/embed-pdf-viewer",
     usedFor:
-      "Running PDFium in Compress PDF: the WebAssembly build of PDFium and the JavaScript that loads it",
+      "Running PDFium in Compress PDF, Unlock PDF, Protect PDF with Password and Extract Images from PDF: the WebAssembly build of PDFium and the JavaScript that loads it",
     notice: `Copyright (c) 2024 CloudPDF, Ji Chang. ${MIT_TERMS}`,
   },
   {
@@ -274,7 +297,7 @@ export const credits: readonly Credit[] = [
     license: "BSD-3-Clause AND Apache-2.0",
     url: "https://pdfium.googlesource.com/pdfium/",
     usedFor:
-      "Opening PDFs, decoding their pictures and saving the result in Compress PDF, compiled to WebAssembly from the embedpdf/runtime fork",
+      "Opening PDFs, decoding their pictures and saving the result in Compress PDF, Unlock PDF, Protect PDF with Password and Extract Images from PDF, compiled to WebAssembly from the embedpdf/runtime fork",
     sourceUrls: ["https://github.com/embedpdf/runtime"],
     notice: `Copyright 2014 PDFium Authors. All rights reserved. Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met: Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution. Neither the name of Google Inc. nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission. THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. Parts of PDFium are under the Apache License, Version 2.0. ${APACHE_TERMS}`,
   },
@@ -283,7 +306,8 @@ export const credits: readonly Credit[] = [
     version: "2.14.1",
     license: "FTL",
     url: "https://freetype.org/",
-    usedFor: "Reading the fonts inside PDFs in Compress PDF, as part of PDFium",
+    usedFor:
+      "Reading the fonts inside PDFs in Compress PDF, Unlock PDF, Protect PDF with Password and Extract Images from PDF, as part of PDFium",
     sourceUrls: ["https://gitlab.freedesktop.org/freetype/freetype"],
     notice: FREETYPE_NOTICE,
   },
@@ -293,7 +317,7 @@ export const credits: readonly Credit[] = [
     license: "MIT AND BSD-2-Clause AND IJG AND BSD-3-Clause AND Libpng AND Zlib",
     url: "https://github.com/embedpdf/runtime/tree/0ba3b640128e149f08071e270218560c0991cf73/third_party",
     usedFor:
-      "Colour management, JPEG 2000, JPEG, PNG and Deflate decoding and vector drawing inside PDFium's WebAssembly in Compress PDF",
+      "Colour management, JPEG 2000, JPEG, PNG and Deflate decoding and vector drawing inside PDFium's WebAssembly in Compress PDF, Unlock PDF, Protect PDF with Password and Extract Images from PDF",
     notice: `Little CMS: Copyright (c) 2023 Marti Maria Saguer, under the MIT licence. OpenJPEG: Copyright (c) 2002-2014, Universite catholique de Louvain (UCL), Belgium, Copyright (c) 2002-2014, Professor Benoit Macq, and the other OpenJPEG contributors, under the 2-clause BSD licence. libjpeg-turbo: This software is based in part on the work of the Independent JPEG Group. Copyright (C)2009-2024 D. R. Commander, Copyright (C)2015 Viktor Szathmáry, under the IJG licence and the 3-clause BSD licence. libpng: Copyright (c) 1995-2019 The PNG Reference Library Authors, Copyright (c) 2018-2019 Cosmin Truta, under the PNG Reference Library License version 2. zlib: Copyright (C) 1995-2022 Jean-loup Gailly and Mark Adler, under the zlib licence. Anti-Grain Geometry 2.3: Copyright (C) 2002-2005 Maxim Shemanarev (McSeem). Permission to copy, use, modify, sell and distribute this software is granted provided this copyright notice appears in all copies. This software is provided "as is" without express or implied warranty, and with no claim as to its suitability for any purpose. The full licence texts are in the source linked here.`,
   },
   {
@@ -301,7 +325,7 @@ export const credits: readonly Credit[] = [
     version: ONNXRUNTIME_VERSION,
     license: "MIT",
     url: "https://github.com/microsoft/onnxruntime",
-    usedFor: `Running the AI models of Image Upscaler, Background Remover, Speech to Text and Auto Subtitle Generator in the browser: the plain WebAssembly backend, on one thread, served unmodified from ${ONNXRUNTIME_BASE}`,
+    usedFor: `Running the AI models of Image Upscaler, Background Remover, Object Remover, Speech to Text, Auto Subtitle Generator and Vocal Remover in the browser: the plain WebAssembly backend, on one thread, served unmodified from ${ONNXRUNTIME_BASE}`,
     sourceUrls: [
       `https://github.com/microsoft/onnxruntime/tree/v${ONNXRUNTIME_VERSION}`,
       `https://github.com/microsoft/onnxruntime/blob/v${ONNXRUNTIME_VERSION}/ThirdPartyNotices.txt`,
@@ -364,5 +388,131 @@ export const credits: readonly Credit[] = [
     sourceUrls: ["https://github.com/Picsart-AI-Research/MI-GAN", MIGAN.source],
     notice:
       'MI-GAN: A Simple Baseline for Image Inpainting on Mobile Devices, by Andranik Sargsyan, Shant Navasardyan, Xingqian Xu and Humphrey Shi. MIT License. Copyright (c) 2024 Picsart AI Research (PAIR). Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.',
+  },
+  {
+    name: "Spleeter 2 stems (music separation model)",
+    version: "Spleeter v1.4.0 2stems, as csukuangfj/sherpa-onnx-spleeter-2stems-fp16 93ba7719",
+    license: SPLEETER.license,
+    url: "https://github.com/deezer/spleeter",
+    usedFor:
+      "The model of Vocal Remover: Spleeter by Deezer Research, in the 16-bit ONNX files the k2-fsa project made of it with sherpa-onnx, unmodified (ADR 0102)",
+    licenseFiles: [modelFilePath(SPLEETER.id, SPLEETER.files[2])],
+    sourceUrls: [
+      "https://github.com/deezer/spleeter",
+      "https://github.com/k2-fsa/sherpa-onnx",
+      SPLEETER.source,
+    ],
+    notice: `Spleeter: a fast and efficient music source separation tool with pre-trained models, by Romain Hennequin, Anis Khlif, Felix Voituret and Manuel Moussallam (Journal of Open Source Software, 2020). MIT License. Copyright (c) 2019-present, Deezer SA. ${MIT_TERMS} The conversion to ONNX is by the k2-fsa project (sherpa-onnx, Xiaomi Corporation), whose scripts are under the Apache License 2.0. ${APACHE_TERMS}`,
+  },
+  {
+    name: "@pdf-lib/fontkit (fontkit, with the Brotli decoder it bundles)",
+    version: "1.1.1",
+    license: "MIT AND Apache-2.0",
+    url: "https://github.com/Hopding/fontkit",
+    usedFor:
+      "Reading the fonts in Word to PDF Converter, Excel to PDF Converter, Address Label Maker, Bulk Certificate Maker, Barcode Generator, Handwriting Worksheet Maker, WhatsApp Chat to PDF, EPUB to PDF, Fillable PDF Form Creator, Outlook MSG and EML Viewer, Org Chart Maker, Family Tree Maker, Gantt Chart Maker, School Timetable Maker, Tournament Bracket Maker, Seating Chart Planner and Photo to Cross-Stitch Pattern and shaping text with them, so that Hindi letters join as they should, as part of pdf-lib (ADR 0087, ADR 0090, ADR 0092, ADR 0093, ADR 0094, ADR 0096, ADR 0099)",
+    sourceUrls: ["https://github.com/Hopding/fontkit", "https://github.com/foliojs/fontkit"],
+    notice: `fontkit is by Devon Govett; @pdf-lib/fontkit is Andrew Dillon's build of it for pdf-lib. Both are published under the MIT License. ${MIT_TERMS} The build bundles: the Brotli decoder, Copyright 2013 Google Inc., under the Apache License 2.0 (${APACHE_TERMS}); base64-arraybuffer, Copyright (c) 2012 Niklas von Hertzen, under the MIT License; and code from Node.js, Copyright Joyent, Inc. and other Node contributors, under the MIT License.`,
+  },
+  {
+    name: "regenerator-runtime",
+    version: "0.14.1",
+    license: "MIT",
+    url: "https://github.com/facebook/regenerator/tree/main/packages/runtime",
+    usedFor:
+      "Running the part of @pdf-lib/fontkit that shapes Hindi text in Word to PDF Converter, Excel to PDF Converter, Address Label Maker, Bulk Certificate Maker, Barcode Generator, Handwriting Worksheet Maker, WhatsApp Chat to PDF, EPUB to PDF, Fillable PDF Form Creator, Outlook MSG and EML Viewer, Org Chart Maker, Family Tree Maker, Gantt Chart Maker, School Timetable Maker, Tournament Bracket Maker, Seating Chart Planner and Photo to Cross-Stitch Pattern, which expects it to be loaded (ADR 0087, ADR 0090, ADR 0092, ADR 0093, ADR 0094, ADR 0096, ADR 0099)",
+    notice: `Copyright (c) 2014-present, Facebook, Inc. ${MIT_TERMS}`,
+  },
+  {
+    name: "Noto Sans (@expo-google-fonts/noto-sans)",
+    version: "0.4.2",
+    license: "OFL-1.1",
+    url: "https://github.com/notofonts/latin-greek-cyrillic",
+    usedFor: `The font Word to PDF Converter, Excel to PDF Converter, Address Label Maker, Bulk Certificate Maker, Barcode Generator, Handwriting Worksheet Maker, WhatsApp Chat to PDF, EPUB to PDF, Fillable PDF Form Creator, Outlook MSG and EML Viewer, Org Chart Maker, Family Tree Maker, Gantt Chart Maker, School Timetable Maker, Tournament Bracket Maker, Seating Chart Planner and Photo to Cross-Stitch Pattern use for Latin, Greek and Cyrillic text in a sans-serif typeface, and the font Burn Subtitles into Video and Audio to Video with Waveform draw with, served unmodified from ${fontBase(FONT_PACKAGES[0])} (ADR 0087, ADR 0090, ADR 0091, ADR 0092, ADR 0093, ADR 0094, ADR 0096, ADR 0099)`,
+    licenseFiles: [`${fontBase(FONT_PACKAGES[0])}OFL.txt`],
+    sourceUrls: [
+      "https://github.com/notofonts/latin-greek-cyrillic",
+      "https://github.com/expo/google-fonts",
+    ],
+    notice:
+      "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic). This Font Software is licensed under the SIL Open Font License, Version 1.1. The font files are Google Fonts' builds, as published in @expo-google-fonts/noto-sans, and are served unmodified.",
+  },
+  {
+    name: "Noto Serif (@expo-google-fonts/noto-serif)",
+    version: "0.4.2",
+    license: "OFL-1.1",
+    url: "https://github.com/notofonts/latin-greek-cyrillic",
+    usedFor: `The font Word to PDF Converter, Excel to PDF Converter, Address Label Maker, Bulk Certificate Maker, EPUB to PDF and Outlook MSG and EML Viewer embed for Latin, Greek and Cyrillic text in a serif typeface, served unmodified from ${fontBase(FONT_PACKAGES[1])} (ADR 0087, ADR 0090, ADR 0092, ADR 0093, ADR 0094)`,
+    licenseFiles: [`${fontBase(FONT_PACKAGES[1])}OFL.txt`],
+    sourceUrls: [
+      "https://github.com/notofonts/latin-greek-cyrillic",
+      "https://github.com/expo/google-fonts",
+    ],
+    notice:
+      "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic). This Font Software is licensed under the SIL Open Font License, Version 1.1. The font files are Google Fonts' builds, as published in @expo-google-fonts/noto-serif, and are served unmodified.",
+  },
+  {
+    name: "Noto Sans Mono (@expo-google-fonts/noto-sans-mono)",
+    version: "0.4.2",
+    license: "OFL-1.1",
+    url: "https://github.com/notofonts/latin-greek-cyrillic",
+    usedFor: `The font Word to PDF Converter, Excel to PDF Converter, EPUB to PDF and Outlook MSG and EML Viewer embed for text in a monospace typeface, Photo to Cross-Stitch Pattern prints its symbols in and Code to Image Converter draws code in, served unmodified from ${fontBase(FONT_PACKAGES[2])} (ADR 0087, ADR 0090, ADR 0094, ADR 0099)`,
+    licenseFiles: [`${fontBase(FONT_PACKAGES[2])}OFL.txt`],
+    sourceUrls: [
+      "https://github.com/notofonts/latin-greek-cyrillic",
+      "https://github.com/expo/google-fonts",
+    ],
+    notice:
+      "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic). This Font Software is licensed under the SIL Open Font License, Version 1.1. The font files are Google Fonts' builds, as published in @expo-google-fonts/noto-sans-mono, and are served unmodified.",
+  },
+  {
+    name: "Noto Sans Devanagari (@expo-google-fonts/noto-sans-devanagari)",
+    version: "0.4.2",
+    license: "OFL-1.1",
+    url: "https://github.com/notofonts/devanagari",
+    usedFor: `The font Word to PDF Converter, Excel to PDF Converter, Address Label Maker, Bulk Certificate Maker, Barcode Generator, Handwriting Worksheet Maker, WhatsApp Chat to PDF, EPUB to PDF, Fillable PDF Form Creator, Outlook MSG and EML Viewer, Org Chart Maker, Family Tree Maker, Gantt Chart Maker, School Timetable Maker, Tournament Bracket Maker, Seating Chart Planner and Photo to Cross-Stitch Pattern use for Hindi, Marathi and other Devanagari text, served unmodified from ${fontBase(FONT_PACKAGES[3])} (ADR 0087, ADR 0090, ADR 0092, ADR 0093, ADR 0094, ADR 0096, ADR 0099)`,
+    licenseFiles: [`${fontBase(FONT_PACKAGES[3])}OFL.txt`],
+    sourceUrls: ["https://github.com/notofonts/devanagari", "https://github.com/expo/google-fonts"],
+    notice:
+      "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/devanagari). This Font Software is licensed under the SIL Open Font License, Version 1.1. The font files are Google Fonts' builds, as published in @expo-google-fonts/noto-sans-devanagari, and are served unmodified.",
+  },
+  {
+    name: "Andika (@expo-google-fonts/andika)",
+    version: "0.4.1",
+    license: "OFL-1.1",
+    url: "https://github.com/silnrsi/font-andika",
+    usedFor: `The print letters of Handwriting Worksheet Maker, from which it works out the lines to trace, served unmodified from ${fontBase(FONT_PACKAGES[4])} (ADR 0092)`,
+    licenseFiles: [`${fontBase(FONT_PACKAGES[4])}OFL.txt`],
+    sourceUrls: ["https://github.com/silnrsi/font-andika", "https://github.com/expo/google-fonts"],
+    notice:
+      'Copyright (c) 2004-2022 SIL International (http://www.sil.org/) with Reserved Font Names "Andika" and "SIL". This Font Software is licensed under the SIL Open Font License, Version 1.1. The font files are Google Fonts\' builds, as published in @expo-google-fonts/andika, and are served unmodified.',
+  },
+  {
+    name: "Playwrite India (@expo-google-fonts/playwrite-in)",
+    version: "0.4.1",
+    license: "OFL-1.1",
+    url: "https://github.com/TypeTogether/Playwrite",
+    usedFor: `The joined letters of Handwriting Worksheet Maker, from which it works out the lines to trace, served unmodified from ${fontBase(FONT_PACKAGES[5])} (ADR 0092)`,
+    licenseFiles: [`${fontBase(FONT_PACKAGES[5])}OFL.txt`],
+    sourceUrls: [
+      "https://github.com/TypeTogether/Playwrite",
+      "https://github.com/expo/google-fonts",
+    ],
+    notice:
+      "Copyright 2023 The Playwrite Project Authors (https://github.com/TypeTogether/Playwrite). This Font Software is licensed under the SIL Open Font License, Version 1.1. The font files are Google Fonts' builds, as published in @expo-google-fonts/playwrite-in, and are served unmodified.",
+  },
+  {
+    name: "Great Vibes (@expo-google-fonts/great-vibes)",
+    version: "0.4.1",
+    license: "OFL-1.1",
+    url: "https://github.com/googlefonts/great-vibes",
+    usedFor: `The flowing hand Bulk Certificate Maker offers for names, served unmodified from ${fontBase(FONT_PACKAGES[6])} (ADR 0092)`,
+    licenseFiles: [`${fontBase(FONT_PACKAGES[6])}OFL.txt`],
+    sourceUrls: [
+      "https://github.com/googlefonts/great-vibes",
+      "https://github.com/expo/google-fonts",
+    ],
+    notice:
+      "Copyright 2015 The Great Vibes Pro Project Authors (https://github.com/googlefonts/great-vibes). This Font Software is licensed under the SIL Open Font License, Version 1.1. The font files are Google Fonts' builds, as published in @expo-google-fonts/great-vibes, and are served unmodified.",
   },
 ];

@@ -1,0 +1,41 @@
+Tournament Bracket Maker draws the bracket for your cup, club night or office championship and keeps score while it is played. Enter the names, choose knockout, double elimination or round robin, and click a match to type its result. Winners step into the next round without anyone rubbing out a line on a poster.
+
+## How to use
+
+1. Type the teams or players, one on each line. The order matters: the first is the top seed and meets the second not before the final. If nobody is ranked, press "Draw the order at random".
+2. Pick the kind of tournament. With a number such as 11, the strongest players skip the first round, so the later rounds come out even.
+3. Print the empty bracket if you like to fill it in with a pen.
+4. During play, click a match and enter the score. If it ends level, or one side does not turn up, say who won.
+5. Save a PDF or PNG whenever people ask how it stands.
+
+## Examples
+
+- **Table tennis at work.** Thirteen colleagues, drawn at random, in a knockout with a match for third place: thirteen matches, and three players start in the second round.
+- **A chess evening.** Six friends meet once each in five rounds of three games. With 1 point for a win and nothing for a draw, the table decides the evening.
+- **A gaming weekend.** Sixteen teams play double elimination, so one bad map does not send anyone home. The team that came up through the losers' side has to beat the unbeaten one twice.
+
+## Limits
+
+- Knockout takes 2 to 64 names, double elimination 3 to 32, and round robin 2 to 20.
+- Matches have no dates, courts or referees.
+- Group stages that lead into a knockout, and the Swiss system, are not offered. Run the groups as round robins first, then begin a knockout with those who got through.
+- Scores are whole numbers. For a best of five, enter the games won, such as 3 and 1.
+- Correcting an early result removes the later ones that no longer have the right players.
+
+## FAQ
+
+### How are players placed in the bracket?
+
+By the usual seeding: with eight players the first round is 1 against 8, 4 against 5, 2 against 7 and 3 against 6. If the stronger one always won, the top four would meet in the semi-finals.
+
+### Is the random draw fair?
+
+Every order is equally likely. The numbers come from the random generator your browser uses for encryption, and they are shuffled with the standard Fisher-Yates method.
+
+### Who is first when two teams have the same points?
+
+The better difference between points scored and conceded counts first, then the higher number scored, then the matches those teams played against each other. Teams that are still equal share the place.
+
+### Can several people enter scores?
+
+Only on one device at a time, since the tournament lives in that browser. Save it to a file and send it along if someone else takes over the desk, or post a fresh PNG after each round.

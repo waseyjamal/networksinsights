@@ -3,6 +3,16 @@
 // and no top-level statements (docs/tool-contract.md). worker.ts decodes the sound with Mediabunny
 // (ADR 0061) and encodes M4A or OGG with the browser's WebCodecs where it can.
 
+import {
+  createPeakMeter,
+  dbToGain,
+  type Span,
+  spansToKeep,
+  WINDOW,
+} from "@networksinsights/tool-sdk/silence";
+
+export { dbToGain, type Span, WINDOW } from "@networksinsights/tool-sdk/silence";
+
 export const LIMITS = {
   /** 100 MB per file: our own choice. */
   maxInputBytes: 100 * 1024 * 1024,
@@ -24,9 +34,6 @@ export const DEFAULTS = { threshold: -45, minSilence: 0.5 } as const;
 export const KEPT_PAUSE = 0.25;
 /** The loudest sample after normalising, in dB below full scale: our own choice. */
 export const PEAK_TARGET_DB = -1;
-/** Silence is judged in windows of this many seconds. */
-export const WINDOW = 0.01;
-
 export const OUTPUTS = {
   wav: { label: "WAV (16-bit)", extension: "wav", mime: "audio/wav" },
   m4a: { label: "M4A (AAC)", extension: "m4a", mime: "audio/mp4" },
@@ -141,14 +148,6 @@ export function isPcm(codec: string | null): boolean {
   return codec?.startsWith("pcm-") ?? false;
 }
 
-export const dbToGain = (db: number) => 10 ** (db / 20);
-
-/** A stretch of samples, from `start` up to but not including `end`. */
-export interface Span {
-  start: number;
-  end: number;
-}
-
 /**
  * The parts to keep. The sound is judged in 10 ms windows: a window is silent when no sample in
  * any channel is louder than the threshold. Silence at the start and the end is dropped; a silent
@@ -160,43 +159,15 @@ export function keptSpans(
   thresholdDb: number,
   minSilence: number,
 ): Span[] {
-  const length = planes[0]?.length ?? 0;
-  const window = Math.max(1, Math.round(sampleRate * WINDOW));
-  const level = dbToGain(thresholdDb);
-  const loud: boolean[] = [];
-  for (let start = 0; start < length; start += window) {
-    const end = Math.min(length, start + window);
-    let isLoud = false;
-    for (const plane of planes) {
-      for (let i = start; i < end && !isLoud; i++)
-        if (Math.abs(plane[i] ?? 0) > level) isLoud = true;
-      if (isLoud) break;
-    }
-    loud.push(isLoud);
-  }
-  const first = loud.indexOf(true);
-  if (first < 0) return [];
-  const last = loud.lastIndexOf(true);
-  const minWindows = Math.round(minSilence / WINDOW);
-  const keepHalf = Math.round((KEPT_PAUSE * sampleRate) / 2);
-  const spans: Span[] = [];
-  let spanStart = first * window;
-  let index = first;
-  while (index <= last) {
-    if (loud[index]) {
-      index++;
-      continue;
-    }
-    let runEnd = index;
-    while (runEnd <= last && !loud[runEnd]) runEnd++;
-    if (runEnd - index >= minWindows) {
-      spans.push({ start: spanStart, end: index * window + keepHalf });
-      spanStart = runEnd * window - keepHalf;
-    }
-    index = runEnd;
-  }
-  spans.push({ start: spanStart, end: Math.min(length, (last + 1) * window) });
-  return spans;
+  const meter = createPeakMeter(sampleRate);
+  meter.add(planes);
+  return spansToKeep(meter.peaks(), {
+    level: dbToGain(thresholdDb),
+    minWindows: Math.round(minSilence / WINDOW),
+    keep: Math.round((KEPT_PAUSE * sampleRate) / 2),
+    window: meter.window,
+    length: planes[0]?.length ?? 0,
+  });
 }
 
 /** The kept parts joined, per channel. */

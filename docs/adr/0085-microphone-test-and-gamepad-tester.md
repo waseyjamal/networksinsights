@@ -4,6 +4,8 @@ Status: Accepted
 Date: 2026-12-15
 Amends: [ADR 0079](0079-camera-microphone-and-screen-for-named-tool-pages.md) (two more grants, and `gamepad` becomes grantable)
 
+Amended by [ADR 0101](0101-a-tuner-a-teleprompter-and-rar-files.md): Guitar and Ukulele Tuner is granted `microphone` too, and shares the words for a microphone that fails.
+
 ## Context
 
 ADR 0079 lets a tool page ask for the camera, the microphone or screen capture, on its own page only, when its manifest names an accepted ADR that lists it. It says a later tool needs its own ADR, which adds its row. Two approved tools need such a row:

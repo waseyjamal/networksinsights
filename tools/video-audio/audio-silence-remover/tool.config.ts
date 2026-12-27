@@ -20,7 +20,7 @@ export default defineTool({
     output: z.enum(["wav", "m4a", "ogg"]),
   }),
   limits: { maxInputBytes: LIMITS.maxInputBytes, maxFiles: LIMITS.maxFiles },
-  related: ["audio-cutter", "audio-converter", "audio-to-mp3", "video-to-audio"],
+  related: ["audio-cutter", "audio-converter", "audio-to-mp3", "video-to-audio", "auto-jump-cut"],
   added: "2026-10-06",
   updated: "2026-10-06",
 });

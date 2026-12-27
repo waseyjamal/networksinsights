@@ -20,7 +20,7 @@ export default defineTool({
     fps: z.number().int().min(LIMITS.minFps).max(LIMITS.maxFps),
   }),
   limits: { maxInputBytes: LIMITS.maxInputBytes, maxFiles: 1 },
-  related: ["video-compressor", "video-to-audio", "compress-image"],
+  related: ["video-compressor", "video-to-audio", "compress-image", "gif-compressor"],
   added: "2026-10-04",
   updated: "2026-10-04",
 });

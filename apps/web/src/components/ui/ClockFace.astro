@@ -1,0 +1,28 @@
+---
+// Large digits with their controls: a countdown, a stopwatch or a clock. The React version
+// (react/ClockFace.tsx) runs in a tool island; this one renders the same markup, for the
+// design-system page and the parity test.
+
+interface Props {
+  id: string;
+  label: string;
+  time: string;
+  note?: string | undefined;
+  tone?: "plain" | "ringing" | undefined;
+  class?: string | undefined;
+}
+
+const { id, label, time, note, tone = "plain", class: className } = Astro.props;
+---
+
+<section
+  class:list={["ni-clock", className]}
+  id={id}
+  aria-labelledby={`${id}-label`}
+  data-tone={tone}
+>
+  <p class="ni-clock__label" id={`${id}-label`}>{label}</p>
+  <p class="ni-clock__time" id={`${id}-time`}>{time}</p>
+  <p class="ni-clock__note" id={`${id}-note`}>{note}</p>
+  <div class="ni-clock__actions"><slot /></div>
+</section>

@@ -102,12 +102,13 @@ describe("overrideDirectives and overrideMarker", () => {
 });
 
 describe("permissions (ADR 0079)", () => {
-  it("allows only the camera, the microphone, screen capture and the gamepad, each once", () => {
+  it("allows only the camera, the microphone, screen capture, the gamepad and the screen lock, each once", () => {
     const parse = (permissions: unknown) =>
       toolSecuritySchema.safeParse({ adr: "0079", permissions }).success;
     expect(parse(["camera"])).toBe(true);
     expect(parse(["display-capture", "microphone"])).toBe(true);
     expect(parse(["gamepad"])).toBe(true);
+    expect(parse(["screen-wake-lock"])).toBe(true);
     for (const wrong of [
       [],
       ["geolocation"],

@@ -48,6 +48,7 @@ describe("a finished tool set", () => {
       "contract",
       "purity",
       "safe-rendering",
+      "device-storage",
       "security-override",
       "min-words",
       "answer-first",
@@ -170,6 +171,21 @@ describe("the gates that are not about content", () => {
     expect(problem?.file).toBe("ui.tsx");
     expect(problem?.problem).toContain("line 2: sets dangerouslySetInnerHTML");
     expect(problem?.fix).toContain("Rendering user text");
+  });
+
+  it("device storage: a ui.tsx that keeps data without declaring keeps fails (ADR 0086)", async () => {
+    const { tools } = fresh();
+    await finished(tools, "word-counter", "word-counter");
+    writeFileSync(
+      join(tools, "text", "word-counter", "ui.tsx"),
+      'export default function Ui() {\n  localStorage.setItem("x", "y");\n  return null;\n}\n',
+    );
+    const report = await checkTools({ root: tools });
+    const [problem] = problemsOf(report, "device-storage");
+    expect(report.ok).toBe(false);
+    expect(problem?.file).toBe("ui.tsx");
+    expect(problem?.problem).toContain("line 2: uses localStorage");
+    expect(problem?.fix).toContain("openDeviceStore");
   });
 
   it("security override: a manifest must name an accepted ADR", async () => {

@@ -19,7 +19,7 @@ export default defineTool({
     loop: z.enum(["forever", "once"]),
   }),
   limits: { maxInputBytes: LIMITS.maxInputBytes, maxFiles: LIMITS.maxFiles },
-  related: ["video-to-gif", "resize-image", "image-converter", "compress-image"],
+  related: ["video-to-gif", "resize-image", "image-converter", "compress-image", "gif-compressor"],
   added: "2026-10-06",
   updated: "2026-10-06",
 });

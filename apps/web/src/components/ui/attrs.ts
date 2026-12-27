@@ -226,3 +226,37 @@ export const themeOptions = [
   { value: "dark", label: "Dark", icon: "moon" },
   { value: "system", label: "System", icon: "monitor" },
 ] as const satisfies ReadonlyArray<{ value: string; label: string; icon: IconName }>;
+
+/** A highlighted place on a page picture, in fractions of the page from the top left. */
+export interface PageMark {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  tone: "added" | "removed" | "changed";
+  /** The one being looked at: it gets a ring. */
+  active?: boolean;
+}
+
+/** A box of a chart that can be chosen, in fractions of the chart from the top left (ADR 0096). */
+export interface ChartBox {
+  id: string;
+  /** What the box is, for a screen reader: "Asha Rao, born 1950". */
+  label: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** One cell of a CellGrid. */
+export interface GridCell {
+  title: string;
+  /** What the cell is, for a screen reader, its row and column included. */
+  label: string;
+  lines?: readonly string[] | undefined;
+  /** Something is wrong here; the label says so too. */
+  warning?: boolean | undefined;
+  /** Only shown, never chosen, such as a break. */
+  fixed?: boolean | undefined;
+}

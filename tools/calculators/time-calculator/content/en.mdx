@@ -1,0 +1,41 @@
+Time Calculator adds and subtracts durations, and totals the hours you worked in a week from start times, end times and breaks. It helps with timesheets, playlists, recipes, training logs and video editing. You write times the way you normally would, from 1:30 to 2h 15m, and get the total as days and hours, as a clock reading and as decimal hours for payroll.
+
+## How to use
+
+1. On the Add times tab, put one duration on each line. Clock style, such as 2:05:10, and words, such as 45 min, can be mixed.
+2. Start a line with a minus sign to take that time away.
+3. If 1:30 means a minute and a half to you, as in track lengths, change what a single colon means.
+4. For a timesheet, open Work hours and enter Start, End and the unpaid break in minutes for each day. Copy Monday to Friday repeats the first day.
+5. Add your pay per hour if you like, then save the week as a CSV file for a spreadsheet.
+
+## Examples
+
+Three lines, with the last one taken away:
+
+```text
+1:45
+2h 30m
+- 0:20
+```
+
+The total is 3 h 55 min, which is 3.9167 hours or 235 minutes.
+
+A shift from 09:00 to 17:30 with a break of 45 minutes comes to 7:45, or 7.75 decimal hours. A night shift from 22:00 to 06:00 with half an hour off is 7:30, because an end before the start counts as the next day.
+
+## Limits
+
+The list takes up to 500 lines, and one duration can be up to 100,000 days. Months and years are not accepted, as their length varies. Work hours has one shift per day of less than 24 hours, ignores clock changes for daylight saving, and does not apply overtime, rounding rules or tax. A bare number such as 90 needs a unit.
+
+## FAQ
+
+### How do I turn minutes into decimal hours?
+
+Divide the minutes by 60. So 45 minutes is 0.75 and 20 minutes is 0.33 of an hour. The page shows this next to every total.
+
+### Is pay calculated from the rounded hours?
+
+No. It uses the exact minutes. For 7 hours 40 minutes at 20 an hour that gives 153.33, while multiplying the rounded 7.67 would give 153.40.
+
+### Can the answer be negative?
+
+Yes. If you take away more time than you add, the total has a minus sign in front, which is handy for tracking how far you are behind a planned number of hours.

@@ -1,0 +1,40 @@
+Stopwatch measures elapsed time to the hundredth of a second, with laps that show both the lap time and the running total. It is made for training runs, experiments, speeches and anything else you need to time from the keyboard or with a tap. The fastest and slowest laps are marked as you go, and the results leave the page as a spreadsheet file.
+
+## How to use
+
+1. Press Start, or the space bar, to begin. The same button stops the watch, and Resume carries on from where it stopped.
+2. Press Lap, or L, each time a lap ends. The note under the digits shows the lap you are in now, and the table lists the finished ones with the latest on top.
+3. Press Reset, or R, once the watch is stopped to clear the time and every lap.
+4. Copy laps puts the table on the clipboard for pasting into a spreadsheet, and Save as CSV downloads it as stopwatch-laps.csv.
+5. Full screen fills the display with the digits and buttons, which reads well from across a room.
+
+## Examples
+
+Three laps of a track that end at 0:30.12, 0:58.99 and 1:31.00 on the watch give this table:
+
+```text
+Lap   Lap time   Total time   Note
+3     0:32.01    1:31.00      Slowest
+2     0:28.87    0:58.99      Fastest
+1     0:30.12    0:30.12
+```
+
+The average lap is 0:30.33. If you stop the watch a little after the last lap, the saved file has one more row for that remainder, so its lap times always add up to the time on the display.
+
+## Limits
+
+The watch shows hundredths, but your reaction when pressing a button is usually off by a tenth of a second or more, so it is not a replacement for timing gates. It counts from the device's clock: if the system corrects that clock during a run, the result moves by the same amount. It stops counting at 99:59:59.99 and keeps at most 999 laps.
+
+## FAQ
+
+### Does it keep running if I reload or close the tab?
+
+Yes. The starting moment and the laps are kept in this browser, so when you open the page again the digits show the full time, including the time the page was closed. Reset deletes everything that is kept.
+
+### How are the fastest and slowest laps chosen?
+
+They are the shortest and longest finished laps, compared to the hundredth. Laps that tie are all marked, and nothing is marked while there is only one lap or all of them are equal.
+
+### Why does the CSV have two columns for each time?
+
+One is written as minutes and seconds for reading, and the other as plain seconds, which a spreadsheet can add up and chart without any conversion.

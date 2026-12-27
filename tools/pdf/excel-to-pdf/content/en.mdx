@@ -1,0 +1,35 @@
+Excel to PDF Converter turns a workbook into pages you can send, print or attach, without Excel installed and without uploading the file. Its default setting solves the usual annoyance: all columns are kept on one page width, so the last two never end up alone on extra sheets. Number formats, colours, borders, merged cells, pictures and Hindi text come along.
+
+## How to use
+
+1. Choose an .xlsx or .xlsm workbook. If it has several sheets, tick the ones you want in the PDF; hidden sheets start unticked.
+2. Leave the size at "All columns on one page width", or follow the scale, print area and page breaks saved in the workbook.
+3. Set the paper and direction, or leave both automatic: a wide sheet is turned to landscape by itself.
+4. Check "Dates and digits", because Excel shows some dates by the country of the computer.
+5. Press Convert to PDF, read the note about anything left out, and download.
+
+## Examples
+
+A quotation with a logo, a merged title, a blue header row and prices formatted as ₹ #,##,##0.00 becomes a single A4 page where the total still reads ₹ 1,24,500.00. A stock list of 400 rows whose header row is set to repeat in Excel gets that header at the top of every page. A sheet with 18 columns is printed in landscape and shrunk just enough for the last column to fit, and a number too long for its column is made smaller instead of turning into #####.
+
+## Limits
+
+One workbook of up to 25 MB, 600,000 filled cells a sheet and 1,000 pages. Charts, shapes, text boxes and conditional colours are not drawn, and the result tells you how many there were. Formulas show the value that was saved with the file; nothing is recalculated. Fonts are replaced by Noto fonts set to a similar width, so letters look a little different. Table styles are simplified. Old .xls files and workbooks with a password need to be saved again as .xlsx.
+
+## FAQ
+
+### Why does a cell with a formula come out blank?
+
+Some programs write formulas without storing their results. There is then no value to show, and a note tells you how many cells are affected. Opening the workbook in Excel and saving it once stores the results.
+
+### Can I convert only part of a sheet?
+
+Yes. Set a print area in Excel, under Page Layout, and save the workbook. Only that block is drawn, whichever size you choose here.
+
+### How do I get the same page breaks as in Excel?
+
+Choose the option to print as the workbook is set. The scale, the fit to pages and the manual breaks are then taken from the file. Lines may still break differently, because the fonts are not the same.
+
+### Does it work with Google Sheets or LibreOffice?
+
+It reads the .xlsx files both of them can export. In Google Sheets, use File, Download, Microsoft Excel. The original ODS format is not supported.

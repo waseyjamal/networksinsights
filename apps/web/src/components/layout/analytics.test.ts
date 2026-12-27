@@ -24,6 +24,8 @@ describe("Analytics", () => {
       expect(tag).toContain(`data-${flag}="true"`);
     }
     // Nothing that would send cookies or name another host.
-    expect(tag).not.toMatch(/data-(?:host-url|fetch-credentials|before-send)/);
+    expect(tag).not.toMatch(/data-(?:host-url|fetch-credentials)/);
+    // What is sent carries the page's own title, not a clock tool's countdown (ADR 0088).
+    expect(tag).toContain('data-before-send="niBeforeSend"');
   });
 });

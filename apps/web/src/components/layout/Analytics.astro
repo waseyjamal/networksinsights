@@ -26,6 +26,7 @@ const { settings } = Astro.props;
   data-exclude-search="true"
   data-exclude-hash="true"
   data-do-not-track="true"
+  data-before-send="niBeforeSend"
 ></script>
 
 <script>
@@ -39,9 +40,15 @@ import {
 type Data = Record<string, string | number>;
 declare global {
   interface Window {
+    niBeforeSend?: (type: string, payload: object) => object;
     umami?: { track: (name: string, data?: Data) => unknown };
   }
 }
+
+// Umami sends the tab's title with everything. A clock tool shows the visitor's time there, so what
+// is sent always carries the page's own title, read before any tool changes it (ADR 0088).
+const { title } = document;
+window.niBeforeSend = (_type, payload) => ({ ...payload, title });
 
 // Both files are deferred and run in document order, so the tracker is normally there already.
 // When it is not (an ad blocker, a failed load), the event is dropped: nothing is queued or kept.

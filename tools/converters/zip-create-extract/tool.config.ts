@@ -15,7 +15,7 @@ export default defineTool({
   status: "stable",
   input: z.object({ mode: z.enum(["create", "extract"]), method: z.enum(["deflate", "store"]) }),
   limits: { maxInputBytes: LIMITS.maxInputBytes, maxFiles: LIMITS.maxFiles },
-  related: ["file-encrypt-decrypt", "compress-pdf", "compress-image"],
+  related: ["rar-7z-extractor", "file-encrypt-decrypt", "compress-pdf", "compress-image"],
   added: "2026-10-05",
-  updated: "2026-10-05",
+  updated: "2026-12-26",
 });

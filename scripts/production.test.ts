@@ -90,6 +90,7 @@ function fakeFetch(fake: Fake = {}): typeof fetch {
       path.startsWith("/vendor/libheif/") ||
       path.startsWith("/vendor/wasm-media-encoders/") ||
       path.startsWith("/vendor/onnxruntime-web/") ||
+      path.startsWith("/vendor/7z-wasm/") ||
       path.startsWith("/models/")
     ) {
       return respond(200, "x", { "cache-control": fake.vendorCache ?? IMMUTABLE });
@@ -170,6 +171,7 @@ describe("everything else on the site", () => {
       "/vendor/libheif/1.23.2/LICENSE.txt (a versioned vendor folder) is cached for good",
       "/vendor/wasm-media-encoders/0.7.0/mp3.wasm (a versioned vendor folder) is cached for good",
       "/vendor/onnxruntime-web/1.30.0/ort-wasm-simd-threaded.mjs (a versioned vendor folder) is cached for good",
+      "/vendor/7z-wasm/1.2.0/License.txt (a versioned vendor folder) is cached for good",
       "/vendor/tesseract/7.0.0/LICENSE-tesseract.js.txt is revalidated on every visit",
     ]);
     expect(vendor.every((check) => check.ok)).toBe(true);
@@ -178,7 +180,7 @@ describe("everything else on the site", () => {
       launched: false,
     });
     const failed = fail.filter((check) => check.name.startsWith("/vendor/") && !check.ok);
-    expect(failed).toHaveLength(4);
+    expect(failed).toHaveLength(5);
     expect(failed[0]?.detail).toContain("versionedVendorPaths");
   });
 
@@ -531,15 +533,28 @@ describe("pages that may reach an outside service (ADR 0082)", () => {
 });
 
 describe("the override pages, from the manifests", () => {
-  it("are Gamepad Tester, Microphone Test, Webcam Test, Screen Recorder and the two DNS tools", async () => {
+  it("are the two clocks, the device tools, the teleprompter, the two DNS tools and the citation generator", async () => {
     const dns = { permissions: [], connect: ["https://cloudflare-dns.com", "https://dns.google"] };
     expect(await overridePages()).toEqual([
+      { path: "/alarm-clock/", permissions: ["screen-wake-lock"], connect: [] },
+      { path: "/online-timer/", permissions: ["screen-wake-lock"], connect: [] },
       { path: "/gamepad-tester/", permissions: ["gamepad"], connect: [] },
+      {
+        path: "/guitar-tuner/",
+        permissions: ["microphone", "screen-wake-lock"],
+        connect: [],
+      },
       { path: "/microphone-test/", permissions: ["microphone"], connect: [] },
       { path: "/webcam-test/", permissions: ["camera"], connect: [] },
+      {
+        path: "/citation-generator/",
+        permissions: [],
+        connect: ["https://api.crossref.org", "https://openlibrary.org"],
+      },
       { path: "/dns-lookup/", ...dns },
       { path: "/spf-dkim-dmarc-checker/", ...dns },
       { path: "/screen-recorder/", permissions: ["display-capture", "microphone"], connect: [] },
+      { path: "/teleprompter/", permissions: ["screen-wake-lock"], connect: [] },
     ]);
   });
 });

@@ -1,0 +1,42 @@
+Barcode Generator makes EAN, UPC, Code 128, GS1-128, Code 39 and ITF-14 barcodes, one at a time or from a list, as images or label sheets to print. Every code is checked before it is drawn: a wrong check digit is pointed out, and a missing one is added. The bars come out at a real size in millimetres, so what you print is what a scanner expects.
+
+## How to use
+
+1. Choose the type of barcode. EAN-13 and UPC-A are for products in shops, Code 128 is for your own stock codes, GS1-128 and ITF-14 are for cartons.
+2. Type one number or text, paste a list, choose an Excel or CSV file, or give the first of a series of numbers. In a file you pick the column with the codes, and a second column, such as the name and price, can be written above the bars.
+3. Keep the suggested size of the bars unless you have a reason to change it.
+4. Save as PNG, as SVG, or as a PDF label sheet. Several barcodes come as one ZIP file.
+5. For labels, choose the sheet you have, and print the test page on plain paper first. If the outlines are a little off, shift them by that many millimetres.
+
+## Examples
+
+- A shop types 890123456789 as EAN-13. The check digit 0 is added, and the image shows 8901234567890.
+- A warehouse makes a series that starts at SHELF-0001 with 200 barcodes. The last one is SHELF-0200, and the zeros stay in place.
+- A seller opens an Excel file with 36000291452 in the UPC column. The number has lost its first zero, and one tick puts it back as 036000291452.
+- A carton gets (01)09501101530003(17)271231(10)ABC123 as GS1-128: the product number, the date it expires and the batch.
+
+## Limits
+
+- Up to 2,000 barcodes at a time, and up to 5,000 labels with copies counted.
+- Code 128 takes 80 characters here and Code 39 takes 40. GS1-128 holds 48 by its own rules.
+- The numbers you type are drawn, not registered. For a product that shops will sell, the number itself has to come from GS1, the organisation that gives them out.
+- Barcodes are black on white, because that is what every scanner reads.
+- QR codes are made by another tool on this site.
+
+## FAQ
+
+### Do I need to buy an EAN or UPC number?
+
+For products sold through shops and most online marketplaces, yes: the number has to belong to your company, and only GS1 and its national offices give such numbers out. This page draws the bars for a number you already have. For your own shelves, assets or tickets you can use Code 128 with any text you like.
+
+### Which size should I print?
+
+For EAN and UPC the narrowest bar is 0.33 mm wide, and GS1 allows 0.264 to 0.66 mm for shops. Print at 100 percent and keep the white space on both sides, because a scanner needs it. Then scan one print with a phone or a scanner before you make the rest.
+
+### Why was a code left out of my list?
+
+A code is left out when it breaks the rules of its type: a letter in an EAN, too few digits, or a last digit that does not match the others. The table names the row and the reason. Correct the list and paste it again, or choose another type.
+
+### Can I print two different products on one sheet?
+
+Yes. Put both codes in the list, one below the other, and say how many labels each one gets. The labels follow the order of the list.

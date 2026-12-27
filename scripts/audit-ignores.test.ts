@@ -9,6 +9,13 @@ const recheckBy: Record<string, string> = {
   "GHSA-2xp8-p559-r942": "2027-01-08",
   "GHSA-4x64-245j-54h4": "2027-01-08",
   "GHSA-9j36-46c5-8qff": "2027-01-08",
+  // domutils 3.2.2 through astro > svgo > css-select; the fix is only in domutils 4.1.0 (ADR 0089).
+  "GHSA-42h4-gpjh-8xhf": "2027-01-08",
+  "GHSA-67qx-9g9r-35qr": "2027-01-08",
+  "GHSA-qx47-vpjg-465w": "2027-01-08",
+  "GHSA-f3vc-4w2g-4762": "2027-01-08",
+  "GHSA-5pwf-qwq7-cwxj": "2027-01-08",
+  "GHSA-pvqx-4ghw-x6gp": "2027-01-08",
 };
 
 const workspace = readFileSync(join(import.meta.dirname, "..", "pnpm-workspace.yaml"), "utf8");

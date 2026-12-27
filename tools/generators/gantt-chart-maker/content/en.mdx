@@ -1,0 +1,43 @@
+Gantt Chart Maker turns a list of tasks into a timeline that keeps itself in order. Say how many working days each task takes and what it has to wait for, and every date follows, with weekends and holidays skipped. When one task runs late, everything behind it shifts too, and you see at once whether the end date is still safe.
+
+## How to use
+
+1. Press "Add a task", give it a name, a start date and a number of working days. For a delivery, a launch or any single moment, add a milestone.
+2. For work that cannot begin yet, choose the task it has to wait for under "Starts after". Its own date disappears, because it now follows the other one.
+3. Open "Days off and holidays" to tick your weekend and add public holidays. A shop that opens on Saturdays needs only Sunday ticked.
+4. As work goes on, fill in the percent done. The bars fill up from the left.
+5. Save a PDF for the wall or the meeting, a PNG for a slide, or an Excel workbook with real dates in it.
+
+Already have the tasks in Excel, or exported from a project program? Open "Bring tasks from a spreadsheet".
+
+## Examples
+
+- **A kitchen renovation.** Demolition takes 3 days, plumbing 4, tiling 5, and the cabinets are a milestone on the 20th. Tiling waits for plumbing. The plumber loses two days, and the chart shows that tiling now ends after the cabinets arrive.
+- **A thesis.** Eight chapters over fourteen months are drawn in columns of months, with the submission date as the last diamond.
+- **A festival week.** With 9 and 10 November entered as holidays, a five-day task that begins on Friday the 6th ends on Monday the 16th.
+
+## Limits
+
+- Up to 200 tasks over five years, and work is counted in whole days, not hours.
+- A tie always means "begin once the other has ended". Overlaps, delays and ties between two starts in an imported list become this simple kind, and you are told how many.
+- There is no resource levelling: two tasks for one person on the same day are not noticed.
+- Microsoft Project files (.mpp) cannot be opened. Export the task table to Excel or CSV there first.
+- Everything is drawn on one page, up to A0.
+
+## FAQ
+
+### What do the red edges mean?
+
+They mark the critical path: the chain of tasks with no room to slip. If any of them takes a day longer, the project ends a day later. Choose another task and the line under its fields says how many days it can wait.
+
+### Why did my task move to Monday?
+
+It was given a start on a day off. Work begins on the next working day. Milestones are different and stay on the exact date, even a Sunday.
+
+### Are dates like 5/1/2026 read correctly?
+
+If one date in the list has a number above 12, the order is clear and is used for all of them. If not, you are asked whether the day or the month comes first, before anything is imported.
+
+### Can I reopen the Excel file here?
+
+Yes. Its columns are recognized, ties included, so somebody without this page can correct dates in Excel and send the workbook back. The colours and the title are not in it, so keep the saved file for those.

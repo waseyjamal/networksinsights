@@ -11,8 +11,8 @@ const all = (count: number, summary: ShardSummary = pass) =>
   );
 
 describe("gateVerdict", () => {
-  it("passes when all 6 shards succeeded", () => {
-    expect(gateVerdict("success", 6, all(6))).toEqual({ ok: true, lines: [] });
+  it("passes when all 7 shards succeeded", () => {
+    expect(gateVerdict("success", 7, all(7))).toEqual({ ok: true, lines: [] });
   });
 
   it("passes the single changed-pages job of a tool-only pull request", () => {

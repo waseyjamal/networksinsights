@@ -176,7 +176,7 @@ async function main(): Promise<number> {
   if (values.shard !== undefined) {
     const shard = parseShard(values.shard);
     if (!shard) {
-      console.error(`--shard takes <i>/<n>, such as 1/6.
+      console.error(`--shard takes <i>/<n>, such as 1/7.
 
 ${HELP}`);
       return 2;

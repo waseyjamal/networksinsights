@@ -103,6 +103,28 @@ test("sends one tool-used event with the tool's id and nothing typed", async ({ 
   expect(await violations()).toEqual([]);
 });
 
+test("sends the page's own title while a clock tool shows a countdown in it", async ({ page }) => {
+  const { sent } = await captureUmami(page);
+  await page.goto(`${PROD}/online-timer/`);
+  await expect(page.locator("astro-island")).not.toHaveAttribute("ssr", "");
+  const own = await page.locator('meta[property="og:title"]').getAttribute("content");
+  await page.getByRole("button", { name: "25 min", exact: true }).click();
+  await expect(page).toHaveTitle(/^2[45]:[0-9]{2} · /);
+  await expect.poll(() => events(sent, EVENTS.toolUsed).length).toBe(1);
+  // What is sent while the countdown shows: an error report, and Web Vitals on leaving.
+  await page.evaluate(() => {
+    setTimeout(() => {
+      throw new Error("while counting");
+    });
+  });
+  await expect.poll(() => events(sent, EVENTS.error).length).toBe(1);
+  await page.evaluate(() => dispatchEvent(new Event("pagehide")));
+  await expect.poll(() => sent.filter((body) => body.type === "performance").length).toBe(1);
+  expect(sent.length).toBeGreaterThanOrEqual(4);
+  for (const { payload } of sent) if ("title" in payload) expect(payload.title).toBe(own);
+  expect(JSON.stringify(sent)).not.toMatch(/2[45]:[0-9]{2} · /);
+});
+
 test("reports an uncaught error without what a visitor typed", async ({ page }) => {
   const { sent } = await captureUmami(page);
   await page.goto(`${PROD}${TOOL}`);

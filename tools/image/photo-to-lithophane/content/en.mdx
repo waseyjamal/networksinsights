@@ -1,0 +1,32 @@
+Photo to Lithophane STL turns a photo into a thin relief for a 3D printer that shows the picture when light shines through it. Dark parts become thick and bright parts thin, so white plastic does the shading. You choose a flat panel, a curved one or a cylinder for a lamp, see about how it looks with a light behind it, and save an STL file that any slicing program opens.
+
+## How to use
+
+1. Drop a photo on the box, or click it to choose one. Photos with clear light and dark work best.
+2. Choose the **Shape**: a flat panel, a curved panel that stands by itself, or a cylinder.
+3. Set the **Width** in millimetres. The height follows the photo, and the page shows the whole size.
+4. Set the thinnest and the thickest part, the **Frame** and, for more or fewer triangles, the distance between points.
+5. Move the brightness and the contrast while you watch the picture with the light behind it.
+6. Press **Save STL** and open the file in your slicing program, standing upright as it is.
+
+## Examples
+
+A photo of 1,500 by 1,000 pixels as a flat panel of 100 mm, with the settings the page starts with, is 68.7 mm high: 62.7 mm of photo and a frame of 3 mm on every side. It is 0.8 mm thick where the photo is white and 3 mm where it is black. With a point every 0.3 mm that makes 155,884 triangles and a file of 7.4 MB. A distance of 0.2 mm gives finer detail and more than twice as many.
+
+## Limits
+
+Panels from 20 to 400 mm wide and up to 500 mm high, with at most 2 million triangles. Only one colour of plastic: this is no colour lithophane. The picture on the page is an estimate, because every plastic lets a different amount of light through. We check by calculation that the model is a closed solid, but we have not printed any of these shapes. Print it with solid infill, or the pattern of the infill shows. Photos can be JPG, PNG or WebP up to 50 MB.
+
+## FAQ
+
+### Which settings should I use in the slicing program?
+
+Use white plastic, solid infill and thin layers of 0.1 to 0.2 mm, and print the panel standing up, since the detail is finer that way. Try a small panel first: how much light comes through depends on your plastic.
+
+### Which side do I look at?
+
+The side with the relief. If you want the smooth side in front, tick the box that mirrors the photo, so that writing and faces are the right way round.
+
+### Why is my print too dark?
+
+The thickest part lets hardly any light through. Make it thinner, for example 2.4 mm instead of 3, or raise the brightness, and check that the lamp stands close behind the print.

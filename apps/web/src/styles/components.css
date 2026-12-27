@@ -248,6 +248,67 @@
     cursor: pointer;
   }
 
+  /* ClockFace: large digits with their controls. The face is a size container, so eleven mono digits
+     ("99:59:59.99") always fit its width, on a phone and in full screen. */
+  .ni-clock {
+    container-type: inline-size;
+    display: grid;
+    align-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 1.25rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    background: var(--surface-sunken);
+    color: var(--fg);
+    text-align: center;
+  }
+
+  .ni-clock[data-tone="ringing"] {
+    border-color: var(--brand-ui);
+    background: var(--brand-soft);
+    color: var(--brand-soft-fg);
+  }
+
+  .ni-clock__label {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .ni-clock__time {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: min(14cqw, var(--text-display));
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .ni-clock__note {
+    min-height: 1.5em;
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+
+  .ni-clock__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .ni-clock:fullscreen {
+    border: 0;
+    border-radius: 0;
+  }
+
+  .ni-clock:fullscreen .ni-clock__time {
+    font-size: min(14cqw, 55vh);
+  }
+
   /* DrawPad: a sunken sheet; the ink takes the theme's text colour, so it shows in both themes. */
   .ni-drawpad__canvas {
     display: block;
@@ -314,6 +375,25 @@
     outline-offset: 2px;
   }
 
+  /* The corner that resizes the selected item: a small square in a target a finger can hit. */
+  .ni-pagecanvas__handle {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    transform: translate(-50%, -50%);
+    cursor: nwse-resize;
+    touch-action: none;
+  }
+
+  .ni-pagecanvas__handle::after {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border: 1px solid var(--paper);
+    border-radius: 2px;
+    background: var(--brand-ui);
+  }
+
   .ni-pagecanvas__page[data-mode="draw"] .ni-pagecanvas__item {
     pointer-events: none;
   }
@@ -328,6 +408,167 @@
     stroke-width: 2px;
     vector-effect: non-scaling-stroke;
     pointer-events: none;
+  }
+
+  /* ChartView: a chart on white paper that scrolls when it is zoomed; its boxes are see-through
+     buttons over the picture (ADR 0096). */
+  .ni-chart__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .ni-chart__zoom {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .ni-chart__view {
+    max-height: min(40rem, 80vh);
+    overflow: auto;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--surface-sunken);
+    overscroll-behavior: contain;
+  }
+
+  .ni-chart__view:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .ni-chart__sheet {
+    position: relative;
+    margin-inline: auto;
+    background: var(--paper);
+  }
+
+  .ni-chart__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    user-select: none;
+  }
+
+  .ni-chart__box {
+    position: absolute;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .ni-chart__box:hover {
+    outline: 1px solid var(--paper-ink);
+    outline-offset: 1px;
+  }
+
+  /* The sheet is white in both themes, so the ring is the one that shows on white. */
+  .ni-chart__box[aria-pressed="true"],
+  .ni-chart__box:focus-visible {
+    outline: 3px solid var(--paper-ink);
+    outline-offset: 2px;
+  }
+
+  /* CellGrid: a table whose cells are buttons that fill them. */
+  .ni-cellgrid {
+    overflow: auto;
+    max-height: min(48rem, 90vh);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--surface-raised);
+  }
+
+  .ni-cellgrid:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .ni-cellgrid__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+    line-height: 1.35;
+  }
+
+  .ni-cellgrid__table th,
+  .ni-cellgrid__table td {
+    border: 1px solid var(--border);
+    color: var(--fg);
+  }
+
+  .ni-cellgrid__table th {
+    padding: 0.375rem 0.625rem;
+    background: var(--surface-sunken);
+    font-weight: 600;
+    text-align: left;
+  }
+
+  .ni-cellgrid__table td {
+    height: 3.25rem;
+    min-width: 6.5rem;
+    padding: 0;
+  }
+
+  .ni-cellgrid__note {
+    display: block;
+    color: var(--fg-muted);
+    font-size: var(--text-xs);
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  .ni-cellgrid__cell {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 3.25rem;
+    margin: 0;
+    padding: 0.25rem 0.5rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  .ni-cellgrid__cell:hover {
+    background: var(--surface-sunken);
+  }
+
+  .ni-cellgrid__cell[data-warning="true"] {
+    background: var(--warning-soft);
+    box-shadow: inset 4px 0 0 var(--warning);
+    color: var(--warning-text);
+  }
+
+  .ni-cellgrid__cell[aria-pressed="true"],
+  .ni-cellgrid__cell:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  .ni-cellgrid__title {
+    display: block;
+    font-weight: 600;
+  }
+
+  .ni-cellgrid__line {
+    display: block;
+    font-size: var(--text-xs);
+  }
+
+  .ni-cellgrid__fixed {
+    display: block;
+    padding: 0.25rem 0.5rem;
+    color: var(--fg-muted);
+    font-size: var(--text-xs);
   }
 
   @media (hover: hover) {
@@ -2064,6 +2305,71 @@
     overflow-wrap: anywhere;
     tab-size: 4;
     white-space: pre-wrap;
+  }
+
+  /* MarkedPage: a page picture with highlighted places. A page is white paper in both themes, so the
+     marks are see-through tints that let the ink show. Each kind has a line of its own as well: a
+     solid one under what was added, a dashed one through what was removed, a dotted one under what
+     changed, so it is not told by color alone. The mark being looked at has a ring. */
+
+  .ni-markedpage {
+    margin: 0;
+  }
+
+  .ni-markedpage__label {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .ni-markedpage__page {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--paper);
+  }
+
+  .ni-markedpage__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ni-markedpage__mark {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .ni-markedpage__mark[data-tone="added"] {
+    border-bottom: 1px solid var(--success);
+    background: color-mix(in oklab, var(--success) 25%, transparent);
+  }
+
+  .ni-markedpage__mark[data-tone="removed"] {
+    background: color-mix(in oklab, var(--danger) 25%, transparent);
+  }
+
+  .ni-markedpage__mark[data-tone="removed"]::after {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    left: 0;
+    border-top: 1px dashed var(--danger);
+    content: "";
+  }
+
+  .ni-markedpage__mark[data-tone="changed"] {
+    border-bottom: 1px dotted var(--warning);
+    background: color-mix(in oklab, var(--warning) 30%, transparent);
+  }
+
+  .ni-markedpage__mark[data-active="true"] {
+    outline: 2px solid var(--brand-ui);
+    outline-offset: 2px;
   }
 
   /* Facts: a definition list in a grid of cells, the "Quick facts" of a tool page. */

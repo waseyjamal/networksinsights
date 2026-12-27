@@ -115,7 +115,7 @@ export function readPage(path: string, html: string): BuiltPage {
     for (const feature of override.permissions) {
       if (!(GRANTABLE_PERMISSIONS as readonly string[]).includes(feature)) {
         throw new Error(
-          `${path}: ${OVERRIDE_META} may grant only ${GRANTABLE_PERMISSIONS.join(", ")}, not "${feature}" (ADR 0079, ADR 0085)`,
+          `${path}: ${OVERRIDE_META} may grant only ${GRANTABLE_PERMISSIONS.join(", ")}, not "${feature}" (ADR 0079, ADR 0085, ADR 0088)`,
         );
       }
     }

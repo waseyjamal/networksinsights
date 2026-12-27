@@ -1,0 +1,35 @@
+Bank Statement PDF to Excel turns the statements your bank gives you as PDFs into one tidy sheet of transactions, ready for Excel or your accounting program. It is for anyone doing their books, a loan application or a tax return who would otherwise retype months of rows. Its main job is checking itself: it follows the printed balance from row to row and tells you where the numbers stop agreeing.
+
+## How to use
+
+1. Drop one statement, or a year of monthly ones together. They are put in date order for you.
+2. If a PDF is locked, type its password next to it and press Open.
+3. Read the message about the balances. When a row is off, open the PDF at the page named and see what is missing.
+4. If a column was understood wrongly, open "Change what a column holds" and pick the right meaning. The table updates straight away.
+5. Choose how dates are written if every one of them could mean two days, then press Download Excel or Download CSV.
+
+## Examples
+
+Take a page with the headings Date, Narration, Withdrawal Amt., Deposit Amt. and Closing Balance. The line "03/04/26, SALARY APRIL, 85,000.00, 2,33,750.00" becomes a row with the date 2026-04-03, a credit of 85000 and a balance of 233750, all real dates and numbers that Excel can sort and add. If the row before ended at 1,48,750.00, the Check column says OK, because the two agree. Had the salary been read as 58,000.00, that row would say "Off by 27,000.00" and turn orange in the workbook.
+
+## Limits
+
+The statement needs real text, so scans and photos of paper are refused. Layouts differ from bank to bank, and an unusual one can put words in the wrong column. When a statement prints no running balance, as many card statements do, there is nothing to check the rows against. The check also cannot notice a wrong description or date, only wrong amounts. Investment and loan summaries with several tables on a page are not what this is made for.
+
+## FAQ
+
+### Which banks does it work with?
+
+It does not keep a list of banks. It looks for column headings such as date, narration, withdrawal, deposit, paid in or balance, and works from the layout of the page. Try one month first: the balance check shows quickly whether the layout of your bank was understood.
+
+### What happens to my password?
+
+It opens the file in this tab and is then forgotten. The page does not save it, and neither the password nor the statement goes to a server.
+
+### Can it combine several months into one Excel file?
+
+Yes. Add all the PDFs and you get a single sheet with a File column, plus a second sheet listing the opening and closing balance of each statement. If one month does not start where the previous one ended, a warning says that a statement may be missing.
+
+### How is this different from PDF Table to Excel?
+
+PDF Table to Excel copies any table exactly as it is printed. This tool knows what a statement is, so it writes proper dates, separates money in from money out, reads Cr and Dr, and tests the balances.

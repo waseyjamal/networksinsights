@@ -78,7 +78,8 @@ export default defineTool({
 | `accepts`, `produces` | Optional. One to twelve file formats, named as a reader names them (`PDF`, `JPG`, `H.264`, `Plain text`), no repeats. They appear in the page's Quick facts only when present (ADR 0044). `pnpm new:tool` takes `--accepts` and `--produces`. |
 | `limits` | Optional `{ maxInputBytes, maxFiles, maxRunsPerDay }` for a future Pro tier. Absent means unlimited, which is what every tool ships with today. |
 | `budget` | Optional. Raises the JavaScript budget of a heavy tool: `maxInitialJsKb` (above 40, up to 250) and/or `maxOnDemandJsKb` (above 1,024, up to 8,192), and a `reason` of at least 20 characters. Never displayed on the page (ADR 0037). |
-| `security` | Optional, and only with an accepted ADR: `{ adr, crossOriginIsolated?, sources?, permissions? }`. Gives this page cross-origin isolation (COEP `require-corp`), extra https origins for `connect-src` (only a listed outside service, ADR 0082), `img-src`, `media-src`, `font-src` or `worker-src`, and/or the right to ask for `camera`, `microphone`, `display-capture` or `gamepad` (ADR 0079, ADR 0085). Never scripts or styles. See "Security overrides" below (ADR 0047). |
+| `security` | Optional, and only with an accepted ADR: `{ adr, crossOriginIsolated?, sources?, permissions? }`. Gives this page cross-origin isolation (COEP `require-corp`), extra https origins for `connect-src` (only a listed outside service, ADR 0082), `img-src`, `media-src`, `font-src` or `worker-src`, and/or the right to ask for `camera`, `microphone`, `display-capture`, `gamepad` or `screen-wake-lock` (ADR 0079, ADR 0085, ADR 0088). Never scripts or styles. See "Security overrides" below (ADR 0047). |
+| `keeps` | Optional `{ what }`, such as `{ what: "your notes" }`: what the tool keeps in the visitor's browser between visits. The tool then keeps it only with `openDeviceStore("<tool-id>")` from `@ui`, under the key `ni-tool-<tool-id>`; its Quick facts and the privacy page say so. See "Keeping data on the device" below (ADR 0086). |
 | `added`, `updated` | Real ISO dates, `YYYY-MM-DD`. `updated` is never earlier than `added`. |
 
 `defineTool()` types the manifest and returns it unchanged. It does not validate: validation runs
@@ -230,6 +231,30 @@ Words from the visitor or from a file reach the page as text, never as markup or
   `new Function`, a string passed to `setTimeout` or `setInterval`, or a `javascript:` URL. The
   `safe-rendering` gate in `pnpm check:tools` fails on each, naming the line.
 
+### Keeping data on the device
+
+Almost every tool forgets everything when the tab closes. A tool that must keep something between
+visits, such as Online Notepad's notes, declares it in the manifest and uses the one helper
+(ADR 0086):
+
+```tsx
+// tool.config.ts
+keeps: { what: "your notes" },
+
+// ui.tsx
+import { openDeviceStore } from "@ui";
+const store = openDeviceStore("online-notepad"); // the tool's own id, as a string
+store.write(text); // false when the browser refused: storage off, full or private
+```
+
+The key is always `ni-tool-<tool-id>`, so a tool cannot reach another tool's data or the theme.
+Keep the data in one value under that key, offer a way to delete it, and say on the page when the
+browser refuses. The privacy page lists every such tool, what it keeps and its key, and the tool's
+Quick facts show "Kept on this device", all read from `keeps`. The `device-storage` gate in
+`pnpm check:tools` fails on tool code that names `localStorage`, `sessionStorage`, `indexedDB`,
+`caches`, `cookieStore`, `getDirectory` or `document.cookie`, on `openDeviceStore` without `keeps`
+or with another id, and on `keeps` that no code uses.
+
 ### Security overrides
 
 Almost no tool needs one. A tool that genuinely needs cross-origin isolation (multi-threaded
@@ -287,8 +312,8 @@ The build fails if any of these fail. Each message names the folder and the exac
 - Every `logic.ts` is pure.
 - A `budget` field, when present, raises something, stays under the ceiling and gives a reason.
 - A `security` field, when present, widens only fetch directives, only with https origins, and
-  grants only `camera`, `microphone`, `display-capture` or `gamepad`, only for our origin (ADR 0079,
-  ADR 0085). Its
+  grants only `camera`, `microphone`, `display-capture`, `gamepad` or `screen-wake-lock`, only for our origin
+  (ADR 0079, ADR 0085, ADR 0088). Its
   `connect-src` names only a listed outside service (`CONNECT_SERVICES`), and the page's privacy
   line then says what is sent and to whom (ADR 0082).
 
@@ -329,7 +354,7 @@ Still to come: complete translations for enabled languages (ADR 0023).
 | Command | What it does |
 |---|---|
 | `pnpm new:tool` | Creates a tool folder (ADR 0035). |
-| `pnpm check:tools` | Runs the contract, purity, safe rendering, security overrides and the content quality gates on every tool and prints a summary. |
+| `pnpm check:tools` | Runs the contract, purity, safe rendering, device storage, security overrides and the content quality gates on every tool and prints a summary. |
 | `pnpm check:tools --tool <id>` | The same for one tool, fast with hundreds of tools. `--json` prints JSON. |
 | `pnpm check:budgets` | The JavaScript budget of every tool page, after `pnpm build`. |
 | `pnpm check` | Type-checks tools too, lints, tests, and runs `check:tools`. |

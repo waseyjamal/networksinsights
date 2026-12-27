@@ -1,0 +1,32 @@
+Dice Roller rolls virtual dice from d4 to d100, or any roll you type in dice notation such as 4d6kh3, and shows the exact odds of every total. It suits tabletop players who left their dice at home, game masters who roll for a whole table, teachers explaining probability, and board-game nights missing a die. Each face comes from your browser's cryptographic random generator, and the odds are worked out from every possible roll rather than estimated by rolling many times.
+
+## How to use
+
+1. For a quick roll, set How many and press a die button, from d4 to d100. The dice roll at once and the total appears in large figures, with every die shown below it.
+2. For anything else, type dice notation in the Roll box and press Roll or Enter. 3d6+2 adds two to three six-sided dice; 2d20kh1 keeps the highest of two d20s; 4d6dl1 drops the lowest of four d6s; 1d6! rolls again on every six.
+3. The preset buttons roll the common cases: Advantage, Disadvantage, an Ability score and a Percentile die.
+4. Under Odds, read the lowest, highest and average total. Type a number in Chance of at least to see how often a total of that or more comes up, or open Every total and its chance for the full table.
+
+## Examples
+
+A Dungeons & Dragons ability score is rolled as 4d6kh3: four six-sided dice, keeping the three highest. One roll gave 6, 5, 2 and 4; the 2 is crossed out as dropped, so the total is 15. The odds panel says the average is 12.24, a total of 15 or more comes up 23.1% of the time, and an 18 only 1.6% of the time, which is 21 rolls in 1,296.
+
+Advantage on a d20, 2d20kh1, needs 15 or more 51.0% of the time, against 30.0% for a single d20 and 9.0% with disadvantage.
+
+## Limits
+
+One roll takes up to 100 dice with 2 to 1,000 faces each. A term can keep or drop dice, or explode, but not both at once. An exploding die stops after 100 extra rolls, and the odds are not shown for exploding dice, because their total has no upper end. Very large rolls, such as 100 dice of 1,000 faces keeping 50, have too many outcomes to work out in the page, which says so instead of freezing. Rolls are not saved when the tab closes.
+
+## FAQ
+
+### Are these dice fair?
+
+Yes. Each face is drawn from the cryptographic generator in your browser, and the rare values that would make low faces slightly more likely are thrown away and drawn again, so every face of every die is exactly as likely as the others.
+
+### How are the odds calculated?
+
+The tool counts every possible roll instead of simulating. For a plain sum it adds one die at a time to the table of totals; for keep and drop it walks through the faces from the most favoured down, counting how many ways each kept total can happen. The chances shown are exact up to the last decimal place printed.
+
+### What does kh, kl, dh and dl mean?
+
+They keep or drop dice before adding up. kh3 keeps the highest three and kl1 keeps the lowest one; dl1 drops the lowest one and dh2 drops the highest two. So 4d6dl1 and 4d6kh3 are the same roll.

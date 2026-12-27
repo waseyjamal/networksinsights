@@ -166,9 +166,10 @@ jobs:
 
   # E2E per browser (ADR 0055), and per shard (ADR 0058). Each runs the spec files `scope` chose: the
   # whole suite, or on a tool-only change the changed tools' specs plus every shared spec. A full run
-  # splits each browser into 3 Playwright shards (9 jobs); a scoped run is 1 job per browser. The only
+  # splits Chromium and Firefox into 3 Playwright shards each and WebKit into 6 (12 jobs, ADR 0098);
+  # a scoped run is 1 job per browser. The only
   # skip is a push to main whose tree already passed (scope decides, ADR 0054). It also runs when
-  # scope fails, and then runs everything in 3 shards: an empty spec list means every spec, and an
+  # scope fails, and then runs everything in all shards: an empty spec list means every spec, and an
   # empty e2e_mode is not "scoped".
   e2e-browser:
     name: e2e-${{ matrix.browser }}-${{ matrix.shard }}
@@ -184,8 +185,13 @@ jobs:
       matrix:
         browser: [chromium, firefox, webkit]
         shard: ${{ fromJSON(needs.scope.outputs.e2e_mode == 'scoped' && '[1]' || '[1,2,3]') }}
+        # WebKit is the slowest browser: a full run gives it shards 4 to 6 as well (ADR 0098).
+        include: ${{ fromJSON(needs.scope.outputs.e2e_mode == 'scoped' && '[]' || '[{"browser":"webkit","shard":4},{"browser":"webkit","shard":5},{"browser":"webkit","shard":6}]') }}
     env:
-      SHARDS: ${{ needs.scope.outputs.e2e_mode == 'scoped' && '1' || '3' }}
+      SHARDS: ${{ needs.scope.outputs.e2e_mode == 'scoped' && '1' || (matrix.browser == 'webkit' && '6' || '3') }}
+      # Each WebKit shard's share of the tests, in per cent, so that the shards take about as long as
+      # each other (ADR 0098). One number per shard. Empty means equal shares.
+      PWTEST_SHARD_WEIGHTS: ${{ needs.scope.outputs.e2e_mode != 'scoped' && matrix.browser == 'webkit' && '9:24:20:9:28:10' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -196,7 +202,7 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter web exec playwright install --with-deps ${{ matrix.browser }}
+      - run: bash scripts/install-browsers.sh ${{ matrix.browser }}
       # The same test website id as quality: the E2E tests check the analytics scripts, and answer
       # Umami's endpoint themselves (e2e/analytics.spec.ts, ADR 0051).
       - run: pnpm build
@@ -264,10 +270,10 @@ jobs:
   # The site-wide performance budgets (ADR 0052): Lighthouse on its mobile profile, on the home page,
   # /tools/, one category page and every tool page, median of three runs each. The reports are kept
   # as an artifact per shard, pass or fail, so the numbers can be read without running it again.
-  # A full run splits the pages into 6 shards, lighthouse-1 to lighthouse-6 (ADR 0063). A pull
+  # A full run splits the pages into 7 shards, lighthouse-1 to lighthouse-7 (ADR 0063, ADR 0100). A pull
   # request that changes only tool folders measures only those tools' pages, in one job,
   # lighthouse-1. Every push to main, every other pull request, a manual run and a failed scope run
-  # all 6 shards: only a pull request ever narrows lighthouse_pages (ADR 0054).
+  # all 7 shards: only a pull request ever narrows lighthouse_pages (ADR 0054).
   lighthouse-shard:
     name: lighthouse-${{ matrix.shard }}
     needs: [quality, scope]
@@ -279,7 +285,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: ${{ fromJSON(needs.scope.outputs.lighthouse_pages != '' && '[1]' || '[1,2,3,4,5,6]') }}
+        shard: ${{ fromJSON(needs.scope.outputs.lighthouse_pages != '' && '[1]' || '[1,2,3,4,5,6,7]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -290,7 +296,7 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter web exec playwright install --with-deps chromium
+      - run: bash scripts/install-browsers.sh chromium
       # The same test website id as quality: pages carry the analytics files, as in production.
       - run: pnpm build
         env:
@@ -302,7 +308,7 @@ jobs:
         # $PAGES is a list of /<tool-id>/ paths from scope: letters, digits, dashes and slashes.
         run: |
           if [ -z "$PAGES" ]; then
-            pnpm check:lighthouse --shard "$SHARD/6" --out lighthouse-report
+            pnpm check:lighthouse --shard "$SHARD/7" --out lighthouse-report
           else
             args=()
             for page in $PAGES; do args+=(--page "$page"); done
@@ -335,7 +341,7 @@ jobs:
           if-no-files-found: ignore
 
   # The one Lighthouse gate the rest of the workflow reads (the name `lighthouse` is fixed, ADR 0025).
-  # It expects 1 job on a tool-only pull request and 6 otherwise, and passes only when the matrix
+  # It expects 1 job on a tool-only pull request and 7 otherwise, and passes only when the matrix
   # succeeded and every expected shard left a passing summary. A failed, cancelled, skipped or missing
   # shard fails it, and scripts/lighthouse-gate.ts names the shard and the pages (ADR 0063).
   lighthouse:
@@ -361,7 +367,7 @@ jobs:
       - name: Fail unless every shard passed
         env:
           SHARDS_RESULT: ${{ needs.lighthouse-shard.result }}
-          SHARD_COUNT: ${{ needs.scope.outputs.lighthouse_pages != '' && '1' || '6' }}
+          SHARD_COUNT: ${{ needs.scope.outputs.lighthouse_pages != '' && '1' || '7' }}
         run: node scripts/lighthouse-gate.ts lighthouse-summary
 
   # Deploys happen only here, in CI, and only after both checks pass (ADR 0027).

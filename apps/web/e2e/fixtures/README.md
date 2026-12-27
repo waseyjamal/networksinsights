@@ -1,9 +1,9 @@
 # E2E fixtures
 
 Small binary files the browser under test cannot make itself. Every one was made for this
-repository by the project, from drawings and text we wrote, except the four AI image fixtures and the three speech files: those are made from a
+repository by the project, from drawings and text we wrote, except the ten archives (below), the four AI image fixtures and the three speech files: the last two kinds are made from a
 public-domain photo and a public-domain recording, named below, because a portrait model needs a
-real person and a speech model needs a real voice. They are dedicated to the public domain under CC0-1.0, like the code that made them.
+real person and a speech model needs a real voice. All but the archives are dedicated to the public domain under CC0-1.0, like the code that made them.
 
 | File | What it is | Used by |
 |---|---|---|
@@ -24,6 +24,8 @@ real person and a speech model needs a real voice. They are dedicated to the pub
 | `portrait-matte.png` | 512 × 640 greyscale, MODNet's matte for `portrait.png` from onnxruntime 1.23.0 | `background-remover.spec.ts` |
 | `speech-13s.wav` | 13 s of English speech, the opening sentence of the Gettysburg Address, 24 kHz mono 16-bit PCM | `speech-to-text.spec.ts`, `subtitle-generator.spec.ts` |
 | `speech-70s.wav` | 70 s of the same reading from the same point, 16 kHz mono 16-bit PCM: three 30-second windows | `speech-to-text.spec.ts`, `subtitle-generator.spec.ts` |
+| `timeline-10s-h264-aac.mp4` | 10 s, 320 × 180, 30 fps: the upper half is dark with a white bar that grows from the left and tells the time (32 pixels a second), the lower half is red, green and blue from left to right; a 440 Hz tone sounds from 1 to 3, 4.5 to 6.5 and 6.8 to 8 s. H.264 and stereo AAC | `burn-subtitles-into-video.spec.ts`, `resize-video.spec.ts`, `auto-jump-cut.spec.ts` |
+| `timeline-10s-vp9-opus.webm` | The same clip as VP9 and Opus in WebM | the same three specs |
 | `speech-13s-vp9-opus.webm` | `speech-13s.wav` as the sound of a 13 s, 64 × 48, 4 fps test pattern: VP9 and mono Opus at 48 kHz in WebM, 63 KB | `subtitle-generator.spec.ts` |
 
 ## How they were made (2026-10-04)
@@ -82,6 +84,16 @@ ffmpeg -f lavfi -i "$A1" -ac 2 -c:a aac -b:a 64k -map_metadata -1 -fflags +bitex
 ffmpeg -f lavfi -i "$A1" -ac 2 -c:a libopus -b:a 64k -map_metadata -1 -fflags +bitexact tone-opus.ogg
 ```
 
+The two timeline clips (2026-12-24), with the same encoders:
+
+```bash
+G="if(lt(Y,90),if(lt(X,32*T),235,20)"
+V="color=c=black:s=320x180:r=30:d=10,format=rgb24,geq=r='$G,if(lt(X,107),220,0))':g='$G,if(between(X,107,212),200,0))':b='$G,if(gt(X,212),220,0))'"
+A="aevalsrc='0.4*sin(2*PI*440*t)*(between(t,1,3)+between(t,4.5,6.5)+between(t,6.8,8))':s=48000:d=10"
+ffmpeg -f lavfi -i "$V" -f lavfi -i "$A" -c:v libopenh264 -b:v 300k -pix_fmt yuv420p -c:a aac -b:a 64k -ac 2 -map_metadata -1 -movflags +faststart -fflags +bitexact timeline-10s-h264-aac.mp4
+ffmpeg -f lavfi -i "$V" -f lavfi -i "$A" -c:v libvpx-vp9 -pix_fmt yuv420p -crf 24 -b:v 0 -g 60 -row-mt 1 -cpu-used 5 -c:a libopus -b:a 48k -ac 2 -map_metadata -1 -fflags +bitexact timeline-10s-vp9-opus.webm
+```
+
 PDFs for the OCR tests are written at run time by `support/test-pdf.ts`, and files over a size
 limit are made at run time by each spec; none is kept here.
 
@@ -116,3 +128,20 @@ ffmpeg -f lavfi -i "testsrc2=size=64x48:rate=4:duration=13" -i speech-13s.wav -m
 
 The short clip is 24 kHz so the browser test also runs the tool's resampler. The words the spec
 expects are ones Whisper tiny (ADR 0068) gave for each 30-second window of these files.
+
+## The archives (2026-12-26)
+
+The files in `archives/` are test files of libarchive (https://github.com/libarchive/libarchive, folder
+`libarchive/test`, decoded from their `.uu` form and renamed), because only WinRAR can write a RAR file.
+libarchive is distributed under the BSD 2-Clause License, "Copyright (c) 2003-2018" its author(s); its
+`COPYING` file holds the full text. `rar-7z-extractor.spec.ts` and that tool's `logic.test.ts` use them.
+
+| File | Name in libarchive, after `test_read_format_` | What it is |
+|---|---|---|
+| `rar5-files.rar` | `rar5_multiple_files.rar` | RAR5, four files of 4,096 bytes |
+| `rar5-link.rar` | `rar5_symlink.rar` | RAR5 with symbolic links |
+| `rar5-locked-names.rar` | `rar5_encrypted_filenames.rar` | RAR5 with locked names, password `password` |
+| `rar5-two-passwords.rar` | `rar5_encrypted.rar` | RAR5, `d.txt` locked with `password2`, others with `password` or not at all |
+| `split.part1.rar` to `split.part4.rar` | `rar_multivolume.part0001.rar` to `part0004.rar` | One RAR4 archive in four parts |
+| `locked-names.7z` | `7zip_encryption_header.7z` | 7Z with locked names, password `12345678` |
+| `zstandard.7z` | `7zip_solid_zstd.7z` | 7Z packed with Zstandard, which 7-Zip does not open |

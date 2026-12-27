@@ -6,8 +6,27 @@
 // worker.ts reads the sound with Mediabunny (ADR 0061) and runs the model.
 
 import { safeFilename } from "@networksinsights/tool-sdk/download";
+import {
+  type Cue,
+  finalCues,
+  MAX_LINE_CHARS,
+  tidy,
+  toSrt,
+  toVtt,
+  wrapLines,
+} from "@networksinsights/tool-sdk/subtitles";
 import { TOKENS } from "@networksinsights/tool-sdk/whisper";
 
+export {
+  type Cue,
+  cueText,
+  finalCues,
+  srtTime,
+  toSrt,
+  toVtt,
+  vttTime,
+  wrapLines,
+} from "@networksinsights/tool-sdk/subtitles";
 export {
   ENGINE,
   isOutOfMemory,
@@ -25,7 +44,7 @@ export const LIMITS = {
 
 /** The subtitle rules, our own choice after common practice for readable subtitles. */
 export const CUE = {
-  maxLineChars: 42,
+  maxLineChars: MAX_LINE_CHARS,
   maxLines: 2,
   maxSeconds: 7,
   minSeconds: 1,
@@ -41,13 +60,6 @@ export type Input = Record<string, never>;
 
 /** A stretch of speech with its times in seconds from the start of the file. */
 export interface Segment {
-  start: number;
-  end: number;
-  text: string;
-}
-
-/** One subtitle: its times in seconds, and its text with a line break between its lines. */
-export interface Cue {
   start: number;
   end: number;
   text: string;
@@ -128,8 +140,6 @@ export function checkDuration(seconds: number): string | null {
   return null;
 }
 
-const tidy = (text: string) => text.replace(/\s+/g, " ").trim();
-
 /**
  * The segments in time order, with their text tidied, empty ones left out, and each one ending
  * no later than the next one starts.
@@ -200,28 +210,6 @@ export function groupWords(words: readonly string[], pieces: number): string[][]
 }
 
 /**
- * A subtitle's text in at most two lines of 42 characters, cut at the space that leaves the two
- * lines closest in length. Text that cannot fit, such as one very long word, stays as it is.
- */
-export function wrapLines(text: string): string {
-  const line = tidy(text);
-  if (line.length <= CUE.maxLineChars) return line;
-  let best = -1;
-  let bestScore = Infinity;
-  for (let i = line.indexOf(" "); i >= 0; i = line.indexOf(" ", i + 1)) {
-    const left = i;
-    const right = line.length - i - 1;
-    const over = Math.max(0, left - CUE.maxLineChars) + Math.max(0, right - CUE.maxLineChars);
-    const score = over * 1000 + Math.abs(left - right);
-    if (score < bestScore) {
-      bestScore = score;
-      best = i;
-    }
-  }
-  return best < 0 ? line : `${line.slice(0, best)}\n${line.slice(best + 1)}`;
-}
-
-/**
  * The subtitles of a file: each segment cut into lines of at most 84 characters and 7 seconds
  * (unless a single word is longer), with time shared out by the length of each line, then any
  * line under 1 second stretched up to 1 second, never into the next line nor past the end.
@@ -254,61 +242,6 @@ export function buildCues(segments: readonly Segment[], durationSeconds: number)
       cue.end - cue.start < CUE.minSeconds ? Math.min(cue.start + CUE.minSeconds, limit) : cue.end;
     return { start: cue.start, end: Math.max(end, cue.end), text: cue.text };
   });
-}
-
-/** A subtitle's text as the visitor left it: lines tidied, empty lines dropped. */
-export function cueText(text: string): string {
-  return text
-    .split(/\r\n|\r|\n/)
-    .map(tidy)
-    .filter((line) => line !== "")
-    .join("\n");
-}
-
-/** The subtitles with text, their text tidied. */
-export function finalCues(cues: readonly Cue[]): Cue[] {
-  return cues.map((cue) => ({ ...cue, text: cueText(cue.text) })).filter((cue) => cue.text !== "");
-}
-
-const clock = (seconds: number, separator: "," | ".") => {
-  const ms = Math.max(0, Math.round(seconds * 1000));
-  const h = Math.floor(ms / 3_600_000);
-  const m = Math.floor((ms % 3_600_000) / 60_000);
-  const s = Math.floor((ms % 60_000) / 1000);
-  const pad = (value: number, width = 2) => String(value).padStart(width, "0");
-  return `${pad(h)}:${pad(m)}:${pad(s)}${separator}${pad(ms % 1000, 3)}`;
-};
-
-/** Seconds as an SRT time: 00:01:02,345. */
-export const srtTime = (seconds: number) => clock(seconds, ",");
-
-/** Seconds as a WebVTT time: 00:01:02.345. */
-export const vttTime = (seconds: number) => clock(seconds, ".");
-
-/**
- * SubRip: numbered blocks with CRLF line ends, as SubRip itself wrote them. An arrow in the
- * text would read as a time line, so "-->" becomes "->".
- */
-export function toSrt(cues: readonly Cue[]): string {
-  return finalCues(cues)
-    .map(
-      (cue, index) =>
-        `${index + 1}\r\n${srtTime(cue.start)} --> ${srtTime(cue.end)}\r\n${cue.text
-          .replaceAll("-->", "->")
-          .replaceAll("\n", "\r\n")}\r\n`,
-    )
-    .join("\r\n");
-}
-
-const escapeVtt = (text: string) =>
-  text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-
-/** WebVTT: the header, then each cue's times and text, with &, < and > written as entities. */
-export function toVtt(cues: readonly Cue[]): string {
-  const blocks = finalCues(cues).map(
-    (cue) => `${vttTime(cue.start)} --> ${vttTime(cue.end)}\n${escapeVtt(cue.text)}\n`,
-  );
-  return `WEBVTT\n\n${blocks.join("\n")}`;
 }
 
 /** The words only, as one paragraph. */
