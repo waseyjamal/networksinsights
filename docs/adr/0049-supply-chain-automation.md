@@ -5,6 +5,8 @@ Date: 2026-09-24
 
 Extends [ADR 0019](0019-supply-chain-policy.md) (exact versions, three-day minimum release age, build scripts denied) and [ADR 0017](0017-license-policy.md) (licence policy).
 
+Amended by [ADR 0101](0101-a-tuner-a-teleprompter-and-rar-files.md): one more licence exception, for `7z-wasm` 1.2.0 only.
+
 ## Context
 
 ADR 0019 made every install careful. Nothing made updates happen, found a known vulnerability in a package already installed, or checked a transitive dependency's licence. The repository is private on the GitHub Free plan, so GitHub's dependency-review action, which would do some of this, is not available (it needs GitHub Code Security or Advanced Security on a private repository).

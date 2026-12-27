@@ -31,6 +31,7 @@ updates:
     # to the libraries in tools/package.json. Security alerts still appear, and pnpm audit in CI
     # still fails on any advisory in them.
     ignore:
+      - dependency-name: "7z-wasm"
       - dependency-name: "@embedpdf/pdfium"
       - dependency-name: "@expo-google-fonts/andika"
       - dependency-name: "@expo-google-fonts/great-vibes"

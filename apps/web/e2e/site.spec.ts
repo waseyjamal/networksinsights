@@ -90,6 +90,9 @@ test("the Credits page keeps the open-source notices", async ({ page, request })
   await expect(
     page.locator('[data-credit-source="libheif-js (libheif and libde265)"] a'),
   ).toHaveCount(4);
+  await expect(page.locator('[data-credit-notice="7z-wasm (7-Zip)"]')).toContainText(
+    "may not be used to develop a RAR (WinRAR) compatible archiver",
+  );
   const links = await page
     .locator('a[href^="/vendor/"]')
     .evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href") ?? ""));

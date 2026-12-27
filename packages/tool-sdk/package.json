@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./archive-names": "./src/archive-names.ts",
     "./download": "./src/download.ts",
     "./worker": "./src/worker.ts",
     "./whisper": "./src/whisper.ts",
@@ -20,6 +21,7 @@
     "./label-sheets": "./src/label-sheets.ts",
     "./list-file": "./src/list-file.ts",
     "./lists": "./src/lists.ts",
+    "./microphone": "./src/microphone.ts",
     "./model-files": "./src/model-files.ts",
     "./zip": "./src/zip.ts",
     "./xml": "./src/xml.ts",

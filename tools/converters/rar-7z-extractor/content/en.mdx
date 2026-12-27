@@ -1,0 +1,47 @@
+RAR and 7Z Extractor opens .rar and .7z files in your browser and saves what is inside, with nothing to install. It is for the moment someone sends you an archive and your phone or work computer cannot open it. The archive is unpacked on your own device, so private files stay private, even when they are locked with a password.
+
+## How to use
+
+1. Drop the RAR or 7Z file on the page, or click to choose it. If it was split into parts, choose all the parts together.
+2. If the archive has a password, write it when the page asks. Some archives hide even the names of their files until then.
+3. Look through the list. In a long one, write a part of a name under **Find a file**.
+4. Press the button beside a file to save that one, or **Save all as a ZIP** to get everything, folders included, in a format every device can open.
+
+The first archive takes a moment longer, because the unpacking program loads with it.
+
+## Examples
+
+- **An archive from a client on a phone.** Open photos.rar, save the two pictures you need, and leave the rest where they are.
+- **A download in parts.** Choose backup.part1.rar, backup.part2.rar and backup.part3.rar in one go. The same works for backup.7z.001 and the parts after it, and for old sets that end in .rar, .r00 and .r01.
+- **Turning a RAR into a ZIP.** Open it, press **Save all as a ZIP**, and send the ZIP to someone who has no program for RAR files.
+
+## Limits
+
+- All parts together may be up to 500 MB, with up to 10,000 files and folders inside, unpacking to at most 1 GB at a time. A phone with little memory may stop sooner.
+- It opens archives and does not make RAR or 7Z files. For making and opening ZIP files, use the ZIP tool on this site.
+- A forgotten password cannot be found or removed here.
+- Archives that unpack themselves (.exe) are not opened, and neither are 7Z files packed with Zstandard.
+- Links inside an archive are left out. A file that is damaged is named and never saved as if it were whole.
+- Unpacking a file does not make it safe. If you do not know the sender, do not open programs you find inside.
+
+## FAQ
+
+### Is my archive uploaded?
+
+No. A background worker on this page reads it from your disk and unpacks it in the memory of your browser. Neither the archive, nor its password, nor the files inside are sent anywhere.
+
+### Which program does the unpacking?
+
+7-Zip, the open source archiver, in a build for browsers called 7z-wasm. This site serves it unchanged. Its licences are on the credits page.
+
+### Why does it say the password is wrong when I am sure of it?
+
+Check for capital letters and for a space copied along at either end. An archive can also hold files locked with different passwords: save those one at a time, each with its own password.
+
+### Can it repair a broken archive?
+
+No. When some files are damaged, the others still go into the ZIP and the page names the ones left out. If the whole archive is unreadable, download it again, because an interrupted download is the usual cause.
+
+### What happens to the password I write?
+
+It is used to unpack this archive and is held only while the page is open. It is not stored, and it is gone when you open another archive or close the page.

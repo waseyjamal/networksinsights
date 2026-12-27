@@ -124,6 +124,19 @@ describe("checkLicenses", () => {
     expect(ALLOWED_LICENSES.has("LGPL-3.0")).toBe(false);
   });
 
+  it("allows 7-Zip's licences for 7z-wasm 1.2.0 only (ADR 0101)", () => {
+    const seven = (name: string, version: string) => ({
+      name,
+      versions: [version],
+      license: "SEE LICENSE IN License.txt",
+    });
+    expect(checkLicenses([seven("7z-wasm", "1.2.0")])).toEqual([]);
+    expect(checkLicenses([seven("7z-wasm", "1.3.0")])).toHaveLength(1);
+    expect(checkLicenses([seven("7z-wasm-lookalike", "1.2.0")])).toHaveLength(1);
+    expect(checkLicenses([pkg("other", "LicenseRef-unRAR")])).toHaveLength(1);
+    expect(ALLOWED_LICENSES.has("LGPL-2.1-or-later")).toBe(false);
+  });
+
   it("still rejects LGPL for every other package", () => {
     expect(checkLicenses([pkg("heic-to", "LGPL-3.0")])).toHaveLength(1);
     expect(checkLicenses([pkg("libheif-js-lookalike", "LGPL-3.0")])).toHaveLength(1);

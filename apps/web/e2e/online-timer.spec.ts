@@ -119,7 +119,7 @@ test("a link fills the form in, and a wrong length is refused", async ({ page })
   await expect(page.locator("#online-timer-error")).toContainText("The longest timer is 99 hours");
 });
 
-test("only this page and Alarm Clock may keep the screen on", async ({ page, request }) => {
+test("only a page named for it may keep the screen on", async ({ page, request }) => {
   const headers = (await request.get(PATH)).headers();
   expect(headers["permissions-policy"]).toBe(permissionsPolicy(["screen-wake-lock"]));
   const other = (await request.get("/stopwatch/")).headers();

@@ -3,6 +3,7 @@
 // that proves a file came out whole, with no DOM, no network and no top-level statements
 // (docs/tool-contract.md, "logic.ts: what pure means"). worker.ts reads the bytes and runs fflate.
 
+import { cleanPath, formatSize, uniqueName } from "@networksinsights/tool-sdk/archive-names";
 import { safeFilename } from "@networksinsights/tool-sdk/download";
 import {
   crc32,
@@ -16,8 +17,19 @@ import {
   type ZipRecord,
 } from "@networksinsights/tool-sdk/zip";
 
-// The central-directory reader is shared with every tool that opens a ZIP (ADR 0087).
-export { crc32, dataOffset, decodeName, TAIL_BYTES, type ZipDirectory, type ZipRecord };
+// The central-directory reader is shared with every tool that opens a ZIP (ADR 0087), and the cleaning
+// of names with RAR and 7Z Extractor (ADR 0101).
+export {
+  cleanPath,
+  crc32,
+  dataOffset,
+  decodeName,
+  formatSize,
+  TAIL_BYTES,
+  uniqueName,
+  type ZipDirectory,
+  type ZipRecord,
+};
 
 /** The limits the manifest declares and the page enforces: one source for both. */
 export const LIMITS = {
@@ -89,43 +101,6 @@ export type Parsed = { ok: true; records: ZipRecord[] } | { ok: false; message: 
 export function readDirectory(bytes: Uint8Array, expected: number): Parsed {
   const parsed = read(bytes, expected);
   return parsed.ok ? parsed : { ok: false, message: messageOf(parsed.problem) };
-}
-
-/**
- * A name made safe to show and save: backslashes become slashes, a drive letter and leading
- * slashes go, "." and ".." folders go (no file can climb out of its folder), and control
- * characters are dropped. Returns the cleaned path and whether anything changed.
- */
-export function cleanPath(name: string): { path: string; changed: boolean } {
-  const parts = name
-    .replaceAll("\\", "/")
-    .replace(/^[a-zA-Z]:/, "")
-    .split("/")
-    .map((part) =>
-      [...part].filter((char) => char.charCodeAt(0) >= 32 && char.charCodeAt(0) !== 127).join(""),
-    )
-    .filter((part) => part !== "" && part !== "." && part !== "..");
-  const path = parts.join("/");
-  return { path, changed: path !== name.replace(/\/$/, "") };
-}
-
-/** "notes.txt" taken → "notes (2).txt", then "notes (3).txt". */
-export function uniqueName(name: string, taken: Set<string>): string {
-  const key = (value: string) => value.toLowerCase();
-  if (!taken.has(key(name))) {
-    taken.add(key(name));
-    return name;
-  }
-  const dot = name.lastIndexOf(".");
-  const stem = dot > 0 ? name.slice(0, dot) : name;
-  const extension = dot > 0 ? name.slice(dot) : "";
-  for (let n = 2; ; n++) {
-    const candidate = `${stem} (${n})${extension}`;
-    if (!taken.has(key(candidate))) {
-      taken.add(key(candidate));
-      return candidate;
-    }
-  }
 }
 
 const METHOD_NAMES: Record<number, string> = {
@@ -236,23 +211,6 @@ export function planCreate(files: ReadonlyArray<{ name: string; size: number }>)
 /** Whether a file looks like a ZIP, by type or extension. */
 export function isZipFile(file: { name: string; type: string }): boolean {
   return /zip/i.test(file.type) || /\.zip$/i.test(file.name);
-}
-
-/** Bytes as the page shows them: "1 GB", "12.5 MB", "980 KB", "512 bytes". */
-export function formatSize(bytes: number): string {
-  const units = [
-    ["GB", 1024 ** 3],
-    ["MB", 1024 ** 2],
-    ["KB", 1024],
-  ] as const;
-  for (const [unit, size] of units) {
-    if (bytes >= size) {
-      const value = bytes / size;
-      const shown = Number.isInteger(value) ? String(value) : value.toFixed(1);
-      return `${shown} ${unit}`;
-    }
-  }
-  return `${bytes} ${bytes === 1 ? "byte" : "bytes"}`;
 }
 
 /** Jobs for the worker. A ZIP is listed once, then each file is extracted when asked for. */

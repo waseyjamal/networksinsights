@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { TEXT_FONT_URL } from "../../../../packages/tool-sdk/src/canvas-text";
 import { PDFJS_ASSETS as SHARED_PDFJS_ASSETS } from "../../../../packages/tool-sdk/src/pdfjs-worker";
+import { SEVEN_ASSETS } from "../../../../tools/converters/rar-7z-extractor/logic";
 import { LIBHEIF_ASSETS } from "../../../../tools/image/heic-to-jpg/logic";
 import {
   PDFJS_ASSETS as OCR_PDFJS_ASSETS,
@@ -19,6 +20,7 @@ import { LIBHEIF_BASE, LIBHEIF_FILES, LIBHEIF_VERSION } from "./libheif";
 import { MIGAN, MODELS, modelBase, modelFilePath, SPLIT_MODELS } from "./models";
 import { ONNXRUNTIME_VERSION } from "./onnxruntime";
 import { PDFJS_BASE, PDFJS_VENDOR_FOLDERS, PDFJS_VERSION } from "./pdfjs";
+import { SEVEN_BASE, SEVEN_FILES } from "./seven";
 import { TESSERACT_BASE, TESSERACT_FILES, TESSERACT_VERSION } from "./tesseract";
 
 const repo = join(import.meta.dirname, "..", "..", "..", "..");
@@ -118,7 +120,23 @@ describe("credits", () => {
     expect(libheif?.notice).toContain("GNU Lesser General Public License");
     expect(libheif?.notice).toContain(`${LIBHEIF_BASE}libheif.wasm`);
     expect(libheif?.licenseFiles).toEqual([`${LIBHEIF_BASE}LICENSE.txt`]);
-    expect(credits.filter((credit) => credit.license.includes("LGPL"))).toHaveLength(2);
+    expect(credits.filter((credit) => credit.license.includes("LGPL"))).toHaveLength(3);
+  });
+
+  it("credits 7-Zip with the unRAR restriction, its source and both licences (ADR 0101)", () => {
+    const seven = credits.find((credit) => credit.name.startsWith("7z-wasm"));
+    expect(seven?.version).toBe(toolsPackage.dependencies["7z-wasm"]);
+    expect(SEVEN_ASSETS).toBe(SEVEN_BASE);
+    expect(seven?.notice).toContain("GNU Lesser General Public License, version 2.1");
+    expect(seven?.notice).toContain(
+      "may not be used to develop a RAR (WinRAR) compatible archiver",
+    );
+    expect(seven?.notice).toContain(`${SEVEN_BASE}7zz.wasm`);
+    expect(seven?.sourceUrls).toContain("https://github.com/ip7z/7zip");
+    expect(seven?.licenseFiles).toEqual([
+      `${SEVEN_BASE}License.txt`,
+      `${SEVEN_BASE}unRarLicense.txt`,
+    ]);
   });
 
   it("credits LAME with its exact source, its licence and the unmodified wasm (ADR 0064)", () => {
@@ -180,6 +198,10 @@ describe("credits", () => {
       if (url.startsWith(LIBHEIF_BASE)) {
         const name = url.slice(LIBHEIF_BASE.length);
         expect(Object.values(LIBHEIF_FILES) as string[], url).toContain(name);
+        continue;
+      }
+      if (url.startsWith(SEVEN_BASE)) {
+        expect(Object.values(SEVEN_FILES) as string[], url).toContain(url.slice(SEVEN_BASE.length));
         continue;
       }
       if (url.startsWith(LAME_BASE)) {

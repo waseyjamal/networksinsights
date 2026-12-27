@@ -11,6 +11,7 @@ import {
 } from "../src/config/headers";
 import { LIBHEIF_BASE } from "../src/config/libheif";
 import { PDFJS_BASE } from "../src/config/pdfjs";
+import { SEVEN_BASE } from "../src/config/seven";
 import { TESSERACT_BASE } from "../src/config/tesseract";
 import { headerPolicy, readPage } from "../src/lib/security/headers-file";
 import { edgePort, edgeURL } from "./edge";
@@ -99,14 +100,16 @@ const isEmbeddable = (path: string) =>
   );
 
 test.describe("security headers on every response", () => {
-  test("exactly six pages have a permission, each only its own (ADR 0079, ADR 0085, ADR 0088)", () => {
+  test("exactly eight pages have a permission, each only its own (ADR 0079, 0085, 0088, 0101)", () => {
     const granting = everyPath.filter((path) => grantedOn(path).length > 0);
     expect(granting.sort()).toEqual([
       "/alarm-clock/",
       "/gamepad-tester/",
+      "/guitar-tuner/",
       "/microphone-test/",
       "/online-timer/",
       "/screen-recorder/",
+      "/teleprompter/",
       "/webcam-test/",
     ]);
     expect(granting.map((path) => [path, [...grantedOn(path)].sort()])).toEqual(
@@ -114,8 +117,10 @@ test.describe("security headers on every response", () => {
         ["/alarm-clock/", ["screen-wake-lock"]],
         ["/online-timer/", ["screen-wake-lock"]],
         ["/gamepad-tester/", ["gamepad"]],
+        ["/guitar-tuner/", ["microphone", "screen-wake-lock"]],
         ["/microphone-test/", ["microphone"]],
         ["/screen-recorder/", ["display-capture", "microphone"]],
+        ["/teleprompter/", ["screen-wake-lock"]],
         ["/webcam-test/", ["camera"]],
       ]),
     );
@@ -171,7 +176,11 @@ test.describe("cache headers", () => {
   test("versioned vendor folders are immutable for a year, Tesseract's is not (ADR 0061)", async ({
     request,
   }) => {
-    for (const path of [`${PDFJS_BASE}cmaps/LICENSE.txt`, `${LIBHEIF_BASE}LICENSE.txt`]) {
+    for (const path of [
+      `${PDFJS_BASE}cmaps/LICENSE.txt`,
+      `${LIBHEIF_BASE}LICENSE.txt`,
+      `${SEVEN_BASE}License.txt`,
+    ]) {
       const response = await request.get(path);
       expect(response.status(), path).toBe(200);
       expect(response.headers()["cache-control"], path).toBe(IMMUTABLE);
