@@ -1,4 +1,4 @@
-// The ONNX Runtime check (ADR 0066, ADR 0068): the AI engine reaches only the pages of the tools that use it.
+// The ONNX Runtime check (ADR 0066, ADR 0068, ADR 0102): the AI engine reaches only the pages of the tools that use it.
 // Every other page must load none of it, not even on demand, and the engine's WebAssembly must be
 // in the build exactly once, as the unmodified file in its vendor folder, never inside a bundle.
 // `pnpm check:budgets` runs it on the build output.
@@ -20,6 +20,7 @@ export const ONNXRUNTIME_PAGES = [
   "object-remover/index.html",
   "speech-to-text/index.html",
   "subtitle-generator/index.html",
+  "vocal-remover/index.html",
 ];
 
 /** "a", "a and b", "a, b and c". */

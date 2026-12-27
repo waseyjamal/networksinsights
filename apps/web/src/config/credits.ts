@@ -6,7 +6,7 @@
 import { FONT_PACKAGES, fontBase } from "./fonts";
 import { LAME_BASE, LAME_SOURCE } from "./lame";
 import { LIBHEIF_BASE } from "./libheif";
-import { MIGAN, MODELS, modelBase, modelFilePath, WHISPER } from "./models";
+import { MIGAN, MODELS, modelBase, modelFilePath, SPLEETER, WHISPER } from "./models";
 import { ONNXRUNTIME_BASE, ONNXRUNTIME_VERSION } from "./onnxruntime";
 import { PDFJS_BASE, publishedName } from "./pdfjs";
 import { SEVEN_BASE } from "./seven";
@@ -129,7 +129,7 @@ export const credits: readonly Credit[] = [
     license: "MIT AND LGPL-2.0-or-later",
     url: "https://github.com/arseneyr/wasm-media-encoders",
     usedFor:
-      "Encoding MP3 files in Video to MP3 and Audio to MP3: LAME 3.100 compiled to WebAssembly, with its decoder left out",
+      "Encoding MP3 files in Video to MP3, Audio to MP3 and Vocal Remover: LAME 3.100 compiled to WebAssembly, with its decoder left out",
     licenseFiles: [`${LAME_BASE}LICENSE.txt`],
     sourceUrls: [
       "https://github.com/arseneyr/wasm-media-encoders/tree/v0.7.0",
@@ -325,7 +325,7 @@ export const credits: readonly Credit[] = [
     version: ONNXRUNTIME_VERSION,
     license: "MIT",
     url: "https://github.com/microsoft/onnxruntime",
-    usedFor: `Running the AI models of Image Upscaler, Background Remover, Speech to Text and Auto Subtitle Generator in the browser: the plain WebAssembly backend, on one thread, served unmodified from ${ONNXRUNTIME_BASE}`,
+    usedFor: `Running the AI models of Image Upscaler, Background Remover, Object Remover, Speech to Text, Auto Subtitle Generator and Vocal Remover in the browser: the plain WebAssembly backend, on one thread, served unmodified from ${ONNXRUNTIME_BASE}`,
     sourceUrls: [
       `https://github.com/microsoft/onnxruntime/tree/v${ONNXRUNTIME_VERSION}`,
       `https://github.com/microsoft/onnxruntime/blob/v${ONNXRUNTIME_VERSION}/ThirdPartyNotices.txt`,
@@ -388,6 +388,21 @@ export const credits: readonly Credit[] = [
     sourceUrls: ["https://github.com/Picsart-AI-Research/MI-GAN", MIGAN.source],
     notice:
       'MI-GAN: A Simple Baseline for Image Inpainting on Mobile Devices, by Andranik Sargsyan, Shant Navasardyan, Xingqian Xu and Humphrey Shi. MIT License. Copyright (c) 2024 Picsart AI Research (PAIR). Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.',
+  },
+  {
+    name: "Spleeter 2 stems (music separation model)",
+    version: "Spleeter v1.4.0 2stems, as csukuangfj/sherpa-onnx-spleeter-2stems-fp16 93ba7719",
+    license: SPLEETER.license,
+    url: "https://github.com/deezer/spleeter",
+    usedFor:
+      "The model of Vocal Remover: Spleeter by Deezer Research, in the 16-bit ONNX files the k2-fsa project made of it with sherpa-onnx, unmodified (ADR 0102)",
+    licenseFiles: [modelFilePath(SPLEETER.id, SPLEETER.files[2])],
+    sourceUrls: [
+      "https://github.com/deezer/spleeter",
+      "https://github.com/k2-fsa/sherpa-onnx",
+      SPLEETER.source,
+    ],
+    notice: `Spleeter: a fast and efficient music source separation tool with pre-trained models, by Romain Hennequin, Anis Khlif, Felix Voituret and Manuel Moussallam (Journal of Open Source Software, 2020). MIT License. Copyright (c) 2019-present, Deezer SA. ${MIT_TERMS} The conversion to ONNX is by the k2-fsa project (sherpa-onnx, Xiaomi Corporation), whose scripts are under the Apache License 2.0. ${APACHE_TERMS}`,
   },
   {
     name: "@pdf-lib/fontkit (fontkit, with the Brotli decoder it bundles)",

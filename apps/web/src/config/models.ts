@@ -136,8 +136,38 @@ export const MIGAN = {
   unknown
 >;
 
-/** The models served as several files, each under the start of its own hash (ADR 0068, ADR 0084). */
-export const SPLIT_MODELS = [WHISPER, MIGAN] as const;
+/**
+ * Spleeter's 2-stem model for Vocal Remover (ADR 0102): Deezer's weights as two 16-bit ONNX networks,
+ * one for the voice and one for the music, converted by the k2-fsa project (sherpa-onnx) and
+ * unmodified, at a pinned revision. Every weight was compared with Deezer's own release. Each file is
+ * under Cloudflare's 25 MiB limit, so neither is cut.
+ */
+export const SPLEETER = {
+  id: "spleeter-2stems",
+  license: "MIT",
+  source:
+    "https://huggingface.co/csukuangfj/sherpa-onnx-spleeter-2stems-fp16/tree/93ba771920ade509f8cbd6825b1a90856c797e08",
+  files: [
+    {
+      name: "vocals.fp16.onnx",
+      sha256: "24cef84aedcd1fe87c0b743ef3370ad34dc1fabf6c9014d6128a75a538c7b668",
+      bytes: 19_681_017,
+    },
+    {
+      name: "accompaniment.fp16.onnx",
+      sha256: "d14cea55793cc531a5875f5f4da08207d1c5ab9292e8e0099a104eecb014fcc0",
+      bytes: 19_681_024,
+    },
+    {
+      name: "LICENSE.txt",
+      sha256: "b15e40c921ec6fe997e0d88ddab9c26fb915bebbbb9496530d3f98f317d4325a",
+      bytes: 1_075,
+    },
+  ],
+} as const satisfies { id: string; files: readonly ModelFile[] } & Record<string, unknown>;
+
+/** The models served as several files, each under the start of its own hash (ADR 0068, ADR 0084, ADR 0102). */
+export const SPLIT_MODELS = [WHISPER, MIGAN, SPLEETER] as const;
 
 /** Where one file of a split model is served: the model's id, then the start of the file's hash. */
 export const modelFilePath = (id: string, file: ModelFile) =>
