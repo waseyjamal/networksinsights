@@ -4,6 +4,15 @@
 // sound with Mediabunny (ADR 0061), passes RNNoise in as a FrameDenoiser (ADR 0083) and encodes
 // M4A or OGG with the browser's WebCodecs where it can.
 
+// The resampler and the WAV writer are shared with Vocal Remover (ADR 0102).
+export {
+  RESAMPLE_CHUNK,
+  resample,
+  resampledLength,
+  sameChannels,
+  wavBytes,
+} from "@networksinsights/tool-sdk/sound";
+
 export const LIMITS = {
   /** 100 MB per file: our own choice, as in Audio Silence Remover. */
   maxInputBytes: 100 * 1024 * 1024,
@@ -32,9 +41,6 @@ export const LITTLE_VOICE = 5;
  * job stops by itself and the worker is not terminated under the next job.
  */
 export const PROGRESS_FRAMES = 40;
-/** The resampler lets the worker hear Cancel after every this many output samples (one second). */
-export const RESAMPLE_CHUNK = 48_000;
-
 export const OUTPUTS = {
   wav: { label: "WAV (16-bit)", extension: "wav", mime: "audio/wav" },
   m4a: { label: "M4A (AAC)", extension: "m4a", mime: "audio/mp4" },
@@ -134,90 +140,6 @@ export function isPcm(codec: string | null): boolean {
   return codec?.startsWith("pcm-") ?? false;
 }
 
-/** Half the width of the resampling filter, in zero crossings of its sinc. */
-const SINC_ZEROS = 16;
-/** Table entries between two zero crossings; values between them are interpolated. */
-const TABLE_STEPS = 128;
-/** The Kaiser window's shape: about 80 dB of stopband. */
-const KAISER_BETA = 8.6;
-/** When the rate goes down, the filter cuts a little below the new Nyquist frequency. */
-const DOWN_CUTOFF = 0.97;
-
-/** The modified Bessel function of order 0, by its series. */
-function bessel0(x: number): number {
-  let sum = 1;
-  let term = 1;
-  for (let k = 1; k < 60; k++) {
-    term *= (x / (2 * k)) ** 2;
-    sum += term;
-    if (term < sum * 1e-15) break;
-  }
-  return sum;
-}
-
-/** One side of a Kaiser-windowed sinc, sampled TABLE_STEPS times per zero crossing. */
-function kernelTable(): Float64Array {
-  const size = SINC_ZEROS * TABLE_STEPS;
-  const table = new Float64Array(size + 2);
-  const norm = bessel0(KAISER_BETA);
-  for (let i = 0; i <= size; i++) {
-    const x = i / TABLE_STEPS;
-    const sinc = x === 0 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x);
-    const r = x / SINC_ZEROS;
-    table[i] = (sinc * bessel0(KAISER_BETA * Math.sqrt(Math.max(0, 1 - r * r)))) / norm;
-  }
-  return table;
-}
-
-/** How many samples a recording of `length` samples has at another rate. */
-export function resampledLength(length: number, from: number, to: number): number {
-  return Math.round((length * to) / from);
-}
-
-/**
- * The sound at another sample rate, by band-limited interpolation with a Kaiser-windowed sinc.
- * Going down, it first removes what the new rate cannot hold, so nothing folds back as noise.
- * `onChunk` is awaited after every RESAMPLE_CHUNK output samples; the worker checks Cancel there.
- */
-export async function resample(
-  plane: Float32Array,
-  from: number,
-  to: number,
-  onChunk?: () => Promise<void> | void,
-): Promise<Float32Array> {
-  if (from === to) return plane.slice();
-  const out = new Float32Array(resampledLength(plane.length, from, to));
-  const table = kernelTable();
-  const size = SINC_ZEROS * TABLE_STEPS;
-  const scale = to < from ? (to / from) * DOWN_CUTOFF : 1;
-  const reach = SINC_ZEROS / scale;
-  const last = plane.length - 1;
-  for (let j = 0; j < out.length; j++) {
-    const t = (j * from) / to;
-    const first = Math.max(0, Math.ceil(t - reach));
-    const end = Math.min(last, Math.floor(t + reach));
-    let sum = 0;
-    for (let i = first; i <= end; i++) {
-      const x = Math.abs(t - i) * scale * TABLE_STEPS;
-      const k = Math.floor(x);
-      if (k >= size) continue;
-      const below = table[k] ?? 0;
-      sum += (plane[i] ?? 0) * (below + ((table[k + 1] ?? 0) - below) * (x - k));
-    }
-    out[j] = sum * scale;
-    if (onChunk && (j + 1) % RESAMPLE_CHUNK === 0) await onChunk();
-  }
-  return out;
-}
-
-/** Whether two channels hold the same sound, so cleaning one is enough. */
-export function sameChannels(planes: readonly Float32Array[]): boolean {
-  const [left, right] = planes;
-  if (!left || !right || planes.length !== 2 || left.length !== right.length) return false;
-  for (let i = 0; i < left.length; i++) if (left[i] !== right[i]) return false;
-  return true;
-}
-
 /** What worker.ts passes in: RNNoise's denoise state, which cleans one frame in place. */
 export interface FrameDenoiser {
   /** Cleans 480 samples at 48 kHz in place and returns the probability that they hold voice. */
@@ -276,39 +198,6 @@ export async function denoise(
 /** The share of voice frames in whole percent; 0 for an empty recording. */
 export function voicePercent(voiceFrames: number, frames: number): number {
   return frames === 0 ? 0 : Math.round((voiceFrames / frames) * 100);
-}
-
-/** A 16-bit PCM WAV file of the planes. */
-export function wavBytes(planes: readonly Float32Array[], sampleRate: number): Uint8Array {
-  const channels = planes.length;
-  const frames = planes[0]?.length ?? 0;
-  const dataBytes = frames * channels * 2;
-  const bytes = new Uint8Array(44 + dataBytes);
-  const view = new DataView(bytes.buffer);
-  const text = (at: number, value: string) => {
-    for (let i = 0; i < value.length; i++) bytes[at + i] = value.charCodeAt(i);
-  };
-  text(0, "RIFF");
-  view.setUint32(4, 36 + dataBytes, true);
-  text(8, "WAVEfmt ");
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true);
-  view.setUint16(22, channels, true);
-  view.setUint32(24, sampleRate, true);
-  view.setUint32(28, sampleRate * channels * 2, true);
-  view.setUint16(32, channels * 2, true);
-  view.setUint16(34, 16, true);
-  text(36, "data");
-  view.setUint32(40, dataBytes, true);
-  let at = 44;
-  for (let frame = 0; frame < frames; frame++) {
-    for (const plane of planes) {
-      const value = Math.max(-1, Math.min(1, plane[frame] ?? 0));
-      view.setInt16(at, Math.round(value < 0 ? value * 0x8000 : value * 0x7fff), true);
-      at += 2;
-    }
-  }
-  return bytes;
 }
 
 /** `talk.m4a` becomes `talk-clean.wav`, in the format chosen. */

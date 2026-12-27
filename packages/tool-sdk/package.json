@@ -50,6 +50,7 @@
     "./saved-work": "./src/saved-work.ts",
     "./services": "./src/services.ts",
     "./silence": "./src/silence.ts",
+    "./sound": "./src/sound.ts",
     "./subtitles": "./src/subtitles.ts",
     "./tree-layout": "./src/tree-layout.ts",
     "./video": "./src/video.ts",

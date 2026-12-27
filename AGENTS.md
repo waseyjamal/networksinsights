@@ -144,6 +144,9 @@ Tools:
   Whisper's decoder; the worker checks each part and the joined model. The model also redraws around the hole, so
   `logic.ts` keeps its colours only inside the marks widened by 4 pixels: no other pixel may change. The shared
   checks are `@networksinsights/tool-sdk/model-files`. No other inpainting model.
+- Vocal Remover runs Deezer's Spleeter, 2 stems (MIT, as k2-fsa's 16-bit ONNX files at 93ba7719), with ONNX Runtime Web from
+  its `worker.ts` (ADR 0102). Never Demucs, Open-Unmix or another model trained on MUSDB18, which forbids commercial use. The
+  music is the song minus the voice. The resampler and WAV writer are `@networksinsights/tool-sdk/sound`, shared with Audio Noise Remover.
 - `/vendor/<name>/<version>/*` is cached for a year only when the folder holds unmodified files of the one
   package whose exact version it names (`versionedVendorPaths`, ADR 0061). Tesseract's folder is not.
 - A raised JavaScript budget goes in the manifest's `budget` field with a reason; never in the page.

@@ -13,11 +13,12 @@ import { PDFJS_ASSETS } from "../../../../tools/pdf/pdf-to-jpg/logic";
 import { FONT_FILES } from "../../../../tools/pdf/word-to-pdf/logic";
 import { MP3_WASM_URL as AUDIO_MP3_WASM } from "../../../../tools/video-audio/audio-to-mp3/logic";
 import { MP3_WASM_URL } from "../../../../tools/video-audio/video-to-mp3/logic";
+import { MP3_WASM_URL as VOCAL_MP3_WASM } from "../../../../tools/video-audio/vocal-remover/logic";
 import { credits, FREETYPE_NOTICE, LIBFLAC_NOTICE, RNNOISE_NOTICE, ZLIB_NOTICE } from "./credits";
 import { FONT_PACKAGES, FONT_URLS, fontBase } from "./fonts";
 import { LAME_BASE, LAME_FILES, LAME_PACKAGE_VERSION, LAME_SOURCE } from "./lame";
 import { LIBHEIF_BASE, LIBHEIF_FILES, LIBHEIF_VERSION } from "./libheif";
-import { MIGAN, MODELS, modelBase, modelFilePath, SPLIT_MODELS } from "./models";
+import { MIGAN, MODELS, modelBase, modelFilePath, SPLEETER, SPLIT_MODELS } from "./models";
 import { ONNXRUNTIME_VERSION } from "./onnxruntime";
 import { PDFJS_BASE, PDFJS_VENDOR_FOLDERS, PDFJS_VERSION } from "./pdfjs";
 import { SEVEN_BASE, SEVEN_FILES } from "./seven";
@@ -146,6 +147,7 @@ describe("credits", () => {
     expect(LAME_PACKAGE_VERSION).toBe(toolsPackage.dependencies["wasm-media-encoders"]);
     expect(MP3_WASM_URL).toBe(`${LAME_BASE}mp3.wasm`);
     expect(AUDIO_MP3_WASM).toBe(`${LAME_BASE}mp3.wasm`);
+    expect(VOCAL_MP3_WASM).toBe(`${LAME_BASE}mp3.wasm`);
     expect(LAME_SOURCE.version).toBe("3.100");
     expect(lame?.license).toBe("MIT AND LGPL-2.0-or-later");
     expect(lame?.notice).toContain("GNU Library General Public License, version 2");
@@ -291,5 +293,14 @@ describe("credits of the AI image tools (ADR 0066)", () => {
         MIGAN.files.find((file) => file.name === "LICENSE.txt") ?? MIGAN.model,
       ),
     ]);
+  });
+
+  it("credits Spleeter with Deezer's MIT notice and the licence file served beside it (ADR 0102)", () => {
+    const spleeter = credits.find((credit) => credit.name.startsWith("Spleeter"));
+    expect(spleeter?.license).toBe("MIT");
+    expect(spleeter?.sourceUrls).toContain(SPLEETER.source);
+    expect(spleeter?.notice).toContain("Copyright (c) 2019-present, Deezer SA.");
+    expect(spleeter?.licenseFiles).toEqual([modelFilePath(SPLEETER.id, SPLEETER.files[2])]);
+    expect(SPLEETER.files[2].name).toBe("LICENSE.txt");
   });
 });

@@ -1,0 +1,51 @@
+Vocal Remover splits a song into two files, the music without the voice and the voice alone, right in your browser. It is for singers who need a karaoke track, for practising an instrument along with a band, and for anyone who wants to hear what is behind a voice. The work is done by Spleeter, a pair of neural networks published by Deezer Research, and the song itself is never uploaded.
+
+## How to use
+
+1. Drop a song on the box, or click it to choose one. The page shows its length, sample rate and channels.
+2. Pick a format under **Save as**. MP3 is the smallest choice that plays everywhere, WAV keeps every detail, and M4A appears only where your browser can write it.
+3. Press **Separate the voice**. The first time, the model and its engine download, about 51 MB. After that a bar shows how much of the song is done, and **Cancel** stops it.
+4. Play both results on the page, then download the one you need, or both.
+
+Changing the format afterwards writes the two files again from the finished result. The song is not separated a second time.
+
+## Examples
+
+We made a 13-second test song with known parts: a public domain reading of the Gettysburg Address as the voice, over plucked chords, a bass and a hi-hat, with voice and music equally loud.
+
+- **Music without the voice:** the voice that was left in it was about 15 dB quieter than before, which is roughly a sixth of its height in the waveform.
+- **Voice only:** what did not belong to the voice was about 15 dB below it.
+- **The same music with no voice at all:** the voice file came out as silence, and the page said that almost no voice was found.
+
+That song is easier than most. In a full recording, with echo on the singer and many instruments at once, expect more of the voice to stay behind.
+
+## Limits
+
+- One song at a time, up to 100 MB and 10 minutes. On a phone, or a device that reports 4 GB of memory or less, the limit is 5 minutes.
+- The result is not a studio mix. Echo, breaths and long held notes can stay in the music, and backing singers usually leave with the main voice.
+- The model listens up to 11 kHz. Above that, each moment is divided by its average, so cymbals can sound slightly dull or shimmer while someone sings.
+- Files are saved at 44.1 kHz with one or two channels. A song with more channels keeps its first two.
+- It takes time, because everything runs on one processor core of your device. On a laptop from 2016, a song of nine and a half minutes took four minutes and 36 seconds, both MP3 files included.
+- WAV songs open in every browser. MP3, M4A, OGG and FLAC need a browser that can decode them, such as a recent Chrome, Edge or Firefox.
+
+## FAQ
+
+### Can I use the karaoke track in public or put it online?
+
+Only if you have the right to use the song. Removing the voice does not change who owns the recording and the composition. Singing along at home is one thing; publishing, selling or performing usually needs permission from the owners.
+
+### Why can I still hear a faint voice in the music?
+
+The networks decide, for every moment and every pitch, how much is voice. Where a voice and an instrument share the same pitch, or where the singer has a long echo, that decision cannot be exact, so a trace remains. Songs with a dry, clear voice in front of a simple band separate best.
+
+### Do the two files add up to the original song?
+
+Yes, when you save WAV: the music is the song minus the voice, so playing both together gives the original back, to within the rounding of 16 bits. MP3 and M4A drop some detail when they are written, so there the sum is only close.
+
+### Can it take out drums, bass or guitar instead?
+
+No. This model knows two parts, the voice and everything else. Taking out a single instrument needs a different and larger model.
+
+### Which format should I choose?
+
+MP3 for a phone, a karaoke player or a message. WAV when you will edit the file further, since nothing is lost, although it is about seven times larger.

@@ -9,11 +9,12 @@ import * as objectRemover from "../../../../tools/image/object-remover/logic";
 import { ENGINE_BYTES, LANGUAGES } from "../../../../tools/image/ocr/logic";
 import * as speech from "../../../../tools/video-audio/speech-to-text/logic";
 import * as subtitles from "../../../../tools/video-audio/subtitle-generator/logic";
+import * as vocals from "../../../../tools/video-audio/vocal-remover/logic";
 import { FONT_PACKAGES, fontBase } from "./fonts";
 import { IMMUTABLE, immutablePaths, versionedVendorPaths } from "./headers";
 import { LAME_BASE, LAME_FILES } from "./lame";
 import { LIBHEIF_BASE, LIBHEIF_FILES } from "./libheif";
-import { MIGAN, MODEL_PATHS, MODELS, modelBase, modelFilePath, WHISPER } from "./models";
+import { MIGAN, MODEL_PATHS, MODELS, modelBase, modelFilePath, SPLEETER, WHISPER } from "./models";
 import { ONNXRUNTIME_BASE, ONNXRUNTIME_FILES } from "./onnxruntime";
 import { PDFJS_BASE } from "./pdfjs";
 import { SEVEN_BASE, SEVEN_FILES } from "./seven";
@@ -271,6 +272,28 @@ describe("the AI models (ADR 0066)", () => {
       sha256: MIGAN.model.sha256,
       bytes: MIGAN.model.bytes,
     });
+  });
+
+  it("holds Spleeter's networks with the size and SHA-256 stated, each under 25 MiB (ADR 0102)", () => {
+    for (const entry of SPLEETER.files) {
+      const bytes = readFileSync(file(SPLEETER.id, entry.name));
+      expect(createHash("sha256").update(bytes).digest("hex"), entry.name).toBe(entry.sha256);
+      expect(bytes.length, entry.name).toBe(entry.bytes);
+      expect(bytes.length, entry.name).toBeLessThan(25 * MiB);
+    }
+    expect(readFileSync(file(SPLEETER.id, "LICENSE.txt"), "utf8")).toContain(
+      "Copyright (c) 2019-present, Deezer SA.",
+    );
+  });
+
+  it("gives Vocal Remover Spleeter's real paths, hashes and sizes", () => {
+    const [voice, music] = SPLEETER.files.map((entry) => ({
+      url: modelFilePath(SPLEETER.id, entry),
+      sha256: entry.sha256,
+      bytes: entry.bytes,
+    }));
+    expect(vocals.MODEL).toEqual({ voice, music });
+    expect(vocals.modelBytes()).toBe(39_362_041);
   });
 });
 
