@@ -136,16 +136,34 @@ for (const item of pages.filter((entry) => entry.status === 200)) {
   });
 }
 
+type MetaTag = Partial<Record<"name" | "property" | "content", string>>;
+
+/** The name, property and content of every <meta> tag in a page, with &amp; and &quot; decoded. */
+function metaTags(html: string): MetaTag[] {
+  return [...html.matchAll(/<meta\b[^>]*>/gi)].map((match) => {
+    const attributes: MetaTag = {};
+    for (const [, name = "", quoted, bare] of match[0].matchAll(
+      /([a-z:-]+)\s*=\s*(?:"([^"]*)"|([^\s>]+))/gi,
+    )) {
+      const key = name.toLowerCase();
+      if (key !== "name" && key !== "property" && key !== "content") continue;
+      attributes[key] = (quoted ?? bare ?? "").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+    }
+    return attributes;
+  });
+}
+
 test.describe("share images", () => {
   test("every page's image exists, is a PNG of 1200 by 630 and is under 5 MB", async ({
     request,
-    page,
   }) => {
+    // Each page's og:image from its HTML: loading every page in the browser took longer than the
+    // test's 30 s once the site passed 137 pages, and the tag is in the HTML as built.
     const images = new Set<string>();
     for (const path of builtPaths) {
-      await page.goto(path);
-      const info = await head(page);
-      if (info.og["og:image"]) images.add(info.og["og:image"]);
+      const html = await (await request.get(path)).text();
+      const image = metaTags(html).find((tag) => tag.property === "og:image")?.content;
+      if (image) images.add(image);
     }
     expect(images.size).toBeGreaterThan(1);
     for (const image of images) {
@@ -192,23 +210,31 @@ test.describe("robots.txt, sitemaps and llms.txt", () => {
 
   test("when launched, every sitemap URL is a built page that is not noindex", async ({
     request,
-    page,
   }) => {
     test.skip(!site.launched, "no sitemap before launch");
     const index = await (await request.get("/sitemap-index.xml")).text();
     const files = [...index.matchAll(/<loc>([^<]*)<\/loc>/g)].map((match) => match[1] ?? "");
     expect(files.length).toBeGreaterThan(0);
+    const paths: string[] = [];
     for (const file of files) {
       const xml = await (await request.get(new URL(file).pathname)).text();
       for (const match of xml.matchAll(
         /<url><loc>([^<]*)<\/loc><lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod><\/url>/g,
       )) {
-        const path = new URL(match[1] ?? "").pathname;
-        expect([notFoundPath, "/design-system/"]).not.toContain(path);
-        const response = await page.goto(path);
-        expect(response?.status(), path).toBe(200);
-        expect(await page.locator('meta[name="robots"][content*="noindex"]').count(), path).toBe(0);
+        paths.push(new URL(match[1] ?? "").pathname);
       }
+    }
+    expect(paths.length).toBeGreaterThan(0);
+    // Each page's HTML, as a crawler reads it: the status and a robots meta tag are both in the
+    // HTML every page is built with, so the browser need not load and run each page (loading
+    // all of them took longer than the test's 30 s once the site passed 137 pages).
+    for (const path of paths) {
+      expect([notFoundPath, "/design-system/"]).not.toContain(path);
+      const response = await request.get(path);
+      expect(response.status(), path).toBe(200);
+      expect(response.headers()["content-type"], path).toContain("text/html");
+      const robots = metaTags(await response.text()).filter((tag) => tag.name === "robots");
+      for (const tag of robots) expect(tag.content ?? "", path).not.toMatch(/noindex/i);
     }
   });
 });
