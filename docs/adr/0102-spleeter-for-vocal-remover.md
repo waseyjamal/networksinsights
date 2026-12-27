@@ -58,6 +58,8 @@ The spec makes a 13-second song from a known voice (the public domain speech fix
 | The two WAV files added, against the song | not run | at most 2 steps of 16 bits |
 | MP3 against the WAV, each half second | not run | within 1.5 dB |
 
+All four limits held in the first complete run in Chromium and in Firefox on Windows. WebKit on Windows held the first three; it has no audio decoder there, so the MP3 comparison is left to CI's WebKit, on Linux.
+
 With the music alone, the voice file was 91.5 dB under the song. Under 30 dB, our own choice, the page says that almost no voice was found.
 
 This song is easier than a real recording. Deezer's paper gives 6.55 dB for the voice on the songs of MUSDB18, and newer models do better. The page says that traces of the voice can remain.
