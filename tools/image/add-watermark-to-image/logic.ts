@@ -63,6 +63,8 @@ export interface JobResult {
   type: ImageType;
   width: number;
   height: number;
+  /** What to say when the browser opened the photo smaller than its file (ADR 0103). */
+  note: string | null;
 }
 
 export const MESSAGES = {

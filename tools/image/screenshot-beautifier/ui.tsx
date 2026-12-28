@@ -5,12 +5,14 @@ import {
   paintBackdrop,
   pictureStops,
 } from "@networksinsights/tool-sdk/backdrop";
+import { smallerNote } from "@networksinsights/tool-sdk/picture-facts";
 import {
   formatBytes,
   MAX_PICTURE_BYTES,
   PICTURE_ACCEPT,
 } from "@networksinsights/tool-sdk/picture-input";
 import {
+  Alert,
   BackdropFields,
   Button,
   Dropzone,
@@ -31,6 +33,8 @@ interface Shot {
   bitmap: ImageBitmap;
   /** Two colours of the picture, for its own background. */
   own: string[];
+  /** What to say when the browser opened the photo smaller than its file (ADR 0103). */
+  note: string | null;
 }
 
 const toBlob = (canvas: HTMLCanvasElement, format: Format) =>
@@ -59,6 +63,7 @@ export default function ToolUi() {
     setMessage("");
     try {
       const bitmap = await openPicture(file);
+      const note = await smallerNote(file, bitmap);
       // A file chosen meanwhile wins over one that took longer to open.
       if (own !== turn.current) return bitmap.close();
       open.current?.close();
@@ -68,6 +73,7 @@ export default function ToolUi() {
         name: pasted ? "screenshot.png" : file.name,
         bitmap,
         own: pictureStops(pictureData(bitmap, 48).data),
+        note,
       });
     } catch (caught) {
       if (own !== turn.current) return;
@@ -182,6 +188,11 @@ export default function ToolUi() {
             {plan.width} × {plan.height} pixels
             {plan.scale < 1 && ", made smaller so that every browser can save it"}
           </p>
+          {shot.note && (
+            <Alert tone="info" title="Smaller than your photo">
+              {shot.note}
+            </Alert>
+          )}
         </>
       )}
       <BackdropFields id="screenshot" value={choice} onChange={setChoice} fromPicture />

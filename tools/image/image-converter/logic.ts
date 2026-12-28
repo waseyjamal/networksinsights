@@ -44,6 +44,8 @@ export interface JobResult {
   blob: Blob;
   width: number;
   height: number;
+  /** What to say when the browser opened the photo smaller than its file (ADR 0103). */
+  note: string | null;
 }
 
 /** Kept for the manifest's input schema: the choice a visitor makes. */

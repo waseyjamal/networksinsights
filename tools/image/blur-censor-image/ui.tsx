@@ -1,3 +1,4 @@
+import { openedSmaller } from "@networksinsights/tool-sdk/picture-facts";
 import {
   Alert,
   Button,
@@ -168,7 +169,12 @@ export default function ToolUi() {
       const previewBlob = await toBlob(preview, "image/png");
       if (!previewBlob) throw new Error("no preview");
       if (sourceRef.current) URL.revokeObjectURL(sourceRef.current.previewUrl);
-      const scaled = size.width !== bitmap.width || size.height !== bitmap.height;
+      // The browser itself may have opened a very large photo smaller (ADR 0103).
+      const full = (await openedSmaller(file, bitmap)) ?? {
+        width: bitmap.width,
+        height: bitmap.height,
+      };
+      const scaled = size.width !== full.width || size.height !== full.height;
       setFileError("");
       setRegions([]);
       setSelected(null);
@@ -177,7 +183,7 @@ export default function ToolUi() {
         file,
         canvas,
         previewUrl: URL.createObjectURL(previewBlob),
-        scaledFrom: scaled ? { width: bitmap.width, height: bitmap.height } : null,
+        scaledFrom: scaled ? full : null,
       });
     } catch {
       setFileError(`${file.name}: ${MESSAGES.failed}`);

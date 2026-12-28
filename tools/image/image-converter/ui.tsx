@@ -41,7 +41,14 @@ interface Item {
   file: File;
   status: Status;
   progress?: number | undefined;
-  result?: { blob: Blob; url: string; format: OutputFormat; width: number; height: number };
+  result?: {
+    blob: Blob;
+    url: string;
+    format: OutputFormat;
+    width: number;
+    height: number;
+    note: string | null;
+  };
   error?: string | undefined;
 }
 
@@ -118,6 +125,7 @@ export default function ToolUi() {
                 format: target,
                 width: output.width,
                 height: output.height,
+                note: output.note,
               },
             });
             done++;
@@ -285,6 +293,7 @@ function ResultRow({ item, onRemove }: { item: Item; onRemove: () => void }) {
       {item.status === "working" && (
         <Progress value={item.progress ?? 0} label={`Converting ${file.name}`} />
       )}
+      {result?.note && <span className="text-sm text-fg-muted">{result.note}</span>}
       {item.status === "waiting" && <span className="text-sm text-fg-muted">Waiting</span>}
       {item.status === "error" && (
         <span className="text-sm text-danger-text" role="alert">
