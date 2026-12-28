@@ -435,6 +435,14 @@ describe("Astro and React components emit the same markup", () => {
       rows: [["1", "Rent", "100.00"]],
     };
     expect(await astro(DataTable, aligned)).toBe(react(createElement(ReactDataTable, aligned)));
+    // On a phone (ADR 0103): a stacked table names its roles and carries its column names.
+    for (const phone of ["wrap", "stack"] as const) {
+      const html = await astro(DataTable, { ...aligned, phone });
+      expect(html).toBe(react(createElement(ReactDataTable, { ...aligned, phone })));
+      expect(html).toContain(`data-phone="${phone}"`);
+      expect(html.includes('role="columnheader"')).toBe(phone === "stack");
+      expect(html.includes('data-column="Amount"')).toBe(phone === "stack");
+    }
   });
 
   it("ClockFace", async () => {

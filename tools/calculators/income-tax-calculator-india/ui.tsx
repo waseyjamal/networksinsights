@@ -109,6 +109,7 @@ export default function ToolUi() {
           </p>
           <DataTable
             id="income-tax-table"
+            phone="stack"
             label={`Estimated income tax for tax year ${TAX_YEAR}`}
             columns={["", "New regime", "Old regime"]}
             rows={ROWS.map(([label, pick]) => [

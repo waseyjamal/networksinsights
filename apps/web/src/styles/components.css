@@ -97,11 +97,14 @@
 
     position: relative;
     display: inline-flex;
+    /* A label wraps only when it is wider than the whole box the button is in (ADR 0103). */
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
+    max-width: 100%;
     min-height: 2.5rem;
-    padding: 0 1rem;
+    padding: 0.25rem 1rem;
     border: 1px solid var(--btn-border);
     border-radius: var(--radius-lg);
     background: var(--btn-bg);
@@ -109,8 +112,9 @@
     font: inherit;
     font-size: var(--text-sm);
     font-weight: 600;
-    line-height: 1;
-    white-space: nowrap;
+    line-height: 1.25;
+    overflow-wrap: break-word;
+    text-align: center;
     text-decoration: none;
     cursor: pointer;
     user-select: none;
@@ -121,12 +125,12 @@
 
   .ni-btn[data-size="sm"] {
     min-height: 2rem;
-    padding: 0 0.75rem;
+    padding: 0.25rem 0.75rem;
   }
 
   .ni-btn[data-size="lg"] {
     min-height: 3rem;
-    padding: 0 1.5rem;
+    padding: 0.25rem 1.5rem;
     font-size: var(--text-base);
     border-radius: var(--radius-xl);
   }
@@ -825,7 +829,8 @@
     content: "";
     position: absolute;
     right: 0.5rem;
-    bottom: -1px;
+    /* Inside the tab: a pixel below it made the list scroll up and down by that pixel. */
+    bottom: 0;
     left: 0.5rem;
     height: 2px;
     border-radius: var(--radius-full);
@@ -1148,7 +1153,9 @@
     justify-self: stretch;
   }
 
+  /* A grid item that starts at the left takes its text's width, so it needs a limit to shorten. */
   .ni-fileresult__name {
+    max-width: 100%;
     margin: 0;
     overflow: hidden;
     font-weight: 600;
@@ -1505,6 +1512,11 @@
       var(--shadow-lg),
       0 0 56px -12px var(--glow);
     color: var(--fg);
+  }
+
+  /* A wide table or a long word inside scrolls or breaks; it never makes the card wider. */
+  .ni-workspace > * {
+    min-width: 0;
   }
 
   .ni-workspace__header {
@@ -2144,6 +2156,78 @@
     border-bottom: 0;
   }
 
+  /* A table that would hide its answers off a phone's screen says how it fits there (ADR 0103).
+     "wrap" breaks long values, for tables of a name and a value. "stack" shows each row as a block,
+     with the column's name in front of every value. Wider screens show the plain table. */
+
+  @media (max-width: 39.99rem) {
+    .ni-table[data-phone="wrap"] tbody th {
+      white-space: normal;
+    }
+
+    .ni-table[data-phone="wrap"] tbody td {
+      overflow-wrap: anywhere;
+      text-align: left;
+      white-space: normal;
+    }
+
+    .ni-table[data-phone="wrap"] thead th {
+      text-align: left;
+    }
+
+    .ni-table[data-phone="stack"] :is(table, tbody, tbody tr, tbody th) {
+      display: block;
+    }
+
+    .ni-table[data-phone="stack"] thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .ni-table[data-phone="stack"] tbody tr {
+      padding: 0.625rem 0.875rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ni-table[data-phone="stack"] tbody tr:last-child {
+      border-bottom: 0;
+    }
+
+    .ni-table[data-phone="stack"] tbody tr > * {
+      padding: 0.125rem 0;
+      border-bottom: 0;
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+
+    .ni-table[data-phone="stack"] tbody td {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0 1rem;
+      text-align: left;
+    }
+
+    /* The column's name is for the eye only: a screen reader has the real column header. */
+    .ni-table[data-phone="stack"] tbody td::before {
+      content: attr(data-column);
+      color: var(--fg-muted);
+    }
+
+    @supports (content: "a" / "b") {
+      .ni-table[data-phone="stack"] tbody td::before {
+        content: attr(data-column) / "";
+      }
+    }
+
+    .ni-table[data-phone="stack"] tbody td:empty {
+      display: none;
+    }
+  }
+
   /* Stats: live numbers with a label, such as the counts of a text tool. */
 
   .ni-stats {
@@ -2413,6 +2497,11 @@
     gap: 1rem;
     max-width: 44rem;
     color: var(--fg);
+  }
+
+  /* A long name in code has no place to break, and would make the page wider than a phone. */
+  .ni-prose code {
+    overflow-wrap: anywhere;
   }
 
   .ni-prose h2 {

@@ -126,6 +126,7 @@ export default function ToolUi() {
       </div>
       <DataTable
         id="chmod-calculator-result"
+        phone="wrap"
         label="Mode in every form"
         columns={["Form", "Value"]}
         rows={[

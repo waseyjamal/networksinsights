@@ -34,6 +34,7 @@ export default function ToolUi() {
           )}
           <DataTable
             id="cidr-range-converter-result"
+            phone="wrap"
             label="Range of the block"
             columns={["Field", "Value"]}
             rows={[

@@ -28,6 +28,7 @@ export default function ToolUi() {
       {result.ok && (
         <DataTable
           id="ipv6-expander-compressor-result"
+          phone="stack"
           label="Expanded and compressed addresses"
           columns={["Typed", "Expanded", "Compressed (RFC 5952)"]}
           rows={result.rows.map((row) =>

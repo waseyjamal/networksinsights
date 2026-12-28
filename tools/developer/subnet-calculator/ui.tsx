@@ -30,6 +30,7 @@ export default function ToolUi() {
         <>
           <DataTable
             id="subnet-calculator-result"
+            phone="wrap"
             label="Subnet"
             columns={["Field", "Value"]}
             rows={[
