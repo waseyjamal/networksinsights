@@ -11,6 +11,7 @@ import {
   framesPerSecond,
   MESSAGES,
   megapixels,
+  mirrorsAtFirst,
   problemOf,
   resolutionName,
   resolutionText,
@@ -41,13 +42,23 @@ describe("asking for the camera", () => {
   it("asks for a size, no sound, and the chosen camera only when one is chosen", () => {
     expect(constraintsFor("best", "")).toEqual({
       audio: false,
-      video: { width: { ideal: 3840 }, height: { ideal: 2160 } },
+      video: {
+        width: { ideal: 3840 },
+        height: { ideal: 2160 },
+        facingMode: { ideal: "user" },
+      },
     });
     expect(constraintsFor("720p", "abc")).toEqual({
       audio: false,
       video: { width: { ideal: 1280 }, height: { ideal: 720 }, deviceId: { exact: "abc" } },
     });
   });
+});
+
+it("mirrors every camera but the one that faces away", () => {
+  expect(mirrorsAtFirst("user")).toBe(true);
+  expect(mirrorsAtFirst(undefined)).toBe(true);
+  expect(mirrorsAtFirst("environment")).toBe(false);
 });
 
 describe("the picture's facts", () => {

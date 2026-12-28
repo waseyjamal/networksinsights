@@ -15,6 +15,7 @@ import {
   CURRENCIES,
   type Currency,
   check,
+  dayText,
   formatMoney,
   type Invoice,
   type Item,
@@ -32,6 +33,9 @@ import {
 const client = createWorkerClient<Job, JobResult>(
   () => new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }),
 );
+
+/** The usual time to pay; the visitor changes the date as they like. */
+const DAYS_TO_PAY = 30;
 
 const START: Invoice = {
   number: "INV-001",
@@ -66,6 +70,17 @@ export default function ToolUi() {
   // scrolls just enough to show it with the button under it. Browsers without scroll anchoring (Safari) would otherwise push the button off the
   // screen with every line added.
   const focusItem = useRef(0);
+  // The page is built once for everyone, so today is known only here (ADR 0103). A date the visitor
+  // has already typed stays.
+  useEffect(() => {
+    const now = new Date();
+    setInvoice((typed) =>
+      typed.issued === START.issued && typed.due === START.due
+        ? { ...typed, issued: dayText(now), due: dayText(now, DAYS_TO_PAY) }
+        : typed,
+    );
+  }, []);
+
   useEffect(() => {
     if (focusItem.current === 0 || focusItem.current !== invoice.items.length) return;
     focusItem.current = 0;

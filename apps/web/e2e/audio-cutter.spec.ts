@@ -143,7 +143,8 @@ test("cuts an MP3 as an exact WAV where MP3 decodes, and never offers to keep it
   await openTool(page, PATH);
   const can = await browserCodecs(page);
   await file(page).setInputFiles(MP3);
-  await expect(source(page)).toContainText("song.mp3: 0:01 long, 48000 Hz, 2 channels");
+  // MP3 is made of whole frames, so a second of sound is stored as a little more.
+  await expect(source(page)).toContainText("song.mp3: 0:01.032 long, 48000 Hz, 2 channels");
   if (can.decodeMp3) {
     expect(await options(page)).toEqual(["wav"]);
     const wav = await cutAndRead(page, "0.25", "0.75", "wav", "song-cut.wav");

@@ -69,6 +69,18 @@ test("makes a page for each person, with the name in the middle", async ({ page 
   expect(await violations()).toEqual([]);
 });
 
+test("a text can be chosen from a list instead of on the certificate", async ({ page }) => {
+  await openTool(page, PATH);
+  const list = page.getByLabel("Text or picture to change");
+  const names = (await list.locator("option").allTextContents()).slice(1);
+  expect(names.length).toBeGreaterThan(2);
+  for (const [index, name] of names.entries()) {
+    await list.selectOption({ index: index + 1 });
+    await expect(page.locator(".ni-pagecanvas__item[aria-pressed=true]")).toHaveCount(1);
+    await expect(list.locator("option:checked")).toHaveText(name);
+  }
+});
+
 test("fills in every column of an Excel file, and makes a ZIP with a PDF for each person", async ({
   page,
 }) => {

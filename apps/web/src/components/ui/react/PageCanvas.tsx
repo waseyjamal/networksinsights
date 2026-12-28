@@ -1,4 +1,11 @@
-import { type KeyboardEvent, type PointerEvent, type ReactNode, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+  useRef,
+  useState,
+} from "react";
 import { cx } from "../attrs";
 
 // A page with things placed on it, such as a PDF page with text and boxes added. The page is a
@@ -239,7 +246,14 @@ export function PageCanvas({
           <span
             className="ni-pagecanvas__handle"
             aria-hidden="true"
-            style={{ left: percent(sized.x + sized.width), top: percent(sized.y + sized.height) }}
+            style={
+              {
+                "--item-right": percent(sized.x + sized.width),
+                "--item-bottom": percent(sized.y + sized.height),
+                "--item-width": percent(sized.width),
+                "--item-height": percent(sized.height),
+              } as CSSProperties
+            }
             onPointerDown={(event) => handleDown(event, sized)}
             onPointerMove={(event) => handleMove(event, sized)}
             onPointerUp={handleUp}

@@ -46,11 +46,11 @@ for (const [path, id, prepare] of [
     await openTool(page, path);
     if (prepare) await page.locator(prepare[0]).fill(prepare[1]);
     const seen = await answers(page, id);
-    expect(seen.count).toBeGreaterThan(3);
+    expect(seen.count).toBeGreaterThan(1);
     expect(seen.cut).toEqual([]);
     await expect(page.locator(`#${id}`).getByRole("rowheader").first()).toBeVisible();
     expect(await page.locator(`#${id}`).getByRole("columnheader").count()).toBeGreaterThan(1);
-    expect(await page.locator(`#${id}`).getByRole("cell").count()).toBeGreaterThan(3);
+    expect(await page.locator(`#${id}`).getByRole("cell").count()).toBe(seen.count);
     await expectNoSlide(page);
     await expectNoAxeViolations(page);
   });

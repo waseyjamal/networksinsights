@@ -101,6 +101,10 @@ export default function ToolUi() {
             ? "Listening: press each key. Tab leaves the test."
             : "Paused. Press Start test, or click here, then press keys."}
         </p>
+        <p className="hidden text-sm text-fg-muted pointer-coarse:block">
+          On a phone or tablet, connect a USB or Bluetooth keyboard first: the keyboard on the
+          screen cannot be tested here.
+        </p>
         {/* Firefox lets Tab stop on a scrolling box; -1 keeps Tab leaving the test in one press. */}
         <div className="overflow-x-auto" aria-hidden="true" tabIndex={-1}>
           <div

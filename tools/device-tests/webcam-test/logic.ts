@@ -52,7 +52,7 @@ export function problemOf(name: string): Problem {
   }
 }
 
-/** The constraints for getUserMedia: a camera (any, or the one chosen), no sound. */
+/** The constraints for getUserMedia: the camera chosen, or the one facing the visitor; no sound. */
 export function constraintsFor(resolution: Resolution, deviceId: string) {
   const { width, height } = RESOLUTIONS[resolution];
   return {
@@ -60,10 +60,13 @@ export function constraintsFor(resolution: Resolution, deviceId: string) {
     video: {
       width: { ideal: width },
       height: { ideal: height },
-      ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
+      ...(deviceId ? { deviceId: { exact: deviceId } } : { facingMode: { ideal: "user" } }),
     },
   };
 }
+
+/** A camera that faces away shows the world: mirrored, its writing would read backwards. */
+export const mirrorsAtFirst = (facingMode: string | undefined) => facingMode !== "environment";
 
 const greatestDivisor = (a: number, b: number): number => (b === 0 ? a : greatestDivisor(b, a % b));
 

@@ -37,6 +37,7 @@ export default function ToolUi() {
         label="Cron expression"
         hint="Five fields: minute, hour, day of month, month, day of week. Or a shortcut such as @daily."
         value={text}
+        autoCapitalize="none"
         spellCheck={false}
         autoComplete="off"
         className="font-mono"

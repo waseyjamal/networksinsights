@@ -15,6 +15,7 @@ export default function ToolUi() {
         id="ipv6-expander-compressor-input"
         label="IPv6 addresses, one per line"
         rows={4}
+        autoCapitalize="none"
         spellCheck={false}
         autoComplete="off"
         value={text}

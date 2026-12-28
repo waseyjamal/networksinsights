@@ -89,6 +89,13 @@ export type Checked =
   | { ok: true; totals: Totals }
   | { ok: false; errors: Errors; problems: string[] };
 
+/** A day of the visitor's own calendar as 2026-10-03, `days` after `date`. */
+export function dayText(date: Date, days = 0): string {
+  const day = new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+  const two = (value: number) => String(value).padStart(2, "0");
+  return `${day.getFullYear()}-${two(day.getMonth() + 1)}-${two(day.getDate())}`;
+}
+
 export const MESSAGES = {
   failed: "The PDF could not be made.",
   characters: (list: string) =>

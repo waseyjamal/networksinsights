@@ -419,6 +419,20 @@ export default function ToolUi() {
             onMove={(id, x, y) => change(id, { x, y })}
             onDelete={remove}
           />
+          <Select
+            id="certificate-maker-part"
+            label="Text or picture to change"
+            hint="Or tap it on the certificate."
+            value={current?.id ?? ""}
+            onChange={(event) => setSelected(event.target.value || null)}
+          >
+            <option value="">Choose one</option>
+            {items.map((item) => (
+              <option key={item.id} value={item.id}>
+                {labelOf(item)}
+              </option>
+            ))}
+          </Select>
           <div className="flex flex-wrap items-center gap-2">
             {rows.length > 1 && (
               <>

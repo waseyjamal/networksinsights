@@ -145,7 +145,7 @@ export default function ToolUi() {
             ? `${LANGUAGES[made.language]}, ${made.width} × ${made.height} pixels${
                 made.reduced ? ", drawn smaller so that every browser can save it" : ""
               }`
-            : "The picture appears below.")}
+            : "The picture appears above.")}
       </p>
       <div className="grid items-start gap-4 sm:grid-cols-3">
         <Select

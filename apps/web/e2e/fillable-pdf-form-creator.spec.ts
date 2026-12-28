@@ -181,6 +181,35 @@ test("moves, resizes, copies and deletes with the keyboard and the mouse", async
   expect(await pdfTexts(bytes)).toEqual(["Page 1"]);
 });
 
+test("a small tick box can be moved by dragging it, and resized by its corner", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await openTool(page, PATH);
+  await openPdf(page, makeTestPdf("sheet.pdf", 1, { size: [600, 800] }));
+  await add(page, "Tick box");
+  const x = part(page, "x");
+  const width = part(page, "width");
+  const before = [Number(await x.inputValue()), Number(await width.inputValue())] as const;
+  const drag = async (selector: string, by: number) => {
+    const target = sheet(page).locator(selector);
+    await target.scrollIntoViewIfNeeded();
+    const box = await target.boundingBox();
+    if (!box) throw new Error(`no ${selector}`);
+    const [left, top] = [box.x + box.width / 2, box.y + box.height / 2];
+    await page.mouse.move(left, top);
+    await page.mouse.down();
+    await page.mouse.move(left + by, top, { steps: 5 });
+    await page.mouse.up();
+  };
+  // The middle of the box itself: on a phone the corner used to cover it, and it only grew.
+  await drag(".ni-pagecanvas__item", 40);
+  expect(Number(await x.inputValue())).toBeGreaterThan(before[0] + 10);
+  expect(Number(await width.inputValue())).toBe(before[1]);
+  await drag(".ni-pagecanvas__handle", 30);
+  expect(Number(await width.inputValue())).toBeGreaterThan(before[1] + 5);
+});
+
 test("puts fields and labels upright on a turned page, and adds a page", async ({ page }) => {
   await openTool(page, PATH);
   await openPdf(page, makeTestPdf("turned.pdf", 1, { size: [400, 600], rotate: 90 }));

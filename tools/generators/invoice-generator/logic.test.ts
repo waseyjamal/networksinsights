@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   check,
+  dayText,
   formatMoney,
   formatScaled,
   type Invoice,
@@ -182,4 +183,10 @@ describe("layout", () => {
     expect(outputName("2026 / 7")).toBe("invoice-2026-7.pdf");
     expect(outputName("")).toBe("invoice-draft.pdf");
   });
+});
+
+it("writes a day of the calendar, and one some days later", () => {
+  expect(dayText(new Date(2026, 11, 29, 23, 59))).toBe("2026-12-29");
+  expect(dayText(new Date(2026, 11, 29, 0, 1), 30)).toBe("2027-01-28");
+  expect(dayText(new Date(2028, 0, 31), 30)).toBe("2028-03-01");
 });

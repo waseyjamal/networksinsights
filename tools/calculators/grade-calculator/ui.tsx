@@ -52,6 +52,7 @@ export default function ToolUi() {
     <Input
       id={`grade-exam-${field}`}
       label={label}
+      inputMode="decimal"
       autoComplete="off"
       value={exam[field]}
       error={examError(field)}

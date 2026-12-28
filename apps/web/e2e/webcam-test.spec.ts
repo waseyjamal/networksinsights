@@ -124,6 +124,44 @@ test("asks for the chosen picture size", async ({ page, browserName }) => {
   await expect(stat(page, "aspect")).toHaveText("4:3");
 });
 
+test("asks for the camera facing the visitor, and does not mirror one that faces away", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "one browser's fake camera is enough for this");
+  await page.addInitScript(() => {
+    const asked: unknown[] = [];
+    Object.assign(window, { asked });
+    const open = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = async (constraints) => {
+      const video = constraints?.video as MediaTrackConstraints;
+      asked.push(video.facingMode ?? null);
+      const stream = await open(constraints);
+      const [track] = stream.getVideoTracks();
+      const settings = track?.getSettings() ?? {};
+      // The fake camera faces nowhere: the one picked by name stands in for a phone's back camera.
+      if (track && video.deviceId) {
+        track.getSettings = () => ({ ...settings, facingMode: "environment" });
+      }
+      return stream;
+    };
+  });
+  await openTool(page, PATH);
+  const mirror = page.getByLabel("Mirror the picture");
+  await page.getByRole("button", { name: "Start camera" }).click();
+  await expect(workspace(page)).toHaveAttribute("data-state", "live");
+  await expect(mirror).toBeChecked();
+  expect(await page.evaluate(() => (window as unknown as { asked: unknown[] }).asked)).toEqual([
+    { ideal: "user" },
+  ]);
+  // Another size asks for the same camera by its name.
+  await page.locator("#webcam-test-resolution").selectOption("480p");
+  await expect(stat(page, "resolution")).toHaveText("640 × 480, 480p");
+  await expect(mirror).not.toBeChecked();
+  await mirror.check();
+  await expect(mirror).toBeChecked();
+});
+
 for (const [name, problem] of [
   ["NotAllowedError", "denied"],
   ["NotFoundError", "notFound"],

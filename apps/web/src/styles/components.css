@@ -331,6 +331,7 @@
      white paper with black ink in both themes, as it prints. */
   .ni-pagecanvas__page {
     position: relative;
+    isolation: isolate;
     container-type: inline-size;
     width: 100%;
     overflow: hidden;
@@ -379,9 +380,24 @@
     outline-offset: 2px;
   }
 
-  /* The corner that resizes the selected item: a small square in a target a finger can hit. */
+  /* A finger gets at least 24 pixels to hit a small item. The extra area lies under the page's
+     items, so it never takes a tap from the item next to it (ADR 0103). */
+  @media (pointer: coarse) {
+    .ni-pagecanvas__item::before {
+      content: "";
+      position: absolute;
+      inset: min(0px, calc((100% - 24px) / 2));
+      z-index: -1;
+    }
+  }
+
+  /* The corner that resizes the selected item: a small square in a target a finger can hit. On an
+     item smaller than 36 pixels it moves out from the corner, or it would cover the item and every
+     drag would resize it instead of moving it. */
   .ni-pagecanvas__handle {
     position: absolute;
+    top: min(100%, calc(var(--item-bottom) + clamp(0px, 36px - var(--item-height), 12px)));
+    left: min(100%, calc(var(--item-right) + clamp(0px, 36px - var(--item-width), 12px)));
     width: 24px;
     height: 24px;
     transform: translate(-50%, -50%);
@@ -1514,8 +1530,10 @@
     color: var(--fg);
   }
 
-  /* A wide table or a long word inside scrolls or breaks; it never makes the card wider. */
-  .ni-workspace > * {
+  /* A wide table or a long word inside scrolls or breaks; it never makes the card wider. A tool's
+     parts are laid out by the card too: their astro-island has display: contents. */
+  .ni-workspace > *,
+  .ni-workspace > astro-island > * {
     min-width: 0;
   }
 

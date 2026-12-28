@@ -84,6 +84,12 @@ export default function ToolUi() {
   // Where a key left the cursor, until the line shows it.
   const place = useRef<number | null>(null);
 
+  /** Changes the memory and shows it, also where "Copied." stood. */
+  const remember = (next: number) => {
+    setMem(next);
+    setMessage("");
+  };
+
   const live = run({ expression: text, angle, ans, mem });
   const value = done && finished !== null ? finished : live.ok ? live.value : null;
   const empty = text.trim() === "";
@@ -247,7 +253,7 @@ export default function ToolUi() {
           size="sm"
           aria-label="M+, add the result to the memory"
           disabled={value === null}
-          onClick={() => setMem((now) => now + (value ?? 0))}
+          onClick={() => remember(mem + (value ?? 0))}
         >
           M+
         </Button>
@@ -256,7 +262,7 @@ export default function ToolUi() {
           size="sm"
           aria-label="M−, take the result from the memory"
           disabled={value === null}
-          onClick={() => setMem((now) => now - (value ?? 0))}
+          onClick={() => remember(mem - (value ?? 0))}
         >
           M−
         </Button>
@@ -273,7 +279,7 @@ export default function ToolUi() {
           size="sm"
           aria-label="MC, clear the memory"
           disabled={mem === 0}
-          onClick={() => setMem(0)}
+          onClick={() => remember(0)}
         >
           MC
         </Button>

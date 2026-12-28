@@ -16,6 +16,7 @@ export default function ToolUi() {
         label="CIDR block or address range"
         hint="For example 10.0.0.0/22, 10.0.0.5 - 10.0.0.20 or 2001:db8::/48"
         value={text}
+        autoCapitalize="none"
         spellCheck={false}
         autoComplete="off"
         onChange={(event) => setText(event.target.value)}

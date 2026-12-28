@@ -88,6 +88,22 @@ test("the example of its page gives the quoted totals, on screen and in the PDF"
   expect(await violations()).toEqual([]);
 });
 
+test("starts with today's date and 30 days to pay, and keeps a date that was typed", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 29, 10, 0));
+  await openTool(page, PATH);
+  const issued = page.locator("#invoice-issued");
+  const due = page.locator("#invoice-due");
+  await expect(issued).toHaveValue("2026-12-29");
+  await expect(due).toHaveValue("2027-01-28");
+  await issued.fill("2026-12-01");
+  await due.fill("2026-12-15");
+  await page.locator("#invoice-number").fill("INV-002");
+  await expect(issued).toHaveValue("2026-12-01");
+  await expect(due).toHaveValue("2026-12-15");
+});
+
 test("0.1 plus 0.2 is exactly 0.30, and the sign follows the choice", async ({ page }) => {
   await openTool(page, PATH);
   await page.locator("#invoice-item-1-price").fill("0.1");
