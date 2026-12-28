@@ -112,7 +112,8 @@
     font: inherit;
     font-size: var(--text-sm);
     font-weight: 600;
-    line-height: 1.25;
+    /* An even number of pixels over the letters, so one line stands exactly in the middle. */
+    line-height: calc(1em + 4px);
     overflow-wrap: break-word;
     text-align: center;
     text-decoration: none;

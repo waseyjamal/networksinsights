@@ -17,7 +17,7 @@ interface Props {
 const { id, label, columns, rows, align, phone } = Astro.props;
 const start = (index: number) =>
   align?.[index] === "start" && index > 0 ? "ni-table__start" : undefined;
-const role = (name: string) => (phone === "stack" ? { role: name } : {});
+const role = (name: astroHTML.JSX.AriaRole) => (phone === "stack" ? { role: name } : {});
 ---
 
 <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must be focusable to be reached by keyboard -->
