@@ -109,4 +109,17 @@ describe("modelDownload", () => {
     job.abort();
     await running;
   });
+
+  it("keeps nothing of a download the visitor cancelled", async () => {
+    const download = modelDownload(FAILED);
+    const job = new AbortController();
+    await download.get(ONE, () => {}, job.signal);
+    site[TWO.url] = { start: "the" };
+    const running = expect(download.get(TWO, () => {}, job.signal)).rejects.toThrow(/abort/i);
+    job.abort();
+    await running;
+    asked = [];
+    await download.get(ONE, () => {});
+    expect(asked).toEqual([ONE.url]);
+  });
 });

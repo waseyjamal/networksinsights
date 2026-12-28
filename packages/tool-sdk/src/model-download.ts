@@ -46,13 +46,19 @@ export interface ModelDownload {
 export function modelDownload(failed: string): ModelDownload {
   const kept = new Map<string, Uint8Array>();
 
+  /** A visitor who cancelled keeps nothing, as every tool says. */
+  const stopIfCancelled = (signal: AbortSignalLike | undefined) => {
+    if (signal?.aborted) kept.clear();
+    signal?.throwIfAborted();
+  };
+
   const get: ModelDownload["get"] = async (file, onBytes, signal) => {
+    stopIfCancelled(signal);
     const held = kept.get(file.sha256);
     if (held) {
       onBytes(held.length);
       return held;
     }
-    signal?.throwIfAborted();
     const stop = new AbortController();
     signal?.addEventListener("abort", () => stop.abort());
     // Seconds are counted by ticks, not read from the clock: a phone that froze this tab for a minute
@@ -89,7 +95,7 @@ export function modelDownload(failed: string): ModelDownload {
         kept.clear();
         throw caught;
       }
-      signal?.throwIfAborted();
+      stopIfCancelled(signal);
       throw new ToolError(
         quiet >= STALL_SECONDS ? DOWNLOAD_MESSAGES.stalled : DOWNLOAD_MESSAGES.lost,
       );
