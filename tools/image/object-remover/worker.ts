@@ -1,3 +1,4 @@
+import { modelDownload } from "@networksinsights/tool-sdk/model-download";
 import { defineWorker, ToolError } from "@networksinsights/tool-sdk/worker";
 import * as ort from "onnxruntime-web/wasm";
 import {
@@ -26,31 +27,9 @@ import {
 // takes the model's colours, so every other pixel comes back as it was sent.
 
 let session: Promise<ort.InferenceSession> | undefined;
+const files = modelDownload(MESSAGES.modelFailed);
 
 type Progress = (progress: { done: number; total: number; stage?: string }) => void;
-
-/** One part, read with progress, then checked; any mismatch refuses the whole download. */
-async function fetchChecked(
-  part: { url: string; sha256: string; bytes: number },
-  onBytes: (count: number) => void,
-): Promise<Uint8Array> {
-  const response = await fetch(part.url);
-  if (!response.ok || !response.body) throw new ToolError(MESSAGES.modelFailed);
-  const reader = response.body.getReader();
-  const bytes = new Uint8Array(part.bytes);
-  let at = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    if (at + value.length > bytes.length) throw new ToolError(MESSAGES.modelFailed);
-    bytes.set(value, at);
-    at += value.length;
-    onBytes(value.length);
-  }
-  const hex = toHex(await crypto.subtle.digest("SHA-256", bytes));
-  if (!matches(part, at, hex)) throw new ToolError(MESSAGES.modelFailed);
-  return bytes;
-}
 
 function load(progress: Progress): Promise<ort.InferenceSession> {
   session ??= (async () => {
@@ -69,9 +48,10 @@ function load(progress: Progress): Promise<ort.InferenceSession> {
     };
     progress({ done: 0, total, stage: "Downloading the model" });
     const parts: Uint8Array[] = [];
-    for (const part of MODEL.parts) parts.push(await fetchChecked(part, onBytes));
+    for (const part of MODEL.parts) parts.push(await files.get(part, onBytes));
     const bytes = joinParts(parts);
     parts.length = 0;
+    files.clear();
     const hex = toHex(await crypto.subtle.digest("SHA-256", bytes));
     if (!matches(MODEL.model, bytes.length, hex)) throw new ToolError(MESSAGES.modelFailed);
     progress({ done: total, total, stage: "Starting the model" });

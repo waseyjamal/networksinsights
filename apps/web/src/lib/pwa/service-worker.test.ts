@@ -297,8 +297,41 @@ describe("the worker", () => {
     await Promise.all(waits);
     expect(storage.urls(PAGES_CACHE)).toEqual(["/word-counter/"]);
     expect(storage.urls(FILES_CACHE).sort()).toEqual(
-      ["/_astro/client.D.js", "/_astro/react.E.js", "/_astro/ui.C.js"].sort(),
+      // The stylesheet too, although the shell holds it: the next build deletes that shell.
+      ["/_astro/Base.A.css", "/_astro/client.D.js", "/_astro/react.E.js", "/_astro/ui.C.js"].sort(),
     );
+    expect(fetched.filter((path) => path === "/_astro/Base.A.css")).toHaveLength(1);
+  });
+
+  it("moves the built files of an old shell to the kept ones, and nothing else of it", async () => {
+    const old = await storage.open("ni-shell-v1");
+    await old.put("/", basic("old", "text/html"));
+    await old.put("/_astro/Search.Z.js", basic("old search", "text/javascript"));
+    await old.put("/_astro/kept.Y.js", basic("from the shell", "text/javascript"));
+    const files = await storage.open(FILES_CACHE);
+    await files.put("/_astro/kept.Y.js", basic("kept already", "text/javascript"));
+
+    await lifecycle("install");
+    await lifecycle("activate");
+    expect(await storage.keys()).not.toContain("ni-shell-v1");
+    expect(storage.urls(FILES_CACHE).sort()).toEqual(["/_astro/Search.Z.js", "/_astro/kept.Y.js"]);
+    expect(await (await files.match("/_astro/kept.Y.js"))?.text()).toBe("kept already");
+    // A page kept from the old build still gets its files with no network.
+    online = false;
+    expect(await (await request("/_astro/Search.Z.js"))?.text()).toBe("old search");
+  });
+
+  it("deletes an old shell even when its files cannot be moved", async () => {
+    const old = await storage.open("ni-shell-v1");
+    await old.put("/_astro/Search.Z.js", basic("old search", "text/javascript"));
+    await lifecycle("install");
+    const files = await storage.open(FILES_CACHE);
+    files.put = async () => {
+      throw new DOMException("", "QuotaExceededError");
+    };
+    await lifecycle("activate");
+    expect(await storage.keys()).not.toContain("ni-shell-v1");
+    expect(scope.clients.claim).toHaveBeenCalled();
   });
 
   it("answers a page from the network and keeps it, with its files", async () => {

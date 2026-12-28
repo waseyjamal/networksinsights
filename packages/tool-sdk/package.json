@@ -22,6 +22,7 @@
     "./list-file": "./src/list-file.ts",
     "./lists": "./src/lists.ts",
     "./microphone": "./src/microphone.ts",
+    "./model-download": "./src/model-download.ts",
     "./model-files": "./src/model-files.ts",
     "./zip": "./src/zip.ts",
     "./xml": "./src/xml.ts",
