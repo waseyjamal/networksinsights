@@ -18,6 +18,7 @@ real person and a speech model needs a real voice. All but the archives are dedi
 | `target-h264-aac.mp4` | 8 s, 480 × 270, 24 fps test pattern at 1 Mbit/s, H.264, with a 330 Hz stereo tone in AAC: about 1 MB, so a 0.5 MB target can be tested | `video-compressor.spec.ts` |
 | `tone-aac.m4a` | 1 s, 440 Hz stereo tone, AAC in M4A | `audio-converter.spec.ts` |
 | `tone-opus.ogg` | 1 s, 440 Hz stereo tone, Opus in Ogg | `audio-converter.spec.ts` |
+| `tone-lame.mp3` | 1 s, 440 Hz stereo tone, 48 kHz, 96 kbit/s MP3, made with FFmpeg's `sine` source and LAME (2026-12-29) | `audio-converter.spec.ts`, `audio-cutter.spec.ts`, `audio-silence-remover.spec.ts` |
 | `upscale-face.png` | 224 × 96 crop of the face in NASA's portrait of Ellen Ochoa (below), scaled with Lanczos | `image-upscaler.spec.ts` |
 | `upscale-face-4x.png` | 896 × 384, the original PyTorch Real-ESRGAN model run on `upscale-face.png` in one piece | `image-upscaler.spec.ts` |
 | `portrait.png` | The whole portrait scaled to 512 × 640, the size the MODNet model sees | `background-remover.spec.ts` |

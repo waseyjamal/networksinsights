@@ -35,6 +35,7 @@ const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, imp
 const WAV = { name: "tone.wav", mimeType: "audio/wav", buffer: sineWav(3) };
 const M4A = { name: "voice.m4a", mimeType: "audio/mp4", buffer: fixture("tone-aac.m4a") };
 const OGG = { name: "song.ogg", mimeType: "audio/ogg", buffer: fixture("tone-opus.ogg") };
+const MP3 = { name: "song.mp3", mimeType: "audio/mpeg", buffer: fixture("tone-lame.mp3") };
 const file = (page: Page) => page.locator("#audio-cutter-file");
 const source = (page: Page) => page.locator("#audio-cutter-source");
 const support = (page: Page) => page.locator("#audio-cutter-support");
@@ -135,6 +136,27 @@ test("cuts an OGG as WAV where Opus decodes, and says plainly where it cannot", 
   }
 });
 
+test("cuts an MP3 as an exact WAV where MP3 decodes, and never offers to keep its format", async ({
+  page,
+}, testInfo) => {
+  const errors = collectErrors(page);
+  await openTool(page, PATH);
+  const can = await browserCodecs(page);
+  await file(page).setInputFiles(MP3);
+  await expect(source(page)).toContainText("song.mp3: 0:01 long, 48000 Hz, 2 channels");
+  if (can.decodeMp3) {
+    expect(await options(page)).toEqual(["wav"]);
+    const wav = await cutAndRead(page, "0.25", "0.75", "wav", "song-cut.wav");
+    expect(wav.sampleRate).toBe(48_000);
+    expect(wav.durationSeconds).toBeCloseTo(0.5, 2);
+    recordPath(testInfo, "MP3 exact WAV cut", "real");
+  } else {
+    await expect(support(page)).toContainText("Your browser cannot cut this recording");
+    recordPath(testInfo, "MP3 exact WAV cut", "message");
+  }
+  expect(errors).toEqual([]);
+});
+
 test("with no WebCodecs decoder, copies M4A, cuts WAV, and says it cannot cut OGG", async ({
   page,
 }, testInfo) => {
@@ -182,12 +204,12 @@ test("checks the times, and refuses files it cannot read", async ({ page }, test
   );
 
   await file(page).setInputFiles({
-    name: "song.mp3",
-    mimeType: "audio/mpeg",
-    buffer: Buffer.from("ID3"),
+    name: "song.wma",
+    mimeType: "audio/x-ms-wma",
+    buffer: Buffer.from("0&"),
   });
   await expect(page.getByRole("status")).toHaveText(
-    "song.mp3: This file is not a recording this tool reads. Choose a WAV, M4A, OGG or WebM file.",
+    "song.wma: This file is not a recording this tool reads. Choose a WAV, M4A, MP3, OGG or WebM file.",
   );
   await file(page).setInputFiles({
     name: "broken.wav",

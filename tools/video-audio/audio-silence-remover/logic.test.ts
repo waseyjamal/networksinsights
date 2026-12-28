@@ -27,7 +27,9 @@ describe("files and settings", () => {
     const wav = { name: "a.wav", type: "audio/wav" };
     expect(checkFile({ ...wav, size: LIMITS.maxInputBytes })).toBeUndefined();
     expect(checkFile({ ...wav, size: LIMITS.maxInputBytes + 1 })).toBe(MESSAGES.tooLarge("100 MB"));
-    expect(checkFile({ name: "a.mp3", type: "audio/mpeg", size: 1 })).toBe(MESSAGES.notAudio);
+    expect(checkFile({ name: "a.mp3", type: "audio/mpeg", size: 1 })).toBeUndefined();
+    expect(checkFile({ name: "a.mp3", type: "", size: 1 })).toBeUndefined();
+    expect(checkFile({ name: "a.wma", type: "", size: 1 })).toBe(MESSAGES.notAudio);
     expect(checkLength(600)).toBeUndefined();
     expect(checkLength(600.001)).toBe(MESSAGES.tooLong);
   });

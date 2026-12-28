@@ -35,6 +35,7 @@ const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, imp
 const WAV = { name: "tone.wav", mimeType: "audio/wav", buffer: sineWav(1.5) };
 const M4A = { name: "voice.m4a", mimeType: "audio/mp4", buffer: fixture("tone-aac.m4a") };
 const OGG = { name: "song.ogg", mimeType: "audio/ogg", buffer: fixture("tone-opus.ogg") };
+const MP3 = { name: "song.mp3", mimeType: "audio/mpeg", buffer: fixture("tone-lame.mp3") };
 const file = (page: Page) => page.locator("#audio-converter-file");
 
 async function convert(page: Page, output: string, name: string) {
@@ -183,20 +184,42 @@ test("without WebCodecs encoders, offers only WAV and FLAC for a WAV, and says w
   expect(errors).toEqual([]);
 });
 
-test("refuses MP3, a file that is not audio, and one that cannot be read", async ({ page }) => {
+test("converts an MP3 to WAV where the browser decodes it, and says so where not", async ({
+  page,
+}, testInfo) => {
+  const errors = collectErrors(page);
+  await openTool(page, PATH);
+  const can = await browserCodecs(page);
+  await file(page).setInputFiles(MP3);
+  await expect(page.locator("#audio-converter-source")).toContainText("song.mp3");
+  await expect(page.locator("#audio-converter-source")).toContainText("mp3, 48000 Hz");
+  if (can.decodeMp3) {
+    const wav = await convert(page, "wav", "song.wav");
+    expect(wav.container).toBe("wav");
+    expect(wav.channels).toBe(2);
+    near(wav.durationSeconds, 1, 0.06);
+    recordPath(testInfo, "MP3 to WAV", "real");
+  } else {
+    await expect(page.getByText("Your browser cannot decode the sound in this file")).toBeVisible();
+    recordPath(testInfo, "MP3 to WAV", "message");
+  }
+  expect(errors).toEqual([]);
+});
+
+test("refuses WMA, a file that is not audio, and one that cannot be read", async ({ page }) => {
   recordPath(
     test.info(),
-    "refuses MP3, a file that is not audio, and one that cannot be read, no conversion",
+    "refuses WMA, a file that is not audio, and one that cannot be read, no conversion",
     "message",
   );
   await openTool(page, PATH);
   await file(page).setInputFiles({
-    name: "song.mp3",
-    mimeType: "audio/mpeg",
-    buffer: Buffer.from("ID3"),
+    name: "song.wma",
+    mimeType: "audio/x-ms-wma",
+    buffer: Buffer.from("0&"),
   });
   await expect(page.getByRole("status")).toContainText(
-    "song.mp3: This file is not audio this tool reads.",
+    "song.wma: This file is not audio this tool reads.",
   );
   await file(page).setInputFiles({
     name: "broken.wav",

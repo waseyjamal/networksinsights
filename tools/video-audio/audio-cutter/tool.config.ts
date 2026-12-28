@@ -9,7 +9,7 @@ export default defineTool({
   summary:
     "Cut the start and end off a recording in your browser: keep the original format with no re-encoding, or get an exact cut as WAV.",
   tags: ["audio", "cut", "trim", "wav", "m4a"],
-  accepts: ["WAV", "M4A", "OGG", "WebM"],
+  accepts: ["WAV", "M4A", "MP3", "OGG", "WebM"],
   produces: ["M4A", "WAV"],
   runtime: "worker",
   status: "stable",

@@ -31,8 +31,10 @@ describe("files", () => {
     expect(isAudioFile({ name: "a.wav", type: "audio/wav" })).toBe(true);
     expect(isAudioFile({ name: "a.flac", type: "" })).toBe(true);
     expect(isAudioFile({ name: "a.opus", type: "application/octet-stream" })).toBe(true);
-    expect(isAudioFile({ name: "a.mp3", type: "audio/mpeg" })).toBe(false);
-    expect(isAudioFile({ name: "a.mp3", type: "" })).toBe(false);
+    expect(isAudioFile({ name: "a.mp3", type: "audio/mpeg" })).toBe(true);
+    expect(isAudioFile({ name: "a.mp3", type: "" })).toBe(true);
+    expect(isAudioFile({ name: "a.wma", type: "audio/x-ms-wma" })).toBe(false);
+    expect(isAudioFile({ name: "a.wma", type: "" })).toBe(false);
     expect(isAudioFile({ name: "a.wav", type: "text/plain" })).toBe(false);
   });
 

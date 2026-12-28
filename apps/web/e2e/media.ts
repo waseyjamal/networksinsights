@@ -224,6 +224,7 @@ export interface BrowserCodecs {
   decodeVp9: boolean;
   decodeAac: boolean;
   decodeOpus: boolean;
+  decodeMp3: boolean;
   encodeAvc: boolean;
   encodeVp9: boolean;
   encodeAac: boolean;
@@ -255,6 +256,8 @@ export function browserCodecs(page: Page): Promise<BrowserCodecs> {
         ad && (await ask(() => AudioDecoder.isConfigSupported({ codec: "mp4a.40.2", ...audio }))),
       decodeOpus:
         ad && (await ask(() => AudioDecoder.isConfigSupported({ codec: "opus", ...audio }))),
+      decodeMp3:
+        ad && (await ask(() => AudioDecoder.isConfigSupported({ codec: "mp3", ...audio }))),
       encodeAvc:
         ve &&
         (await ask(() => VideoEncoder.isConfigSupported({ codec: "avc1.42c01e", ...picture }))),

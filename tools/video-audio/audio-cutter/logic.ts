@@ -69,7 +69,8 @@ export type JobResult =
     };
 
 export const MESSAGES = {
-  notAudio: "This file is not a recording this tool reads. Choose a WAV, M4A, OGG or WebM file.",
+  notAudio:
+    "This file is not a recording this tool reads. Choose a WAV, M4A, MP3, OGG or WebM file.",
   tooLarge: (limit: string) => `This file is larger than ${limit}.`,
   noAudio: "This file has no sound track, so there is nothing to cut.",
   unreadable:
@@ -98,6 +99,8 @@ const MEDIA_TYPES = new Set([
   "audio/opus",
   "audio/mp4",
   "audio/x-m4a",
+  "audio/mpeg",
+  "audio/mp3",
   "audio/webm",
 ]);
 
@@ -105,7 +108,7 @@ const MEDIA_TYPES = new Set([
 export function isAudioFile(file: { name: string; type: string }): boolean {
   if (MEDIA_TYPES.has(file.type.toLowerCase())) return true;
   if (file.type !== "" && file.type !== "application/octet-stream") return false;
-  return /\.(wav|wave|ogg|oga|opus|m4a|weba|webm)$/i.test(file.name);
+  return /\.(wav|wave|ogg|oga|opus|m4a|mp3|weba|webm)$/i.test(file.name);
 }
 
 export function checkFile(file: { name: string; type: string; size: number }): string | undefined {

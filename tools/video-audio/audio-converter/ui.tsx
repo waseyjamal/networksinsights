@@ -200,10 +200,10 @@ export default function ToolUi() {
     <>
       <Dropzone
         id="audio-converter-file"
-        accept="audio/wav,audio/flac,audio/ogg,audio/mp4,audio/x-m4a,audio/webm,.wav,.flac,.ogg,.oga,.opus,.m4a,.aac,.weba,.webm"
+        accept="audio/wav,audio/flac,audio/ogg,audio/mp4,audio/x-m4a,audio/mpeg,audio/webm,.wav,.flac,.ogg,.oga,.opus,.m4a,.aac,.mp3,.weba,.webm"
         multiple={false}
         title="Drop an audio file here"
-        hint={`or click to choose. WAV, FLAC, OGG, M4A or WebM, up to ${formatSize(LIMITS.maxInputBytes)} and ${formatDuration(LIMITS.maxDurationSeconds)}`}
+        hint={`or click to choose. WAV, FLAC, OGG, M4A, MP3 or WebM, up to ${formatSize(LIMITS.maxInputBytes)} and ${formatDuration(LIMITS.maxDurationSeconds)}`}
         onFiles={(files) => void choose(files)}
       />
       {reading && <Progress label="Reading the file" />}

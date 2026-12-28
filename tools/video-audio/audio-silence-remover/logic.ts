@@ -87,7 +87,8 @@ export interface Report {
 export type JobResult = { kind: "probe"; probe: Probe } | ({ kind: "clean"; blob: Blob } & Report);
 
 export const MESSAGES = {
-  notAudio: "This file is not a recording this tool reads. Choose a WAV, M4A, OGG or WebM file.",
+  notAudio:
+    "This file is not a recording this tool reads. Choose a WAV, M4A, MP3, OGG or WebM file.",
   tooLarge: (limit: string) => `This file is larger than ${limit}.`,
   tooLong: "This recording is longer than 10 minutes. Cut it into shorter parts first.",
   noAudio: "This file has no sound track.",
@@ -111,6 +112,8 @@ const MEDIA_TYPES = new Set([
   "audio/opus",
   "audio/mp4",
   "audio/x-m4a",
+  "audio/mpeg",
+  "audio/mp3",
   "audio/webm",
 ]);
 
@@ -118,7 +121,7 @@ export function checkFile(file: { name: string; type: string; size: number }): s
   const known =
     MEDIA_TYPES.has(file.type.toLowerCase()) ||
     ((file.type === "" || file.type === "application/octet-stream") &&
-      /\.(wav|wave|ogg|oga|opus|m4a|weba|webm)$/i.test(file.name));
+      /\.(wav|wave|ogg|oga|opus|m4a|mp3|weba|webm)$/i.test(file.name));
   if (!known) return MESSAGES.notAudio;
   if (file.size > LIMITS.maxInputBytes) return MESSAGES.tooLarge(formatSize(LIMITS.maxInputBytes));
   return;

@@ -13,11 +13,13 @@ import {
 } from "./logic";
 
 describe("checkFile", () => {
-  it("takes WAV, M4A, OGG and WebM, by type or extension", () => {
+  it("takes WAV, M4A, MP3, OGG and WebM, by type or extension", () => {
     expect(checkFile({ name: "a.wav", type: "audio/wav", size: 1 })).toBeUndefined();
     expect(checkFile({ name: "a.m4a", type: "", size: 1 })).toBeUndefined();
     expect(checkFile({ name: "a.ogg", type: "application/octet-stream", size: 1 })).toBeUndefined();
-    expect(checkFile({ name: "a.mp3", type: "audio/mpeg", size: 1 })).toBe(MESSAGES.notAudio);
+    expect(checkFile({ name: "a.mp3", type: "audio/mpeg", size: 1 })).toBeUndefined();
+    expect(checkFile({ name: "a.mp3", type: "", size: 1 })).toBeUndefined();
+    expect(checkFile({ name: "a.wma", type: "", size: 1 })).toBe(MESSAGES.notAudio);
     expect(checkFile({ name: "a.txt", type: "text/plain", size: 1 })).toBe(MESSAGES.notAudio);
   });
   it("takes exactly 300 MB and refuses one byte more", () => {
