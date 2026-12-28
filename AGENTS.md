@@ -31,6 +31,9 @@ UI:
 - Tailwind scans `tools/` for classes through `@source "../../../../tools";` in `apps/web/src/styles/global.css`.
   A class used only in a tool's `ui.tsx` is generated only because of it; do not remove it.
 
+- A page must fit a phone 360 pixels wide without sliding sideways (`phone-layout.spec.ts`, ADR 0103). A `DataTable` whose answers would be
+  off that screen takes `phone="wrap"` (names and values) or `phone="stack"` (three or four columns).
+
 Content:
 - Never invent content: no fake counts, ratings, testimonials or claims.
 
@@ -105,6 +108,8 @@ Tools:
 - Picture tools share (ADR 0099): `/backdrop` with `BackdropFields` (a background and a window frame), `/picture-input` with `openPicture` and
   `pictureData` from `@ui` (a photo opened in the page, its limits, making it smaller). Code to Image Converter colours code with `highlight.js` 11.13.0
   (BSD-3-Clause), only from its `worker.ts` as `highlight.js/lib/core` with the listed languages; its HTML never reaches a page, `readPieces` reads it.
+- A phone may open a very large photo smaller and say nothing: a tool that gives a picture back says so with `smallerNote` or
+  `openedSmaller` from `@networksinsights/tool-sdk/picture-facts` (ADR 0103).
 - Photo to Cross-Stitch Pattern has no thread numbers of any maker built in, and none may be added without an ADR: the visitor gives them. Every
   STL of Photo to Lithophane STL is a closed solid, held by tests. Duplicate Photo Finder never deletes a photo: `move.ts` copies, compares, and only
   then takes the original from its place, asks for the right to write only when the button is pressed, and keeps one photo of each group.
@@ -131,6 +136,9 @@ Tools:
   hash; the worker checks every part and the joined decoder before use, and keeps nothing on a mismatch. No file
   in the build may pass 25 MiB: `pnpm check:budgets` fails on one. No R2, no Hindi, no BiRefNet (ADR 0068).
   Both share one copy of the model code, `@networksinsights/tool-sdk/whisper`, and the same model files.
+- Object Remover, Speech to Text, Auto Subtitle Generator and Vocal Remover fetch their models only with `modelDownload` from
+  `@networksinsights/tool-sdk/model-download` (ADR 0103): each file is checked, a stalled download stops with a message, and a second try
+  keeps the files that had arrived. A new tool with a model uses it too.
 - EXIF Viewer & Remover reads tags with `exifr` 7.1.3 (MIT, lite build) and Image to SVG traces with
   `imagetracerjs` 1.2.6 (Unlicense), each only by a dynamic `import()` in its `worker.ts` (ADR 0069). A JPEG is
   cleaned without re-encoding and keeps only its orientation tag; an SVG is written by `toSvg` and must pass
@@ -308,6 +316,7 @@ CI scope (ADR 0054, ADR 0055, ADR 0058, ADR 0063, ADR 0095, ADR 0098, ADR 0100):
 
 - The manifest (`/manifest.webmanifest`), the app icons (`/icons/*.png`) and the favicons are generated from `config/site.ts`, `tokens.css` and the constellation mark (`lib/pwa/`). Never add an icon or a manifest by hand, and never put a favicon in `public/`.
 - The service worker is `apps/web/src/lib/pwa/service-worker.ts`, written in-house. It imports nothing; the build turns it into `dist/sw.js` with that build's settings. Never write `sw.js` by hand and never add a service worker library without an ADR.
+- A kept page's built files are kept with it, also those a shell holds, and a new build moves the old shell's before deleting it (ADR 0103).
 - Pages are network first, `/_astro/*` cache first. It never keeps non-GET, other origins, `/api/`, `no-store` answers, or search before intent. A server-runtime endpoint lives under `/api/` or answers `Cache-Control: no-store`.
 - `/sw.js` and the manifest must never be in `immutablePaths`; `pnpm check:production` fails if they are cached for long.
 - E2E tests block service workers (`playwright.config.ts`); only `pwa.spec.ts` turns them on.
