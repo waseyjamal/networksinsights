@@ -53,6 +53,7 @@ function photo(answers: string, roll: string, seed = 1, spec = SPEC) {
   });
   return grayPng(photograph(spec, fills, { width: 720, height: 1000, seed, noise: 1 }));
 }
+const stored = (page: Page) => page.evaluate((key) => window.localStorage.getItem(key), KEY);
 const file = (name: string, buffer: Buffer) => ({ name, mimeType: "image/png", buffer });
 
 async function withKey(page: Page) {
@@ -62,7 +63,27 @@ async function withKey(page: Page) {
   await expect(at(page, "key-state")).toHaveText("Every question has its answer.");
 }
 
-test("prints the blank sheet and one for each student", async ({ page }) => {
+async function save(page: Page, name: string) {
+  const [download] = await Promise.all([page.waitForEvent("download"), press(page, name)]);
+  return { name: download.suggestedFilename(), bytes: readFileSync(await download.path()) };
+}
+
+// Printing, marking and numbers read twice are tested in short tests: WebKit in CI paints slowly, and
+// as three tests they took 23 to 30 of the 30 seconds that a test may take.
+test("prints the blank sheet", async ({ page }) => {
+  const errors = collectErrors(page);
+  const violations = await watchViolations(page);
+  await openTool(page, PATH);
+  await at(page, "name").fill("Science विज्ञान");
+  const blank = await save(page, "Save the answer sheet");
+  // WebKit on Linux writes spaces in file names as underscores.
+  expect(blank.name).toMatch(/^Science[ _]विज्ञान[ _]answer[ _]sheet\.pdf$/);
+  expect(await pdfPages(blank.bytes)).toEqual([{ width: 595, height: 842, rotation: 0 }]);
+  expect(errors).toEqual([]);
+  expect(await violations()).toEqual([]);
+});
+
+test("prints a sheet for each student of a class list", async ({ page }) => {
   const errors = collectErrors(page);
   const violations = await watchViolations(page);
   await openTool(page, PATH);
@@ -72,16 +93,8 @@ test("prints the blank sheet and one for each student", async ({ page }) => {
   await at(page, "list-use").click();
   await expect(at(page, "list-said")).toContainText("The class has 2 students.");
   await expect(at(page, "list-said")).toContainText("X1");
-  const save = async (name: string) => {
-    const [download] = await Promise.all([page.waitForEvent("download"), press(page, name)]);
-    return { name: download.suggestedFilename(), bytes: readFileSync(await download.path()) };
-  };
-  const blank = await save("Save the answer sheet");
-  // WebKit on Linux writes spaces in file names as underscores.
-  expect(blank.name).toMatch(/^Science[ _]विज्ञान[ _]answer[ _]sheet\.pdf$/);
-  expect(await pdfPages(blank.bytes)).toEqual([{ width: 595, height: 842, rotation: 0 }]);
   await at(page, "paper").selectOption("letter");
-  const named = await save("Save 2 sheets with names");
+  const named = await save(page, "Save 2 sheets with names");
   expect((await pdfPages(named.bytes)).map((one) => one.height)).toEqual([792, 792]);
   const texts = await pdfTexts(named.bytes);
   expect(texts[0]).toContain("Asha Rao");
@@ -90,7 +103,7 @@ test("prints the blank sheet and one for each student", async ({ page }) => {
   expect(await violations()).toEqual([]);
 });
 
-test("marks photos, asks about doubtful marks, and saves the results", async ({ page }) => {
+test("marks photos, and asks about doubtful marks", async ({ page }) => {
   await withKey(page);
   await step(page, "scan");
   await at(page, "capture-photos").setInputFiles([
@@ -109,20 +122,27 @@ test("marks photos, asks about doubtful marks, and saves the results", async ({ 
   await expect(at(page, "check")).toHaveCount(0);
   await expect(at(page, "results")).toContainText("17 of 20 (85%)");
   await expect(at(page, "results")).toContainText("20 of 20 (100%)");
-  await expect(page.locator('[data-stat="average"]')).toContainText("18.5");
-  await expect(at(page, "hard")).toContainText("1 of 2");
-  const [download] = await Promise.all([page.waitForEvent("download"), press(page, "Save as CSV")]);
-  expect(readFileSync(await download.path(), "utf8")).toContain("007,,17,2,1,17,20,85\r\n");
-  const [book] = await Promise.all([page.waitForEvent("download"), press(page, "Save as Excel")]);
-  expect(book.suggestedFilename()).toMatch(/^Test[ _]1[ _]results\.xlsx$/);
-  expect(
-    readFileSync(await book.path())
-      .subarray(0, 2)
-      .toString(),
-  ).toBe("PK");
 });
 
-test("asks when a number is read twice, and keeps scores but no picture", async ({ page }) => {
+test("counts the results, and saves them as CSV and Excel", async ({ page }) => {
+  await withKey(page);
+  await step(page, "scan");
+  await at(page, "capture-photos").setInputFiles([
+    file("one.png", photo("BCCDABCDABCDABCDABC.", "007", 1)),
+    file("two.png", photo(RIGHT, "012", 2)),
+  ]);
+  await expect(at(page, "count")).toHaveText("2 sheets read");
+  await step(page, "results");
+  await expect(page.locator('[data-stat="average"]')).toContainText("18.5");
+  await expect(at(page, "hard")).toContainText("1 of 2");
+  const list = await save(page, "Save as CSV");
+  expect(list.bytes.toString("utf8")).toContain("007,,17,2,1,17,20,85\r\n");
+  const book = await save(page, "Save as Excel");
+  expect(book.name).toMatch(/^Test[ _]1[ _]results\.xlsx$/);
+  expect(book.bytes.subarray(0, 2).toString()).toBe("PK");
+});
+
+test("counts a sheet once, though it is read twice", async ({ page }) => {
   await withKey(page);
   await step(page, "scan");
   const photos = at(page, "capture-photos");
@@ -130,6 +150,15 @@ test("asks when a number is read twice, and keeps scores but no picture", async 
   await expect(at(page, "capture-said")).toHaveText("Roll 005: 20 of 20");
   await photos.setInputFiles(file("b.png", photo(RIGHT, "005", 4)));
   await expect(at(page, "capture-said")).toHaveText("Roll 005 is counted already.");
+  await expect(at(page, "count")).toHaveText("1 sheet read");
+});
+
+test("asks when two sheets have one number", async ({ page }) => {
+  await openTool(page, PATH);
+  await step(page, "scan");
+  const photos = at(page, "capture-photos");
+  await photos.setInputFiles(file("a.png", photo(RIGHT, "005", 3)));
+  await expect(at(page, "count")).toHaveText("1 sheet read");
   await photos.setInputFiles(file("c.png", photo(`DDDD${RIGHT.slice(4)}`, "005", 5)));
   await expect(at(page, "clash")).toContainText("Roll number 005 is already there");
   await press(page, "Another student");
@@ -137,18 +166,37 @@ test("asks when a number is read twice, and keeps scores but no picture", async 
   await at(page, "check-roll").fill("50");
   await press(page, "Use this number");
   await expect(at(page, "count")).toHaveText("2 sheets read");
-  const stored = () => page.evaluate((key) => window.localStorage.getItem(key), KEY);
-  await expect.poll(stored).toContain('"roll":"050"');
-  expect(await stored()).not.toMatch(/data:|blob:|base64/);
+  await expect.poll(() => stored(page)).toContain('"roll":"050"');
+});
+
+test("keeps the scores of a sheet, but no picture of it", async ({ page }) => {
+  await withKey(page);
+  await step(page, "scan");
+  await at(page, "capture-photos").setInputFiles(
+    file("c.png", photo(`DDDD${RIGHT.slice(4)}`, "005", 5)),
+  );
+  await expect(at(page, "count")).toHaveText("1 sheet read");
+  await expect.poll(() => stored(page)).toContain('"roll":"005"');
+  expect(await stored(page)).not.toMatch(/data:|blob:|base64/);
   await page.reload();
   await waitForHydration(page);
   await step(page, "results");
   await expect(at(page, "results")).toContainText("17 of 20 (85%)");
   await expect(at(page, "one")).toContainText("pictures are never kept");
+});
+
+test("deletes everything that was kept", async ({ page }) => {
+  await openTool(page, PATH);
+  await step(page, "scan");
+  await at(page, "capture-photos").setInputFiles(file("a.png", photo(RIGHT, "005", 3)));
+  await expect(at(page, "count")).toHaveText("1 sheet read");
+  await step(page, "results");
+  await expect(at(page, "results")).toContainText("005");
+  await expect.poll(() => stored(page)).toContain('"roll":"005"');
   await at(page, "work-delete").click();
   await at(page, "work-delete").click();
   await expect(at(page, "results")).toHaveCount(0);
-  expect(await page.evaluate((key) => window.localStorage.getItem(key), KEY)).toBeNull();
+  expect(await stored(page)).toBeNull();
 });
 
 test("reads the key from a filled sheet, and refuses a sheet of another test", async ({ page }) => {
