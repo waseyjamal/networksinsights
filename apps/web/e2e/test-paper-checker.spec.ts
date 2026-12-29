@@ -77,7 +77,8 @@ test("prints the blank sheet and one for each student", async ({ page }) => {
     return { name: download.suggestedFilename(), bytes: readFileSync(await download.path()) };
   };
   const blank = await save("Save the answer sheet");
-  expect(blank.name).toBe("Science विज्ञान answer sheet.pdf");
+  // WebKit on Linux writes spaces in file names as underscores.
+  expect(blank.name).toMatch(/^Science[ _]विज्ञान[ _]answer[ _]sheet\.pdf$/);
   expect(await pdfPages(blank.bytes)).toEqual([{ width: 595, height: 842, rotation: 0 }]);
   await at(page, "paper").selectOption("letter");
   const named = await save("Save 2 sheets with names");
@@ -113,7 +114,7 @@ test("marks photos, asks about doubtful marks, and saves the results", async ({ 
   const [download] = await Promise.all([page.waitForEvent("download"), press(page, "Save as CSV")]);
   expect(readFileSync(await download.path(), "utf8")).toContain("007,,17,2,1,17,20,85\r\n");
   const [book] = await Promise.all([page.waitForEvent("download"), press(page, "Save as Excel")]);
-  expect(book.suggestedFilename()).toBe("Test 1 results.xlsx");
+  expect(book.suggestedFilename()).toMatch(/^Test[ _]1[ _]results\.xlsx$/);
   expect(
     readFileSync(await book.path())
       .subarray(0, 2)
