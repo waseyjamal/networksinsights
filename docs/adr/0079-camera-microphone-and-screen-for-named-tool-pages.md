@@ -8,6 +8,8 @@ Amended by [ADR 0085](0085-microphone-test-and-gamepad-tester.md): Microphone Te
 
 Amended by [ADR 0101](0101-a-tuner-a-teleprompter-and-rar-files.md): Guitar and Ukulele Tuner is granted `microphone` and `screen-wake-lock`, and Teleprompter `screen-wake-lock`.
 
+Amended by [ADR 0104](0104-answer-sheets-a-quiz-and-a-scoreboard.md): Test Paper Checker is granted `camera` and `screen-wake-lock`, Quiz Board and Live Scoreboard `screen-wake-lock`.
+
 ## Context
 
 ADR 0048 sends one `Permissions-Policy` on every response, and it denies `camera`, `microphone` and `display-capture`: no page, and no script that could ever reach a page, may ask for them. It says that allowing one takes an ADR.

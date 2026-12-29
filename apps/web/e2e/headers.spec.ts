@@ -100,12 +100,13 @@ const isEmbeddable = (path: string) =>
   );
 
 test.describe("security headers on every response", () => {
-  test("exactly eight pages have a permission, each only its own (ADR 0079, 0085, 0088, 0101)", () => {
+  test("exactly nine pages have a permission, each only its own (ADR 0079, 0085, 0088, 0101, 0104)", () => {
     const granting = everyPath.filter((path) => grantedOn(path).length > 0);
     expect(granting.sort()).toEqual([
       "/alarm-clock/",
       "/gamepad-tester/",
       "/guitar-tuner/",
+      "/live-scoreboard/",
       "/microphone-test/",
       "/online-timer/",
       "/screen-recorder/",
@@ -118,6 +119,7 @@ test.describe("security headers on every response", () => {
         ["/online-timer/", ["screen-wake-lock"]],
         ["/gamepad-tester/", ["gamepad"]],
         ["/guitar-tuner/", ["microphone", "screen-wake-lock"]],
+        ["/live-scoreboard/", ["screen-wake-lock"]],
         ["/microphone-test/", ["microphone"]],
         ["/screen-recorder/", ["display-capture", "microphone"]],
         ["/teleprompter/", ["screen-wake-lock"]],

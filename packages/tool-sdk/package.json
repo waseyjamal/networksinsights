@@ -11,6 +11,7 @@
     "./whisper": "./src/whisper.ts",
     "./backdrop": "./src/backdrop.ts",
     "./canvas-text": "./src/canvas-text.ts",
+    "./camera": "./src/camera.ts",
     "./chart": "./src/chart.ts",
     "./chart-worker": "./src/chart-worker.ts",
     "./clock": "./src/clock.ts",

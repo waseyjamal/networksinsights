@@ -82,9 +82,9 @@ Tools:
   Compress PDF, Unlock PDF, Protect PDF with Password and Extract Images from PDF use `@embedpdf/pdfium` 2.15.1 only from `worker.ts` (ADR 0090, ADR 0094); its
   wasm is the hashed file Vite emits. FreeType inside it is used under the FTL, never the GPLv2, with its notice in `credits.ts`.
 - Word to PDF Converter, Excel to PDF Converter, Barcode Generator, Address Label Maker, Bulk Certificate Maker, Handwriting
-  Worksheet Maker, WhatsApp Chat to PDF, EPUB to PDF, Fillable PDF Form Creator, Outlook MSG and EML Viewer, Photo to
+  Worksheet Maker, Test Paper Checker, WhatsApp Chat to PDF, EPUB to PDF, Fillable PDF Form Creator, Outlook MSG and EML Viewer, Photo to
   Cross-Stitch Pattern and the six chart tools of ADR 0096 embed fonts only through
-  `@pdf-lib/fontkit` 1.1.1, with `regenerator-runtime` 0.14.1 imported first, only from their `worker.ts` (ADR 0087, ADR 0090, ADR 0092 to 0094, ADR 0096, ADR 0099). Their fonts are the four `@expo-google-fonts` Noto packages 0.4.2
+  `@pdf-lib/fontkit` 1.1.1, with `regenerator-runtime` 0.14.1 imported first, only from their `worker.ts` (ADR 0087, ADR 0090, ADR 0092 to 0094, ADR 0096, ADR 0099, ADR 0104). Their fonts are the four `@expo-google-fonts` Noto packages 0.4.2
   and Andika, Playwrite IN and Great Vibes 0.4.1, served unmodified from `/vendor/expo-google-fonts-<family>/<version>/` (`apps/web/src/config/fonts.ts`) and padded by
   `alignGlyphs` (`@networksinsights/tool-sdk/pdf-fonts`) before pdf-lib subsets them. Office files are read with
   `@networksinsights/tool-sdk/office` (index checks before unpacking) and `/xml` (a DOCTYPE is always refused).
@@ -172,7 +172,7 @@ Tools:
   one only through `security.permissions`, which gives that page alone its own `Permissions-Policy`
   with the feature allowed for our origin (ADR 0079: Webcam Test has `camera`, Screen Recorder has
   `display-capture` and `microphone`; ADR 0085: Microphone Test has `microphone`, Gamepad Tester has
-  `gamepad`, which no browser prompt guards; ADR 0088: Online Timer and Alarm Clock have `screen-wake-lock`; ADR 0101: Guitar and Ukulele Tuner has `microphone` and `screen-wake-lock`, Teleprompter `screen-wake-lock`). `check:production` checks each such page's live header.
+  `gamepad`, which no browser prompt guards; ADR 0088: Online Timer and Alarm Clock have `screen-wake-lock`; ADR 0101: Guitar and Ukulele Tuner has `microphone` and `screen-wake-lock`, Teleprompter `screen-wake-lock`; ADR 0104: Test Paper Checker has `camera` and `screen-wake-lock`, Quiz Board and Live Scoreboard `screen-wake-lock`). `check:production` checks each such page's live header.
   An override's `connect-src` may name only a listed outside service (`CONNECT_SERVICES` in
   `packages/tool-sdk/src/services.ts`, ADR 0082: Cloudflare DNS and Google Public DNS, for DNS Lookup
   and SPF DKIM DMARC Checker; ADR 0093: Crossref and Open Library, for Citation Generator, through `lookUp` from `@ui`). The privacy line, the badge, the Quick facts and the privacy page then
@@ -187,6 +187,12 @@ Tools:
   Test (`@networksinsights/tool-sdk/microphone`). Teleprompter counts its place from the clock, and never uses speech recognition
   (it may send the voice to a company) or the camera. Word Search and Crossword Maker has no word list of its own: a word search
   holds each word once, a word that finds no place is named, and the same words, choices and number give the same puzzle (ADR 0101).
+- Test Paper Checker reads only its own sheets, with its own code (ADR 0104): the places in `sheet.ts` are what is printed and what is read, so
+  changing one makes printed sheets unreadable and needs a new layout number. A faint or double mark, an unclear roll number and a number read
+  twice are asked, never guessed, and pictures of sheets live only in the open tab. The words for a camera that fails are
+  `@networksinsights/tool-sdk/camera`, shared with Webcam Test.
+- Quiz Board and Live Scoreboard share `BigScreen` and `useSecondScreen` from `@ui` (ADR 0104): the second window gets only what everyone may
+  see, so an answer is not sent to it before it is shown. Rules of a sport are starting values the visitor can change.
 - A `server` runtime tool follows the server contract of ADR 0050: validate with the manifest
   schema, size limits, per-IP rate limit, daily spending cap, no body logging, no stored user data.
 - Test limits, tolerances and timeouts are never loosened to make a test pass. The only exception is a
