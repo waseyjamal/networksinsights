@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { csvRows, decodeText, findDelimiter } from "./csv";
+import { csvCell, csvRows, decodeText, findDelimiter } from "./csv";
 
 const rows = (text: string, delimiter = ",") => [...csvRows(text, delimiter)];
 
@@ -32,5 +32,13 @@ describe("decodeText", () => {
     expect(decodeText(new TextEncoder().encode("आशा"))).toBe("आशा");
     expect(decodeText(new Uint8Array([0xff, 0xfe, 0x41, 0, 0x05, 0x09]))).toContain("Aअ");
     expect(decodeText(new Uint8Array([0x43, 0x61, 0x66, 0xe9]))).toBe("Café");
+  });
+});
+
+describe("csvCell", () => {
+  it("quotes what a CSV needs quoted, and lets nothing run as a formula", () => {
+    expect(csvCell("plain.jpg")).toBe("plain.jpg");
+    expect(csvCell('a "b", c')).toBe('"a ""b"", c"');
+    expect(["=1+1", "+1", "-1", "@a"].map(csvCell)).toEqual(["'=1+1", "'+1", "'-1", "'@a"]);
   });
 });
