@@ -9,7 +9,7 @@ export default defineTool({
   summary:
     "Trim the silence at the start, the end and long pauses of a recording in your browser, and bring its loudest peak to one level.",
   tags: ["audio", "silence", "trim", "normalize", "wav"],
-  accepts: ["WAV", "M4A", "OGG", "WebM"],
+  accepts: ["WAV", "M4A", "MP3", "OGG", "WebM"],
   produces: ["WAV", "M4A", "OGG"],
   runtime: "worker",
   status: "stable",

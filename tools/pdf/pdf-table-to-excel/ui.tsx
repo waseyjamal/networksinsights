@@ -60,7 +60,7 @@ function Preview({ table, index }: { table: Table; index: number }) {
     .slice(0, PREVIEW_ROWS)
     .map((row, r) => [String(r + 1), ...row.cells.map((cell) => cell.text)]);
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-2">
       <p className="text-sm font-semibold" id={`pdf-table-to-excel-table-${index + 1}-name`}>
         {table.name}: {plural(table.rows.length, "row", "rows")},{" "}
         {plural(table.columns, "column", "columns")}

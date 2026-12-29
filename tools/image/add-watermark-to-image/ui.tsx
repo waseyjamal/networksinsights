@@ -228,6 +228,11 @@ export default function ToolUi() {
               as PNG instead.
             </Alert>
           )}
+          {output.note && (
+            <Alert tone="info" title="Smaller than your photo">
+              {output.note}
+            </Alert>
+          )}
           <FileResultList label="Your picture">
             <FileResult
               name={output.name}

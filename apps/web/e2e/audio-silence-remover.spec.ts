@@ -136,6 +136,34 @@ test("keeps the volume when Normalise is off, and writes M4A and OGG where the b
   }
 });
 
+test("cleans an MP3 where the browser decodes it, and says so where not", async ({
+  page,
+}, testInfo) => {
+  const errors = collectErrors(page);
+  await openTool(page, PATH);
+  const can = await browserCodecs(page);
+  await file(page).setInputFiles({
+    name: "song.mp3",
+    mimeType: "audio/mpeg",
+    buffer: fixture("tone-lame.mp3"),
+  });
+  if (can.decodeMp3) {
+    await expect(source(page)).toContainText("song.mp3: ");
+    await run(page).click();
+    const facts = readMedia(await download(page, "song-trimmed.wav"));
+    expect(facts).toMatchObject({ container: "wav", sampleRate: 48_000, channels: 2 });
+    expect(facts.durationSeconds).toBeGreaterThan(0.95);
+    expect(facts.durationSeconds).toBeLessThan(1.06);
+    recordPath(testInfo, "MP3 cleaned", "real");
+  } else {
+    await expect(page.locator("#audio-silence-remover-support")).toContainText(
+      "Your browser cannot decode this recording",
+    );
+    recordPath(testInfo, "MP3 cleaned", "message");
+  }
+  expect(errors).toEqual([]);
+});
+
 test("with no WebCodecs, still cleans WAV and says it cannot decode M4A", async ({
   page,
 }, testInfo) => {

@@ -114,6 +114,15 @@ describe("symbolic changes work on the mode before them, as chmod does", () => {
   });
 });
 
+describe("a phone's keyboard starts with a capital", () => {
+  it("reads U+x and Rwxr-xr-x, and still refuses the capital X", () => {
+    expect(parseMode("U+x", 0o644)).toEqual(parseMode("u+x", 0o644));
+    expect(parseMode("A=r", 0o755)).toEqual(parseMode("a=r", 0o755));
+    expect(parseMode("Rwxr-xr-x", 0)).toEqual(parseMode("rwxr-xr-x", 0));
+    expect(parseMode("X", 0o644).ok).toBe(false);
+  });
+});
+
 describe("short octal and markers", () => {
   it("reads 1 and 2 digits as chmod does, and says so", () => {
     expect(mode("7")).toMatchObject({ mode: 0o007 });

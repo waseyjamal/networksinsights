@@ -1,3 +1,4 @@
+import { smallerNote } from "@networksinsights/tool-sdk/picture-facts";
 import { defineWorker, ToolError } from "@networksinsights/tool-sdk/worker";
 import {
   type Job,
@@ -50,7 +51,7 @@ defineWorker<Job, JobResult>(async (job, { progress, signal }) => {
     if (blob.type !== mime) throw new ToolError(MESSAGES.formatUnavailable(label));
     signal.throwIfAborted();
     progress({ done: 2, total: 2, stage: "Done" });
-    return { blob, width, height };
+    return { blob, width, height, note: await smallerNote(job.file, { width, height }) };
   } finally {
     bitmap.close();
   }

@@ -117,6 +117,18 @@ describe("htmlToBlocks", () => {
     expect((blocks[1] as Paragraph).places).toEqual(["c1:end"]);
   });
 
+  it("gives a column of a table room for its widest word", () => {
+    const wide = (word: string) => {
+      const { blocks } = read(
+        `<table border=1><tr><td>${word}</td><td>${"some words ".repeat(60)}</td></tr></table>`,
+      );
+      return (blocks.at(-1) as Table).columns[0] ?? 0;
+    };
+    // The letters of Noto Sans at 12 points, and more for the padding: "Monday" was broken in two.
+    expect(wide("Monday")).toBeGreaterThan(44);
+    expect(wide("WWWWWW")).toBeGreaterThan(6 * 0.93 * 12);
+  });
+
   it("makes a table with spans, borders and a header", () => {
     const { blocks } = read(
       "<table border=1><thead><tr><th colspan=2>H</th></tr></thead><tr><td rowspan=2>a</td><td>b</td></tr><tr><td>c</td></tr></table>",

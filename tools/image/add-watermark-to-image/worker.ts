@@ -1,3 +1,4 @@
+import { smallerNote } from "@networksinsights/tool-sdk/picture-facts";
 import { defineWorker, ToolError } from "@networksinsights/tool-sdk/worker";
 import {
   checkSettings,
@@ -61,7 +62,8 @@ defineWorker<Job, JobResult>(async (job, { progress, signal }) => {
     );
     const written: ImageType = blob.type === job.type ? job.type : "image/png";
     progress({ done: 2, total: 2 });
-    return { blob, type: written, width, height };
+    const note = await smallerNote(job.image, { width, height });
+    return { blob, type: written, width, height, note };
   } finally {
     bitmap.close();
   }

@@ -18,6 +18,7 @@ export default function ToolUi() {
           label="Network to split"
           hint="An IPv4 network with its prefix, such as 192.168.1.0/24"
           value={network}
+          autoCapitalize="none"
           spellCheck={false}
           autoComplete="off"
           onChange={(event) => setNetwork(event.target.value)}

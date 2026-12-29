@@ -9,7 +9,7 @@ export default defineTool({
   summary:
     "Convert audio files between WAV, FLAC, OGG Opus and M4A in your browser, with only the formats your browser can write.",
   tags: ["audio", "convert", "wav", "flac", "opus", "m4a"],
-  accepts: ["WAV", "FLAC", "OGG", "M4A", "WebM"],
+  accepts: ["WAV", "FLAC", "OGG", "M4A", "MP3", "WebM"],
   produces: ["WAV", "FLAC", "OGG", "M4A"],
   runtime: "worker",
   status: "stable",

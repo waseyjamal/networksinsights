@@ -51,6 +51,7 @@ export default function ToolUi() {
         label="JSON sample"
         rows={12}
         className="font-mono"
+        autoCapitalize="none"
         spellCheck={false}
         value={text}
         error={result.ok ? undefined : result.error}

@@ -1,3 +1,4 @@
+import { smallerNote } from "@networksinsights/tool-sdk/picture-facts";
 import {
   Alert,
   Button,
@@ -45,6 +46,8 @@ interface Picture {
   url: string;
   width: number;
   height: number;
+  /** What to say when the browser opened the photo smaller than its file (ADR 0103). */
+  note: string | null;
 }
 
 interface Output {
@@ -119,14 +122,16 @@ export default function ToolUi() {
     if (problem) return;
     const url = URL.createObjectURL(file);
     const image = new Image();
-    image.onload = () => {
+    image.onload = async () => {
       if (image.naturalWidth * image.naturalHeight > LIMITS.maxPixels) {
         URL.revokeObjectURL(url);
         setFileError(MESSAGES.tooManyPixels);
         return;
       }
+      const size = { width: image.naturalWidth, height: image.naturalHeight };
+      const note = await smallerNote(file, size);
       if (pictureRef.current) URL.revokeObjectURL(pictureRef.current.url);
-      setPicture({ file, url, width: image.naturalWidth, height: image.naturalHeight });
+      setPicture({ file, url, ...size, note });
       setFormat(defaultFormat(file.type, formats));
     };
     image.onerror = () => {
@@ -204,6 +209,11 @@ export default function ToolUi() {
             {picture.file.name}: {picture.width.toLocaleString("en-US")} ×{" "}
             {picture.height.toLocaleString("en-US")} pixels, {formatSize(picture.file.size)}
           </p>
+          {picture.note && (
+            <Alert tone="info" title="Smaller than your photo">
+              {picture.note}
+            </Alert>
+          )}
           <fieldset className="flex flex-wrap gap-2">
             <legend className="sr-only">Common grids</legend>
             {PRESETS.map((preset) => (

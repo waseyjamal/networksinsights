@@ -92,6 +92,7 @@ export default function ToolUi() {
           ))}
           <DataTable
             id="sdlt-bands"
+            phone="stack"
             label="SDLT band by band"
             columns={["Band", "Rate", "Part of the price", "Tax"]}
             rows={result.bands.map((row) => [

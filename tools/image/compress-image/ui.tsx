@@ -48,7 +48,7 @@ interface Item {
   status: Status;
   /** 0 to 100 while working. */
   progress?: number | undefined;
-  result?: { blob: Blob; url: string; format: OutputFormat } | undefined;
+  result?: { blob: Blob; url: string; format: OutputFormat; note: string | null } | undefined;
   error?: string | undefined;
   /** "Cancelled" after the visitor pressed Cancel: the file waits until Continue. */
   note?: string | undefined;
@@ -130,7 +130,7 @@ export default function ToolUi() {
             const url = URL.createObjectURL(output.blob);
             update(next.id, {
               status: "done",
-              result: { blob: output.blob, url, format: targetFormat },
+              result: { blob: output.blob, url, format: targetFormat, note: output.note },
             });
             done++;
           } catch (caught) {
@@ -385,6 +385,7 @@ function ResultRow({ item, onRemove }: { item: Item; onRemove: () => void }) {
           {item.error}
         </span>
       )}
+      {result?.note && <span className="text-sm text-fg-muted">{result.note}</span>}
       {change &&
         (change.larger ? (
           <Badge tone="warning">Larger than the original: keep the original</Badge>

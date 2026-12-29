@@ -142,7 +142,8 @@ function joinWords(words: string[]): string {
  * use `+` or `-` change `base`, the mode before the change, as chmod changes the file's mode.
  */
 export function parseMode(text: string, base: number): Parsed {
-  const value = text.trim();
+  // A phone's keyboard may start with a capital: "U+x" and "Rwxr-xr-x" are never anything else.
+  const value = text.trim().replace(/^[UGOARD]/, (first) => first.toLowerCase());
   if (value === "") return { ok: false, error: "Type a mode, such as 755 or rwxr-xr-x." };
   if (value.length > MAX_CHARS) {
     return { ok: false, error: `That is longer than ${MAX_CHARS} characters.` };

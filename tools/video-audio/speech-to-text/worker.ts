@@ -1,3 +1,4 @@
+import { modelDownload } from "@networksinsights/tool-sdk/model-download";
 import { defineWorker, ToolError } from "@networksinsights/tool-sdk/worker";
 import { ALL_FORMATS, AudioSampleSink, BlobSource, Input } from "mediabunny";
 import * as ort from "onnxruntime-web/wasm";
@@ -18,7 +19,6 @@ import {
   MEL,
   MESSAGES,
   MODEL,
-  type ModelFile,
   matches,
   melContext,
   modelBytes,
@@ -48,33 +48,10 @@ interface Model {
 }
 
 let model: Model | undefined;
+const files = modelDownload(MESSAGES.modelFailed);
 
 type Signal = { aborted: boolean; throwIfAborted(): void };
 type Progress = (progress: { done: number; total: number; stage?: string }) => void;
-
-/** One file, read with progress, then checked; any mismatch refuses the whole download. */
-async function fetchChecked(
-  file: ModelFile,
-  signal: AbortSignal,
-  onBytes: (count: number) => void,
-): Promise<Uint8Array> {
-  const response = await fetch(file.url, { signal });
-  if (!response.ok || !response.body) throw new ToolError(MESSAGES.modelFailed);
-  const reader = response.body.getReader();
-  const bytes = new Uint8Array(file.bytes);
-  let at = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    if (at + value.length > bytes.length) throw new ToolError(MESSAGES.modelFailed);
-    bytes.set(value, at);
-    at += value.length;
-    onBytes(value.length);
-  }
-  const hex = toHex(await crypto.subtle.digest("SHA-256", bytes));
-  if (!matches(file, at, hex)) throw new ToolError(MESSAGES.modelFailed);
-  return bytes;
-}
 
 async function load(signal: AbortSignal, progress: Progress): Promise<Model> {
   if (model) return model;
@@ -92,12 +69,13 @@ async function load(signal: AbortSignal, progress: Progress): Promise<Model> {
     progress({ done: received, total, stage: "Downloading the model" });
   };
   progress({ done: 0, total, stage: "Downloading the model" });
-  const encoderBytes = await fetchChecked(MODEL.encoder, signal, onBytes);
+  const encoderBytes = await files.get(MODEL.encoder, onBytes, signal);
   const parts: Uint8Array[] = [];
-  for (const part of MODEL.decoderParts) parts.push(await fetchChecked(part, signal, onBytes));
-  const vocabBytes = await fetchChecked(MODEL.vocab, signal, onBytes);
+  for (const part of MODEL.decoderParts) parts.push(await files.get(part, onBytes, signal));
+  const vocabBytes = await files.get(MODEL.vocab, onBytes, signal);
   const decoderBytes = joinParts(parts);
   parts.length = 0;
+  files.clear();
   const joined = toHex(await crypto.subtle.digest("SHA-256", decoderBytes));
   if (!matches(MODEL.decoder, decoderBytes.length, joined))
     throw new ToolError(MESSAGES.modelFailed);

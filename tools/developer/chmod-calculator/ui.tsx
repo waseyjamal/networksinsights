@@ -60,6 +60,7 @@ export default function ToolUi() {
         label="Mode"
         hint="Type 755, rwxr-xr-x, -rwxr-xr-x from ls -l, or a chmod change such as u+x or go-w"
         value={text}
+        autoCapitalize="none"
         spellCheck={false}
         autoComplete="off"
         error={parsed.ok ? undefined : parsed.error}
@@ -126,6 +127,7 @@ export default function ToolUi() {
       </div>
       <DataTable
         id="chmod-calculator-result"
+        phone="wrap"
         label="Mode in every form"
         columns={["Form", "Value"]}
         rows={[

@@ -15,6 +15,7 @@ export default function ToolUi() {
         id="ipv6-expander-compressor-input"
         label="IPv6 addresses, one per line"
         rows={4}
+        autoCapitalize="none"
         spellCheck={false}
         autoComplete="off"
         value={text}
@@ -28,6 +29,7 @@ export default function ToolUi() {
       {result.ok && (
         <DataTable
           id="ipv6-expander-compressor-result"
+          phone="stack"
           label="Expanded and compressed addresses"
           columns={["Typed", "Expanded", "Compressed (RFC 5952)"]}
           rows={result.rows.map((row) =>

@@ -132,7 +132,7 @@ export default function ToolUi() {
               <li key={index}>
                 <span className="text-sm text-fg-muted">{step.title}</span>
                 <br />
-                <span className="font-mono break-words">{step.text}</span>
+                <span className="font-mono wrap-anywhere">{step.text}</span>
               </li>
             ))}
           </ol>

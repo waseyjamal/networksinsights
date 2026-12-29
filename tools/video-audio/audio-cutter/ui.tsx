@@ -154,10 +154,10 @@ export default function ToolUi() {
     <>
       <Dropzone
         id="audio-cutter-file"
-        accept="audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,audio/ogg,audio/opus,audio/webm,.wav,.m4a,.ogg,.oga,.opus,.webm,.weba"
+        accept="audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,audio/mpeg,audio/ogg,audio/opus,audio/webm,.wav,.m4a,.mp3,.ogg,.oga,.opus,.webm,.weba"
         multiple={false}
         title="Drop a recording here"
-        hint={`or click to choose. WAV, M4A, OGG or WebM, up to ${formatSize(LIMITS.maxInputBytes)}`}
+        hint={`or click to choose. WAV, M4A, MP3, OGG or WebM, up to ${formatSize(LIMITS.maxInputBytes)}`}
         onFiles={(files) => void open(files)}
       />
       {reading && <p className="text-sm text-fg-muted">Reading the recording…</p>}

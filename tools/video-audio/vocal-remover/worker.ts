@@ -1,3 +1,4 @@
+import { modelDownload } from "@networksinsights/tool-sdk/model-download";
 import { pcm16, resample, wavHeader } from "@networksinsights/tool-sdk/sound";
 import { plainConfig } from "@networksinsights/tool-sdk/video";
 import { defineWorker, ToolError } from "@networksinsights/tool-sdk/worker";
@@ -28,14 +29,12 @@ import {
   MESSAGES,
   MODEL,
   MP3_WASM_URL,
-  matches,
   modelBytes,
   type Networks,
   OUTPUTS,
   type Probe,
   planesOf,
   SPECTRUM,
-  toHex,
   without,
 } from "./logic";
 
@@ -51,29 +50,9 @@ type Signal = { aborted: boolean; throwIfAborted(): void };
 type Report = (progress: { done: number; total: number; stage?: string }) => void;
 
 let sessions: Promise<Sessions> | undefined;
-
-/** One network, read with progress, then checked; any mismatch refuses the download. */
-async function fetchChecked(
-  file: { url: string; sha256: string; bytes: number },
-  onBytes: (count: number) => void,
-): Promise<Uint8Array> {
-  const response = await fetch(file.url);
-  if (!response.ok || !response.body) throw new ToolError(MESSAGES.modelFailed);
-  const reader = response.body.getReader();
-  const bytes = new Uint8Array(file.bytes);
-  let at = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    if (at + value.length > bytes.length) throw new ToolError(MESSAGES.modelFailed);
-    bytes.set(value, at);
-    at += value.length;
-    onBytes(value.length);
-  }
-  const hex = toHex(await crypto.subtle.digest("SHA-256", bytes));
-  if (!matches(file, at, hex)) throw new ToolError(MESSAGES.modelFailed);
-  return bytes;
-}
+/** Kept when the second network's download stopped, so that a second try fetches only that one. */
+let voice: ort.InferenceSession | undefined;
+const files = modelDownload(MESSAGES.modelFailed);
 
 function load(progress: Report): Promise<Sessions> {
   sessions ??= (async () => {
@@ -91,17 +70,23 @@ function load(progress: Report): Promise<Sessions> {
       progress({ done: received, total, stage: "Downloading the model" });
     };
     progress({ done: 0, total, stage: "Downloading the model" });
-    const start = async (file: (typeof MODEL)[keyof typeof MODEL]) =>
-      ort.InferenceSession.create(await fetchChecked(file, onBytes), {
+    const start = async (file: (typeof MODEL)[keyof typeof MODEL]) => {
+      const started = await ort.InferenceSession.create(await files.get(file, onBytes), {
         executionProviders: ["wasm"],
         graphOptimizationLevel: "all",
       });
+      files.clear();
+      return started;
+    };
     // One after the other, so only one file is held beside the engine's own copy.
-    const voice = await start(MODEL.voice);
+    if (voice) onBytes(MODEL.voice.bytes);
+    else voice = await start(MODEL.voice);
     return { voice, music: await start(MODEL.music) };
   })().catch((caught) => {
     sessions = undefined;
     if (caught instanceof ToolError) throw caught;
+    voice = undefined;
+    files.clear();
     if (isOutOfMemory(caught)) throw new ToolError(MESSAGES.outOfMemory);
     throw new ToolError(MESSAGES.modelFailed);
   });

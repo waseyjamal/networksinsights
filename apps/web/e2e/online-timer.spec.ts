@@ -40,6 +40,15 @@ test("counts down, says time is up, and stops", async ({ page }) => {
   const title = await page.title();
   await preset(page, "5 min");
   await expect(digits(page)).toHaveText("5:00");
+  // The new timer stands above the form, where a phone shows it at once (ADR 0103).
+  const [timer, form] = await Promise.all([
+    item(page).boundingBox(),
+    page
+      .locator("form")
+      .filter({ has: page.getByLabel("Minutes") })
+      .boundingBox(),
+  ]);
+  expect((timer?.y ?? 0) + (timer?.height ?? 0)).toBeLessThanOrEqual(form?.y ?? 0);
   await page.clock.runFor(61_000);
   await expect(digits(page)).toHaveText("3:59");
   await expect(page).toHaveTitle(`3:59 · ${title}`);

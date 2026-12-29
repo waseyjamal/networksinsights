@@ -45,8 +45,8 @@ import {
   type TimerState,
 } from "./logic";
 
-// The workspace of Online Timer: one-press lengths, a form for any other, then every timer as a
-// clock face, then the sound. The timers are kept in this browser under the tool's own key
+// The workspace of Online Timer: one-press lengths, then every timer as a clock face,
+// so that a phone shows a new one at once (ADR 0103), a form for any other length, then the sound. The timers are kept in this browser under the tool's own key
 // (ADR 0086), so a reload does not lose them; the page counts from the end time (ADR 0088).
 
 const TEST_MS = 2000;
@@ -252,6 +252,23 @@ export default function ToolUi() {
         </div>
       </fieldset>
 
+      {state.timers.length > 0 && now !== null ? (
+        <ul id="online-timer-list" className="grid gap-4">
+          {state.timers.map((timer) => (
+            <TimerFace
+              key={timer.id}
+              timer={timer}
+              now={now}
+              onAct={(id, action) => change(act(latest.current, id, action, Date.now()))}
+            />
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-fg-muted">
+          No timer yet. Press a length above, or set your own below.
+        </p>
+      )}
+
       <form className="grid gap-3" onSubmit={submit} noValidate>
         <div className="grid grid-cols-3 gap-3">
           <Input
@@ -334,23 +351,6 @@ export default function ToolUi() {
         <Alert tone="warning">
           This browser refused to keep the timers, so a reload or closing the tab loses them.
         </Alert>
-      )}
-
-      {state.timers.length > 0 && now !== null ? (
-        <ul id="online-timer-list" className="grid gap-4">
-          {state.timers.map((timer) => (
-            <TimerFace
-              key={timer.id}
-              timer={timer}
-              now={now}
-              onAct={(id, action) => change(act(latest.current, id, action, Date.now()))}
-            />
-          ))}
-        </ul>
-      ) : (
-        <p className="text-sm text-fg-muted">
-          No timer yet. Press a length above, or set your own.
-        </p>
       )}
 
       <div className="grid gap-3 sm:grid-cols-2">

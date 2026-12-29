@@ -257,19 +257,23 @@ function Extract() {
               : ""}
             , {formatSize(plan.unpackedBytes)} unpacked
           </p>
-          <ul className="grid gap-3" id="zip-extract-list">
+          <ul className="grid grid-cols-1 gap-3" id="zip-extract-list">
             {plan.files.map((entry) => (
-              <li key={entry.index} className="grid gap-1" data-entry={entry.path}>
-                <span className="text-sm">
+              <li
+                key={entry.index}
+                className="grid min-w-0 grid-cols-1 gap-1"
+                data-entry={entry.path}
+              >
+                <span className="text-sm wrap-anywhere">
                   {entry.path}, {formatSize(entry.size)}
                 </span>
                 {entry.cleaned && (
-                  <span className="text-sm text-fg-muted">
+                  <span className="text-sm text-fg-muted wrap-anywhere">
                     The name in the ZIP was made safe; it is saved as {entry.saveAs}.
                   </span>
                 )}
                 {!entry.cleaned && entry.saveAs !== entry.path.split("/").pop() && (
-                  <span className="text-sm text-fg-muted">
+                  <span className="text-sm text-fg-muted wrap-anywhere">
                     Another file has the same name, so this one is saved as {entry.saveAs}.
                   </span>
                 )}

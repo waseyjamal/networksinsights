@@ -1,3 +1,4 @@
+import { smallerNote } from "@networksinsights/tool-sdk/picture-facts";
 import { Alert, Button, Dropzone, FileResult, FileResultList, Input, Select, saveFile } from "@ui";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -32,6 +33,8 @@ interface Source {
   file: File;
   type: ImageType;
   bitmap: ImageBitmap;
+  /** What to say when the browser opened the photo smaller than its file (ADR 0103). */
+  note: string | null;
 }
 
 interface Output {
@@ -135,9 +138,10 @@ export default function ToolUi() {
       setFileError(`${file.name}: ${MESSAGES.tooManyPixels}`);
       return;
     }
+    const note = await smallerNote(file, bitmap);
     source?.bitmap.close();
     setFileError("");
-    setSource({ file, type: imageTypeOf(file) ?? "image/png", bitmap });
+    setSource({ file, type: imageTypeOf(file) ?? "image/png", bitmap, note });
     setFields(toFields(largestCrop({ width: bitmap.width, height: bitmap.height }, ratio)));
   };
 
@@ -230,6 +234,11 @@ export default function ToolUi() {
             {source.file.name}: {imageSize.width} × {imageSize.height} pixels,{" "}
             {formatSize(source.file.size)}
           </p>
+          {source.note && (
+            <Alert tone="info" title="Smaller than your photo">
+              {source.note}
+            </Alert>
+          )}
           <Select
             id="crop-image-ratio"
             label="Shape"

@@ -17,6 +17,7 @@ export default function ToolUi() {
         label="IPv4 address with prefix or mask"
         hint="For example 192.168.1.10/24 or 192.168.1.10 255.255.255.0"
         value={text}
+        autoCapitalize="none"
         spellCheck={false}
         autoComplete="off"
         onChange={(event) => setText(event.target.value)}
@@ -30,6 +31,7 @@ export default function ToolUi() {
         <>
           <DataTable
             id="subnet-calculator-result"
+            phone="wrap"
             label="Subnet"
             columns={["Field", "Value"]}
             rows={[

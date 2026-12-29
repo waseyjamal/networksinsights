@@ -75,7 +75,8 @@ export type JobResult =
   | { kind: "convert"; blob: Blob; copied: boolean };
 
 export const MESSAGES = {
-  notAudio: "This file is not audio this tool reads. Choose a WAV, FLAC, OGG, M4A or WebM file.",
+  notAudio:
+    "This file is not audio this tool reads. Choose a WAV, FLAC, OGG, M4A, MP3 or WebM file.",
   tooLarge: (limit: string) => `This file is larger than ${limit}.`,
   tooLong: (limit: string) => `This recording is longer than ${limit}.`,
   losslessTooLong: (limit: string) =>
@@ -103,6 +104,8 @@ const MEDIA_TYPES = new Set([
   "audio/opus",
   "audio/mp4",
   "audio/x-m4a",
+  "audio/mpeg",
+  "audio/mp3",
   "audio/aac",
   "audio/webm",
 ]);
@@ -111,7 +114,7 @@ const MEDIA_TYPES = new Set([
 export function isAudioFile(file: { name: string; type: string }): boolean {
   if (MEDIA_TYPES.has(file.type.toLowerCase())) return true;
   if (file.type !== "" && file.type !== "application/octet-stream") return false;
-  return /\.(wav|wave|flac|ogg|oga|opus|m4a|aac|weba|webm)$/i.test(file.name);
+  return /\.(wav|wave|flac|ogg|oga|opus|m4a|aac|mp3|weba|webm)$/i.test(file.name);
 }
 
 /** Refuses a file before it is read: the wrong kind, or one byte over the size limit. */

@@ -12,6 +12,7 @@ import {
   framesPerSecond,
   MESSAGES,
   megapixels,
+  mirrorsAtFirst,
   type Problem,
   problemOf,
   RESOLUTIONS,
@@ -61,7 +62,10 @@ export default function ToolUi() {
   const [phase, setPhase] = useState<Phase>("idle");
   const [problem, setProblem] = useState<Problem | null>(null);
   const [resolution, setResolution] = useState<Resolution>("best");
-  const [mirror, setMirror] = useState(true);
+  const [back, setBack] = useState(false);
+  // The visitor's own choice, which another camera starts anew.
+  const [mirrorChoice, setMirrorChoice] = useState<boolean | null>(null);
+  const mirror = mirrorChoice ?? !back;
   const [cameras, setCameras] = useState<Camera[]>([]);
   const [cameraId, setCameraId] = useState("");
   const [facts, setFacts] = useState<Facts>(EMPTY);
@@ -179,6 +183,7 @@ export default function ToolUi() {
       return;
     }
     stream.current = opened;
+    setBack(!mirrorsAtFirst(track.getSettings().facingMode));
     track.onended = () => fail("ended");
     element.srcObject = opened;
     try {
@@ -278,7 +283,10 @@ export default function ToolUi() {
             id="webcam-test-camera"
             label="Camera"
             value={cameraId}
-            onChange={(event) => void start(event.target.value, resolution)}
+            onChange={(event) => {
+              setMirrorChoice(null);
+              void start(event.target.value, resolution);
+            }}
           >
             {cameras.map((camera) => (
               <option key={camera.id} value={camera.id}>
@@ -293,7 +301,7 @@ export default function ToolUi() {
         id="webcam-test-mirror"
         label="Mirror the picture, as in a video call"
         checked={mirror}
-        onChange={(event) => setMirror(event.target.checked)}
+        onChange={(event) => setMirrorChoice(event.target.checked)}
       />
 
       <div className="ni-workspace__actions">

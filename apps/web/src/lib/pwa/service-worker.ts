@@ -15,8 +15,9 @@
 //   - Search stays out of the page until intent (ADR 0046): its module and index are never fetched
 //     ahead; they are kept only after a visitor has opened search.
 //   - Updates: a new build is a new sw.js. It installs its shell next to the old one, takes over
-//     at once, and deletes the old shell. Kept pages and files stay, so a tab still open on the
-//     previous version keeps its code.
+//     at once, and deletes the old shell once its built files are with the kept ones. Kept pages
+//     and files stay, so a tab still open on the previous version, and a page kept from it, keep
+//     their code.
 
 /** What the build writes into sw.js. */
 export interface SwConfig {
@@ -138,14 +139,18 @@ export function start(scope: WorkerScope, config: SwConfig): void {
     );
   };
 
-  /** Keeps every file a page needs that is not kept yet. A file that fails is skipped. */
+  /**
+   * Keeps every file a page needs that is not kept yet. A file that fails is skipped. A file only a
+   * shell holds is copied: the next build deletes that shell, and a page kept from this build would
+   * then ask for a file that is gone (ADR 0103).
+   */
   const keepFilesOf = async (html: string) => {
     const files = await caches.open(FILES_CACHE);
     await Promise.all(
       closure(filesOfPage(html), config.graph).map(async (url) => {
-        if (await caches.match(url)) return;
+        if (await files.match(url)) return;
         try {
-          const response = await fetch(url);
+          const response = (await caches.match(url)) ?? (await fetch(url));
           if (isKeepable(response)) await files.put(url, response);
         } catch {
           // Offline or gone: the page still works online, and the next visit tries again.
@@ -247,6 +252,17 @@ export function start(scope: WorkerScope, config: SwConfig): void {
     );
   });
 
+  /** Moves the built files of an old shell to the kept files, then deletes it (ADR 0103). */
+  const retireShell = async (name: string) => {
+    const [shell, files] = await Promise.all([caches.open(name), caches.open(FILES_CACHE)]);
+    for (const request of await shell.keys()) {
+      if (!new URL(request.url).pathname.startsWith(ASSET_PREFIX)) continue;
+      const held = (await files.match(request.url)) ? undefined : await shell.match(request.url);
+      if (held) await files.put(request.url, held);
+    }
+    await caches.delete(name);
+  };
+
   scope.addEventListener("activate", (event: WaitEvent) => {
     event.waitUntil(
       (async () => {
@@ -254,8 +270,10 @@ export function start(scope: WorkerScope, config: SwConfig): void {
         await Promise.all(
           names
             .filter((name) => name.startsWith(SHELL_PREFIX) && name !== shellName)
-            .map((name) => caches.delete(name)),
+            // A device with no room left still loses the old shell.
+            .map((name) => retireShell(name).catch(() => caches.delete(name))),
         );
+        await trim(FILES_CACHE, MAX_FILES);
         // The page request starts while the worker boots, so network first costs no extra time.
         await scope.registration.navigationPreload?.enable();
         await scope.clients.claim();

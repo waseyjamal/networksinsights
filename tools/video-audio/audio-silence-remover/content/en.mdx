@@ -2,7 +2,7 @@ Audio Silence Remover cuts the silence from the start and end of a recording, sh
 
 ## How to use
 
-1. Drop one recording on the box, or click it to choose it: WAV, M4A, OGG or WebM, up to 10 minutes long.
+1. Drop one recording on the box, or click it to choose it: WAV, M4A, MP3, OGG or WebM, up to 10 minutes long.
 2. Set the Threshold in dB. Sound quieter than it counts as silence; -45 dB suits a quiet room, and a noisy room needs a higher number such as -35.
 3. Set the Shortest silence to cut. Pauses inside shorter than this are kept; longer ones become a quarter of a second.
 4. Leave Normalise ticked to bring the loudest peak to -1 dB, or untick it to keep the volume.
@@ -14,7 +14,7 @@ A 6-second test recording of 1 second of silence, 1 second of tone, 2 seconds of
 
 ## Limits
 
-One recording of up to 100 MB and 10 minutes, our own choices, because the whole sound is held in memory. The quarter-second pause and the -1 dB peak are our own choices too. Silence is judged in steps of a hundredth of a second, so cuts fall within that. Normalising follows the single loudest sample, so one loud click can keep the rest quiet; it does not even out loud and soft parts. Recordings with more than two channels keep the first two. M4A and OGG are offered only where the browser can encode them; WAV always works. Decoding M4A, OGG and WebM needs browser support, and the page says when it is missing. Phones have less memory than computers and may fail earlier.
+One recording of up to 100 MB and 10 minutes, our own choices, because the whole sound is held in memory. The quarter-second pause and the -1 dB peak are our own choices too. Silence is judged in steps of a hundredth of a second, so cuts fall within that. Normalising follows the single loudest sample, so one loud click can keep the rest quiet; it does not even out loud and soft parts. Recordings with more than two channels keep the first two. M4A and OGG are offered only where the browser can encode them; WAV always works. Decoding M4A, MP3, OGG and WebM needs browser support, and the page says when it is missing. Phones have less memory than computers and may fail earlier.
 
 ## FAQ
 

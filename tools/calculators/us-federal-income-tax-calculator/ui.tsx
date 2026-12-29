@@ -107,6 +107,7 @@ export default function ToolUi() {
           />
           <DataTable
             id="us-tax-brackets"
+            phone="stack"
             label={`Tax bracket by bracket, tax year ${TAX_YEAR}`}
             columns={["Taxable income", "Rate", "Income in the bracket", "Tax"]}
             rows={result.brackets.map((row) => [

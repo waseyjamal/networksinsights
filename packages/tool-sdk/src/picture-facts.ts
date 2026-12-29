@@ -91,3 +91,55 @@ export function pictureFacts(bytes: Uint8Array): PictureFacts | null {
   }
   return null;
 }
+
+export interface PictureSize {
+  width: number;
+  height: number;
+}
+
+/** The part of a file this module reads. A real File or Blob satisfies it. */
+interface FileLike {
+  slice(start: number, end: number): { arrayBuffer(): Promise<ArrayBuffer> };
+}
+
+/** A camera writes its notes before the size; a megabyte is well past them. */
+const HEAD_BYTES = 1024 * 1024;
+
+/**
+ * The size of a picture in its file, when the browser opened it smaller; otherwise null. Chrome on a
+ * phone opens a JPEG of more than about 34 megapixels at a fraction of its size and says nothing
+ * (ADR 0103). A photo stored on its side is turned the way it was opened.
+ */
+export function fullSize(facts: PictureFacts | null, opened: PictureSize): PictureSize | null {
+  if (!facts || facts.kind === "svg") return null;
+  if (facts.width * facts.height <= opened.width * opened.height * 1.02) return null;
+  const turned = facts.width > facts.height !== opened.width > opened.height;
+  return turned
+    ? { width: facts.height, height: facts.width }
+    : { width: facts.width, height: facts.height };
+}
+
+/** `fullSize` of a file. A file that cannot be read a second time gives null, never an error. */
+export async function openedSmaller(
+  file: FileLike,
+  opened: PictureSize,
+): Promise<PictureSize | null> {
+  try {
+    const head = await file.slice(0, HEAD_BYTES).arrayBuffer();
+    return fullSize(pictureFacts(new Uint8Array(head)), opened);
+  } catch {
+    return null;
+  }
+}
+
+const pixels = (size: PictureSize) =>
+  `${size.width.toLocaleString("en")} × ${size.height.toLocaleString("en")}`;
+
+/** What to tell the visitor about a picture that was opened smaller, or null when it was not. */
+export async function smallerNote(file: FileLike, opened: PictureSize): Promise<string | null> {
+  const full = await openedSmaller(file, opened);
+  return (
+    full &&
+    `This photo is ${pixels(full)} pixels, but your browser opened it at only ${pixels(opened)}, so the result is made from that smaller picture. A computer usually opens it whole.`
+  );
+}

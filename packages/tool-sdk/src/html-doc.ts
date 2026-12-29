@@ -978,9 +978,11 @@ function roughWidth(text: string): number {
   for (const char of text)
     width += /[\s.,:;'|!ijlI()[\]]/.test(char)
       ? 0.34
-      : /[A-Z@%&mwMW\u2014]/.test(char)
-        ? 0.76
-        : 0.6;
+      : /[MWm@%\u2014]/.test(char)
+        ? 1
+        : /[A-Z&w]/.test(char)
+          ? 0.8
+          : 0.6;
   return width;
 }
 

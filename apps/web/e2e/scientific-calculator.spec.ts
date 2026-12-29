@@ -102,6 +102,9 @@ test("keeps a selection, which typing, a key and delete replace", async ({ page 
 
 test("keeps a number in the memory", async ({ page }) => {
   await openTool(page, PATH);
+  // Copying writes "Copied." where the memory is shown: the next memory key shows the memory again.
+  await page.getByRole("button", { name: /^Copy/ }).first().click();
+  await expect(page.locator("#sci-memory")).not.toHaveText("Memory: 0");
   await page.getByRole("button", { name: "Add the result to the memory" }).click();
   await expect(page.locator("#sci-memory")).toHaveText("Memory: 5");
   await page.getByLabel("Expression").fill("2×");

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { crc32, deflateSync } from "node:zlib";
+import { DOWNLOAD_MESSAGES } from "@networksinsights/tool-sdk/model-download";
 import { expect, type Page, test } from "@playwright/test";
 import {
   ENGINE,
@@ -305,6 +306,28 @@ test("paints with the brush, removes twice, and Undo brings back the picture bef
   await page.locator("#object-remover-undo").click();
   await expect(page.locator("#object-remover-result")).toHaveCount(0);
   await expect(page.locator("#object-remover-undo")).toBeDisabled();
+});
+
+test("a lost connection says so, and the next try keeps the part that had arrived", async ({
+  page,
+}) => {
+  await openScene(page);
+  const [first, second] = MODEL.parts;
+  const asked: string[] = [];
+  page.on("request", (request) => asked.push(new URL(request.url()).pathname));
+  const url = `**${second.url}`;
+  await page.route(url, (route) => route.abort("connectionreset"));
+  await typeBox(page, BOX);
+  await run(page).click();
+  await expect(page.locator("#object-remover-error")).toHaveText(DOWNLOAD_MESSAGES.lost, DONE);
+  await page.unroute(url);
+  await run(page).click();
+  await expect(page.locator("#object-remover-result")).toHaveText(
+    "1 removal, 640 × 480 pixels",
+    DONE,
+  );
+  expect(asked.filter((path) => path === first.url)).toHaveLength(1);
+  expect(asked.filter((path) => path === second.url)).toHaveLength(2);
 });
 
 test("a model part that does not match its hash is refused, and Remove then works", async ({

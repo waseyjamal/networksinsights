@@ -93,7 +93,7 @@ export default function ToolUi() {
         <ul id="tz-targets" className="grid gap-2">
           {targets.map((zone) => (
             <li key={zone} className="flex items-center justify-between gap-3">
-              <span className="font-mono text-sm">{zone}</span>
+              <span className="min-w-0 font-mono text-sm wrap-anywhere">{zone}</span>
               <Button
                 variant="secondary"
                 size="sm"
