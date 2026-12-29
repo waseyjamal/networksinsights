@@ -3,7 +3,6 @@ import {
   alike,
   better,
   copiesOf,
-  csvCell,
   freeName,
   groupPhotos,
   isPhoto,
@@ -161,7 +160,6 @@ describe("the groups", () => {
     );
     expect(file).toContain(`1,copy,"'=1+1,""x"".jpg",4000,3000,1000,no\r\n`);
     expect(file).toContain("1,keep,b.jpg,");
-    expect(csvCell("plain.jpg")).toBe("plain.jpg");
   });
 
   it("names the list after the folder", () => {

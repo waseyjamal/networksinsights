@@ -314,6 +314,44 @@
     font-size: min(14cqw, 55vh);
   }
 
+  /* BigScreen: a stage for a scoreboard or a quiz. It sits in the page, or fills the window from the
+     browser's top layer. It is a size container, so what is on it is sized in cqw and cqh. */
+  .ni-bigscreen {
+    container-type: inline-size;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    background: var(--surface-sunken);
+    color: var(--fg);
+  }
+
+  .ni-bigscreen[data-filled="true"] {
+    container-type: size;
+    height: 100%;
+    overflow: auto;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .ni-bigscreen__window {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--surface-sunken);
+  }
+
+  /* The page behind it stands still. */
+  html:has(.ni-bigscreen__window[open]) {
+    overflow: hidden;
+  }
+
   /* DrawPad: a sunken sheet; the ink takes the theme's text colour, so it shows in both themes. */
   .ni-drawpad__canvas {
     display: block;

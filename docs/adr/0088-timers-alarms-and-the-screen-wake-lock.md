@@ -6,6 +6,8 @@ Amends: [ADR 0079](0079-camera-microphone-and-screen-for-named-tool-pages.md) (`
 
 Amended by [ADR 0101](0101-a-tuner-a-teleprompter-and-rar-files.md): Guitar and Ukulele Tuner and Teleprompter are granted `screen-wake-lock` too.
 
+Amended by [ADR 0104](0104-answer-sheets-a-quiz-and-a-scoreboard.md): Test Paper Checker, Quiz Board and Live Scoreboard are granted it as well.
+
 ## Context
 
 The owner approved three clock tools on 2026-12-23: Online Timer, Stopwatch and Alarm Clock. A timer that does not ring is worse than none, and a web page has three things working against it:

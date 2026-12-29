@@ -119,6 +119,8 @@ Import Astro components from `components/ui/`, React components from `components
 `ui.tsx` imports the React components as `@ui` (`import { Button, Textarea } from "@ui"`), an alias for
 `components/ui/react/index.ts` set in `astro.config.mjs` and `tools/tsconfig.json`. Tool code uses
 these components and the design tokens, and never styles a one-off (docs/adding-a-tool.md).
+Every tool page downloads all of `@ui`. `BigScreen` and `useSecondScreen` are only for a few tools, so they come from
+`@ui/big-screen` (`components/ui/react/big-screen.ts`), which only those pages load (ADR 0104).
 
 `@ui` also exports three helpers that are not components, so every tool uses the same safe path
 (ADR 0050, docs/tool-contract.md "Security"): `saveFile(data, name)` to give the visitor a file,
@@ -148,6 +150,8 @@ in time, is terminated, and the new preview stops with it.
 | BackdropFields | no | `BackdropFields` | The choices of a background and a window frame around a picture, for a tool that draws with `@networksinsights/tool-sdk/backdrop`: `value` is a `BackdropChoice`, and `fromPicture` offers the colours of the picture itself. A form of the components above with no style of its own. First used by Screenshot Beautifier (ADR 0099) |
 | CellGrid | markup only | `CellGrid` | A table whose cells are chosen: `columns`, `rows` of `{ name, note?, cells }`, and cells of `{ title, label, lines?, warning?, fixed? }`. One cell takes Tab and the arrow keys go from cell to cell, over `fixed` ones. A `warning` has a bar as well as a colour, and the `label` must say it. First used by School Timetable Maker (ADR 0096) |
 | ClockFace | yes | `ClockFace` | Large mono digits with a label, a note and controls: a countdown, a stopwatch or a clock. The digits scale with the face, also in full screen (`useFullScreen(id)`). `tone="ringing"` when the time is up; say it in `note` too |
+| BigScreen | no | `BigScreen` | A stage that sits in the page or fills the window, for something read from across a room: a scoreboard, a quiz. `filled` opens it above the page and asks for full screen where the browser has it; on an iPhone it fills the window. `onLeave` is called when the visitor leaves with Esc. The stage is a size container: size what is on it in `cqw` and `cqh`. The button that opens it has the id `<id>-toggle`, which gets the focus back. First used by Live Scoreboard (ADR 0104) |
+| useSecondScreen | no | `useSecondScreen` | The same tool in a second window for a projector, at `#screen`: the first window sends what to show, the second shows it and passes key presses back. Nothing leaves the browser. First used by Live Scoreboard (ADR 0104) |
 | Badge | yes | yes | `tone` neutral, brand, success, warning, danger, info |
 | Card | `Card` (`href` for a link) | `Card`, `CardLink` | |
 | Tabs | `Tabs` + `TabPanel` | `Tabs` | WAI-ARIA Tabs: arrow keys, Home, End, roving tabindex |

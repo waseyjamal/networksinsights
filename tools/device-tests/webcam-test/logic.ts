@@ -4,6 +4,12 @@
 // ui.tsx asks the browser for the camera; the page may ask only because its manifest grants
 // `camera` for this page alone (ADR 0079).
 
+import {
+  CAMERA_MESSAGES,
+  type CameraProblem,
+  cameraProblem,
+} from "@networksinsights/tool-sdk/camera";
+
 /** The picture size the visitor asks for. The camera delivers the nearest it can. */
 export const RESOLUTIONS = {
   best: { label: "The best the camera offers", width: 3840, height: 2160 },
@@ -20,37 +26,10 @@ export interface Input {
   mirror: boolean;
 }
 
-export const MESSAGES = {
-  notSupported:
-    "This browser cannot use a camera from a web page. Try a current version of Chrome, Edge, Firefox or Safari.",
-  denied:
-    "The camera was not allowed. Allow it for this site from the camera or lock icon in your browser's address bar, then press Start camera again. If you allowed it, check that your system lets the browser use the camera.",
-  notFound:
-    "No camera was found. Check that one is connected and switched on, and that your system lets the browser use it.",
-  busy: "The camera is in use or could not be started. Close the other apps and tabs that may be using it, such as a video call or the camera app, then try again.",
-  failed: "The camera could not be started. Try again, or choose another camera.",
-  ended:
-    "The camera stopped sending pictures. It may have been unplugged, switched off or taken by another app.",
-} as const;
-
-export type Problem = keyof typeof MESSAGES;
-
-/** The message for an error thrown by getUserMedia, from its DOMException name. */
-export function problemOf(name: string): Problem {
-  switch (name) {
-    case "NotAllowedError":
-    case "SecurityError":
-      return "denied";
-    case "NotFoundError":
-    case "OverconstrainedError":
-      return "notFound";
-    case "NotReadableError":
-    case "AbortError":
-      return "busy";
-    default:
-      return "failed";
-  }
-}
+/** The words for a camera that fails are shared with Test Paper Checker (ADR 0104). */
+export const MESSAGES = CAMERA_MESSAGES;
+export type Problem = CameraProblem;
+export const problemOf = cameraProblem;
 
 /** The constraints for getUserMedia: the camera chosen, or the one facing the visitor; no sound. */
 export function constraintsFor(resolution: Resolution, deviceId: string) {

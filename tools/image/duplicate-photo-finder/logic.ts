@@ -3,6 +3,7 @@
 // network and no top-level statements (docs/tool-contract.md). worker.ts decodes the photos and
 // move.ts moves files in a folder the visitor opened.
 
+import { csvCell } from "@networksinsights/tool-sdk/csv-write";
 import { safeFilename } from "@networksinsights/tool-sdk/download";
 
 export const LIMITS = {
@@ -225,12 +226,6 @@ export function sameSizes(files: readonly { size: number }[]): boolean[] {
   const counts = new Map<number, number>();
   for (const { size } of files) counts.set(size, (counts.get(size) ?? 0) + 1);
   return files.map(({ size }) => (counts.get(size) ?? 0) > 1);
-}
-
-/** A cell of a CSV file. One that a spreadsheet would run as a formula gets an apostrophe. */
-export function csvCell(text: string): string {
-  const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
-  return /[",\n\r]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 }
 
 /** The groups as a list for a spreadsheet. */
