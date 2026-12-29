@@ -25,7 +25,6 @@ export {
 export { Alert, type AlertProps } from "./Alert";
 export { BackdropFields, type BackdropFieldsProps } from "./BackdropFields";
 export { Badge, type BadgeProps } from "./Badge";
-export { BigScreen, type BigScreenProps } from "./BigScreen";
 export { Button, ButtonLink, type ButtonLinkProps, type ButtonProps } from "./Button";
 export { Card, CardLink, type CardLinkProps, type CardProps } from "./Card";
 export { CellGrid, type CellGridProps } from "./CellGrid";
@@ -93,7 +92,6 @@ export { Select, type SelectProps } from "./Select";
 export { Skeleton, type SkeletonProps } from "./Skeleton";
 export { StatGrid, type StatGridProps } from "./StatGrid";
 export { Switch, type SwitchProps } from "./Switch";
-export { type SecondScreen, useSecondScreen } from "./second-screen-hook";
 export { Tabs, type TabsProps } from "./Tabs";
 export { Textarea, type TextareaProps } from "./Textarea";
 export { Tooltip, type TooltipProps } from "./Tooltip";

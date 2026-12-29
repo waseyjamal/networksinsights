@@ -16,6 +16,7 @@
     "./chart-worker": "./src/chart-worker.ts",
     "./clock": "./src/clock.ts",
     "./csv": "./src/csv.ts",
+    "./csv-write": "./src/csv-write.ts",
     "./dns": "./src/dns.ts",
     "./glyph-outlines": "./src/glyph-outlines.ts",
     "./keeps": "./src/keeps.ts",

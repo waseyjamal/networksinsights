@@ -220,7 +220,7 @@ interface Waiting {
   sheet: Sheet;
   other: number;
   kind: "roll" | "answers";
-  picture: Blob | null;
+  picture: Promise<Blob | null>;
 }
 
 const fileName = (work: Work) => {
@@ -298,7 +298,8 @@ export default function ToolUi() {
     },
     [],
   );
-  const savePicture = (key: string, blob: Blob | null) => {
+  const savePicture = async (key: string, picture: Promise<Blob | null>) => {
+    const blob = await picture;
     if (!blob) return;
     const url = URL.createObjectURL(blob);
     setPictures((before) => {
@@ -331,12 +332,11 @@ export default function ToolUi() {
     const picture = toBlob(flat);
     if (clash) {
       const { kind, other } = clash;
-      void picture.then((blob) =>
-        setWaiting((before) => [
-          ...before,
-          { test: now.id, sheet, other: other.id, kind: kind as "roll", picture: blob },
-        ]),
-      );
+      // Asked at once: a busy browser may take seconds to make the picture.
+      setWaiting((before) => [
+        ...before,
+        { test: now.id, sheet, other: other.id, kind: kind as "roll", picture },
+      ]);
       return kind === "roll"
         ? `Roll number ${sheet.roll} was read before, with other answers.`
         : "This sheet has the same answers as the one before.";
@@ -344,7 +344,7 @@ export default function ToolUi() {
     const next = addSheet(now, sheet);
     put(next);
     const added = next.sheets.at(-1) as Sheet;
-    void picture.then((blob) => savePicture(`${now.id}-${added.id}`, blob));
+    void savePicture(`${now.id}-${added.id}`, picture);
     const score = scoreOf(next, added);
     const { all } = needsOf(next, added);
     return `${labelOf(next, added)}: ${
@@ -363,14 +363,14 @@ export default function ToolUi() {
     if (!now) return;
     if (what === "new") {
       put(replaceSheet(now, first.other, first.sheet));
-      savePicture(`${now.id}-${first.other}`, first.picture);
+      void savePicture(`${now.id}-${first.other}`, first.picture);
       return;
     }
     // Two students wrote one number: the second sheet's is asked for.
     const roll = first.kind === "roll" ? "?".repeat(now.spec.digits) : first.sheet.roll;
     const next = addSheet(now, { ...first.sheet, roll });
     put(next);
-    savePicture(`${now.id}-${next.sheets.at(-1)?.id}`, first.picture);
+    void savePicture(`${now.id}-${next.sheets.at(-1)?.id}`, first.picture);
   };
 
   const takeKey = ({ reading }: ReadSheet): string => {

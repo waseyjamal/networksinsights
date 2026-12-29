@@ -119,6 +119,8 @@ Import Astro components from `components/ui/`, React components from `components
 `ui.tsx` imports the React components as `@ui` (`import { Button, Textarea } from "@ui"`), an alias for
 `components/ui/react/index.ts` set in `astro.config.mjs` and `tools/tsconfig.json`. Tool code uses
 these components and the design tokens, and never styles a one-off (docs/adding-a-tool.md).
+Every tool page downloads all of `@ui`. `BigScreen` and `useSecondScreen` are only for a few tools, so they come from
+`@ui/big-screen` (`components/ui/react/big-screen.ts`), which only those pages load (ADR 0104).
 
 `@ui` also exports three helpers that are not components, so every tool uses the same safe path
 (ADR 0050, docs/tool-contract.md "Security"): `saveFile(data, name)` to give the visitor a file,

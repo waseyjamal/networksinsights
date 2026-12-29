@@ -1,4 +1,4 @@
-// The second window of a tool, for a projector (ADR 0104). Import from "@ui".
+// The second window of a tool, for a projector (ADR 0104). Import from "@ui/big-screen".
 
 import { useEffect, useRef, useState } from "react";
 import { channelName, hostScreen, joinScreen } from "../../../lib/runtime/second-screen";

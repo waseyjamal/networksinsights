@@ -26,9 +26,9 @@ export default defineTool({
   keeps: { what: "your tests with their class lists and scores" },
   related: ["quiz-board", "school-timetable-maker", "seating-chart-planner", "certificate-maker"],
   budget: {
-    maxInitialJsKb: 44,
+    maxInitialJsKb: 43,
     reason:
-      "Four steps in one workspace: printing, the key, the camera with its questions to the teacher, and the results (43.5 KB measured, ADR 0104)",
+      "Four steps in one workspace: printing, the key, the camera with its questions to the teacher, and the results (42.5 KB measured, ADR 0104)",
   },
   added: "2026-12-29",
   updated: "2026-12-29",

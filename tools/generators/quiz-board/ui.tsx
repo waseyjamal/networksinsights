@@ -1,7 +1,6 @@
 import { pastedList } from "@networksinsights/tool-sdk/lists";
 import {
   Alert,
-  BigScreen,
   Button,
   createWorkerClient,
   Input,
@@ -18,8 +17,8 @@ import {
   useRinger,
   useSavedWork,
   useScreenOn,
-  useSecondScreen,
 } from "@ui";
+import { BigScreen, useSecondScreen } from "@ui/big-screen";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   addScore,

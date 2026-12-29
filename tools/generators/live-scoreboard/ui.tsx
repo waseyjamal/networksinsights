@@ -1,6 +1,5 @@
 import {
   Alert,
-  BigScreen,
   Button,
   Input,
   Kbd,
@@ -14,8 +13,8 @@ import {
   useRinger,
   useSavedWork,
   useScreenOn,
-  useSecondScreen,
 } from "@ui";
+import { BigScreen, useSecondScreen } from "@ui/big-screen";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Board, sidesOf } from "./board";
 import {

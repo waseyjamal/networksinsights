@@ -3,7 +3,7 @@
 // network and no top-level statements (docs/tool-contract.md). worker.ts decodes the photos and
 // move.ts moves files in a folder the visitor opened.
 
-import { csvCell } from "@networksinsights/tool-sdk/csv";
+import { csvCell } from "@networksinsights/tool-sdk/csv-write";
 import { safeFilename } from "@networksinsights/tool-sdk/download";
 
 export const LIMITS = {

@@ -2,7 +2,7 @@
 // statistics that follow. Answers are kept as text, one character for each question: its filled circles
 // as bits (1 for A, 2 for B, 4 for C), written in base 32. Pure.
 
-import { csvCell } from "@networksinsights/tool-sdk/csv";
+import { csvCell } from "@networksinsights/tool-sdk/csv-write";
 import type { WriteCell, WriteSheet } from "@networksinsights/tool-sdk/xlsx-write";
 import type { Reading } from "./reader";
 import { LETTERS, SETS, type Spec, type Student, sameSpec } from "./sheet";

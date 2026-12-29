@@ -30,7 +30,8 @@ manifest, because the folder name is the URL.
 
 `ui.tsx` imports the design system's React components as `@ui`: `import { Button } from "@ui"`.
 The alias is set in `apps/web/astro.config.mjs` and `tools/tsconfig.json`. Every `ui.tsx` is
-type-checked by `pnpm typecheck`.
+type-checked by `pnpm typecheck`. Every tool page downloads all of `@ui`; parts that only a few tools
+need have their own entry, such as `@ui/big-screen` (ADR 0104).
 
 Tools live at the repo root, not inside `apps/web`, so a future API Worker can import tool logic
 without moving 500 folders (ADR 0032).

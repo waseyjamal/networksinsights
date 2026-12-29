@@ -66,8 +66,16 @@ export default defineConfig({
       alias: [
         // The design system's React components, for tool islands: `import { Button } from "@ui"`.
         // tools/tsconfig.json has the matching path for the type checker (docs/adding-a-tool.md).
+        // "@ui/big-screen" is a second entry, for parts that only a few tools need: what is in "@ui"
+        // is downloaded by every tool page (ADR 0104). Both match exactly.
         {
-          find: "@ui",
+          find: /^@ui\/big-screen$/,
+          replacement: fileURLToPath(
+            new URL("./src/components/ui/react/big-screen.ts", import.meta.url),
+          ),
+        },
+        {
+          find: /^@ui$/,
           replacement: fileURLToPath(
             new URL("./src/components/ui/react/index.ts", import.meta.url),
           ),

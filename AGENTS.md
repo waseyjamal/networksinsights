@@ -191,7 +191,7 @@ Tools:
   changing one makes printed sheets unreadable and needs a new layout number. A faint or double mark, an unclear roll number and a number read
   twice are asked, never guessed, and pictures of sheets live only in the open tab. The words for a camera that fails are
   `@networksinsights/tool-sdk/camera`, shared with Webcam Test.
-- Quiz Board and Live Scoreboard share `BigScreen` and `useSecondScreen` from `@ui` (ADR 0104): the second window gets only what everyone may
+- Quiz Board and Live Scoreboard share `BigScreen` and `useSecondScreen` from `@ui/big-screen`, never `@ui`, which every tool page downloads (ADR 0104): the second window gets only what everyone may
   see, so an answer is not sent to it before it is shown. Rules of a sport are starting values the visitor can change.
 - A `server` runtime tool follows the server contract of ADR 0050: validate with the manifest
   schema, size limits, per-IP rate limit, daily spending cap, no body logging, no stored user data.
